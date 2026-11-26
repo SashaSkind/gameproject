@@ -5,7 +5,7 @@ import type { Interactable } from '../entities/Interactable';
 import { QuestManager } from './QuestManager';
 import { Overlay } from '../ui/Overlay';
 import { Sfx } from './Sfx';
-import { WorldManager } from './WorldManager';
+import { WorldManager, type SceneKey } from './WorldManager';
 
 /** Builds the chapter portals in the hub and handles using them. */
 export class PortalManager {
@@ -32,7 +32,7 @@ export class PortalManager {
   refresh(): void {
     for (const p of this.portals) {
       if (p.chapterId === 'pogonip') p.setState(QuestManager.has('code1') ? 'open' : 'locked');
-      else if (p.chapterId === 'ucsc' || p.chapterId === 'river') {
+      else if (p.chapterId === 'ucsc' || p.chapterId === 'river' || p.chapterId === 'sugarbowl') {
         const mode = CONTENT.bonus[p.chapterId];
         p.setState(mode === 'open' || (mode === 'afterFinale' && QuestManager.has('finished')) ? 'open' : 'soon');
       } else p.setState('soon');
@@ -83,7 +83,8 @@ export class PortalManager {
     this.scene.tweens.add({ targets: pl, x: p.x, y: p.y - 4, duration: 350, ease: 'Quad.easeOut' });
     this.scene.tweens.add({ targets: pl, angle: 720, scale: 0.1, alpha: 0.2, delay: 300, duration: 900, ease: 'Quad.easeIn' });
     this.scene.time.delayedCall(700, () => this.scene.cameras.main.flash(500, 200, 240, 255));
-    const target = p.chapterId === 'ucsc' ? 'Ucsc' : p.chapterId === 'river' ? 'River' : 'Pogonip';
+    const targets: Record<string, SceneKey> = { ucsc: 'Ucsc', river: 'River', sugarbowl: 'SugarBowl', pogonip: 'Pogonip' };
+    const target = targets[p.chapterId] ?? 'Pogonip';
     this.scene.time.delayedCall(900, () => WorldManager.go(this.scene, target, {}, 700));
   }
 }

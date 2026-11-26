@@ -41,6 +41,7 @@ const HIM: PersonStyle = {
 const FAMILY: Record<string, PersonStyle> = {
   mom: { skin: 0xf2cdb2, hair: 0x8a6a4a, hairLong: true, shirt: 0x6fae8f, shirtDark: 0x568c72, pants: 0x4a4f63, shoes: 0xeeeeee },
   dad: { skin: 0xefc9ad, hair: 0x6b5a4a, hairLong: false, shirt: 0xd9a441, shirtDark: 0xb58630, pants: 0x5a5148, shoes: 0x333333 },
+  arkhip: { skin: 0xf0cdb0, hair: 0xb08a50, hairLong: false, shirt: 0x3a8a6a, shirtDark: 0x2c6e54, pants: 0x2b2b33, shoes: 0x222222 },
   ruby: { skin: 0xf5d2b8, hair: 0x7a4a2a, hairLong: true, shirt: 0x8f7fd8, shirtDark: 0x7264b8, pants: 0x3e4a6b, shoes: 0xffffff },
 };
 
@@ -339,7 +340,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Outlines for characters and dogs
   for (const key of scene.textures.getTextureKeys()) {
-    if (/^(elsie|him|mom|dad|ruby)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
+    if (/^(elsie|him|mom|dad|ruby|arkhip)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
   }
 
   // Soft light brush for the darkness mask
@@ -602,6 +603,38 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xc2643f).fillRect(3, 8, 8, 7);
     g.fillStyle(0xd9774f).fillRect(2, 7, 10, 2);
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
+  });
+
+  // Sugar Bowl chapter
+  gen(scene, 'pine-snow', 40, 60, (g) => {
+    g.fillStyle(0x9ab0c8, 0.5).fillEllipse(22, 56, 30, 8);
+    g.fillStyle(0x5b3e2b).fillRect(18, 44, 5, 14);
+    const tiers = [[20, 4, 8, 20], [20, 14, 13, 32], [20, 24, 18, 46]];
+    tiers.forEach(([cx, top, half, bottom]) => {
+      g.fillStyle(0x2f5f45).fillTriangle(cx, top, cx - half, bottom, cx + half, bottom);
+      g.fillStyle(0xffffff).fillTriangle(cx, top, cx - half * 0.45, top + (bottom - top) * 0.45, cx + half * 0.45, top + (bottom - top) * 0.45);
+      g.fillStyle(0xf2f7ff).fillRect(cx - half + 2, bottom - 3, half * 2 - 4, 2);
+    });
+  });
+  gen(scene, 'skis', 16, 18, (g) => {
+    g.fillStyle(0xe84a3a).fillRoundedRect(2, 0, 3, 18, 1.5).fillRoundedRect(11, 0, 3, 18, 1.5);
+  });
+  gen(scene, 'powder', 40, 16, (g) => {
+    g.fillStyle(0xdfe8f5).fillEllipse(20, 10, 40, 12);
+    g.fillStyle(0xffffff).fillEllipse(14, 7, 18, 9).fillEllipse(26, 8, 20, 9);
+  });
+  gen(scene, 'tissues', 18, 14, (g) => {
+    g.fillStyle(0x8fc8e8).fillRoundedRect(0, 4, 18, 10, 2);
+    g.fillStyle(0x6fa8c8).fillRect(0, 11, 18, 3);
+    g.fillStyle(0xffffff).fillTriangle(5, 5, 13, 5, 9, 0).fillRect(6, 3, 6, 3);
+  });
+  gen(scene, 'lodge', 90, 60, (g) => {
+    g.fillStyle(0x000000, 0.2).fillRect(6, 50, 84, 10);
+    g.fillStyle(0x7a5a40).fillRect(5, 22, 80, 34);
+    g.fillStyle(0x5a4030).fillTriangle(0, 24, 90, 24, 45, 0);
+    g.fillStyle(0xffffff).fillTriangle(8, 22, 82, 22, 45, 3);
+    g.fillStyle(0xffd27a).fillRect(15, 32, 12, 9).fillRect(63, 32, 12, 9);
+    g.fillStyle(0x3a2a1a).fillRect(39, 36, 12, 20);
   });
 
   // River chapter

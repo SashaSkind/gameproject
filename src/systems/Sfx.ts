@@ -165,6 +165,37 @@ class SfxImpl {
     });
   }
 
+  /** A cartoon yell (the first time into the trees). */
+  scream(): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(380, t);
+    o.frequency.linearRampToValueAtTime(720, t + 0.25);
+    o.frequency.linearRampToValueAtTime(640, t + 1.1);
+    const vib = c.createOscillator();
+    vib.frequency.value = 9;
+    const vg = c.createGain();
+    vg.gain.value = 25;
+    vib.connect(vg).connect(o.frequency);
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1200;
+    f.Q.value = 1.2;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.05);
+    g.gain.setValueAtTime(0.12, t + 0.9);
+    g.gain.linearRampToValueAtTime(0, t + 1.2);
+    o.connect(f).connect(g).connect(this.master);
+    o.start(t);
+    vib.start(t);
+    o.stop(t + 1.25);
+    vib.stop(t + 1.25);
+  }
+
   /** Two knocks on a door. */
   knock(): void {
     const c = this.ctx;

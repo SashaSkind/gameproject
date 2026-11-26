@@ -95,6 +95,26 @@ export const CONTENT = {
   bonus: {
     ucsc: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     river: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    sugarbowl: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+  },
+
+  /**
+   * Sugar Bowl. Confirmed: Dec 28, 2025, a day trip with his friend Arkhip, driving up from the river house.
+   * Elsie is the best skier of the three; it was his first time and he fell a lot, getting stuck in powder while the
+   * others waited. The best part was skiing through the trees; the first time he went in he screamed. Elsie was
+   * really sick that day and skied anyway. Lines are written for the game (PLACEHOLDER tone).
+   */
+  sugarbowl: {
+    introCard: { title: 'Sugar Bowl', text: 'December 28, 2025. A day trip up to the snow with Arkhip.' },
+    howTo: 'You are the expert. Steer with A / D or the arrow keys (tap left or right on a phone). Wait for the others when they fall!',
+    sickNote: 'Feeling sick today. Skiing anyway.',
+    himStuck: ['Stuck in the powder again!', 'Little help?', 'I am fine! I am fine.', 'Why is the snow so deep?'],
+    wait: 'Wait for him...',
+    arkhip: 'Arkhip',
+    treesSign: 'Tree run →',
+    scream: 'AAAAAAH!',
+    treeToast: 'Into the trees! Faster than he expected.',
+    endCard: 'The best part was skiing through the trees.',
   },
 
   /**
