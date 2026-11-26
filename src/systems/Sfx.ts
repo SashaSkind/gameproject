@@ -4,6 +4,8 @@ class SfxImpl {
   private master: GainNode | null = null;
   private loops = new Map<string, { stop: () => void }>();
   muted = false;
+  private musicTimer = 0;
+  private musicGain: GainNode | null = null;
 
   /** Must be called from a user gesture (the title screen button). */
   unlock(): void {
@@ -12,7 +14,7 @@ class SfxImpl {
       if (!AC) return;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.7;
+      this.master.gain.value = this.muted ? 0 : 0.7;
       this.master.connect(this.ctx.destination);
     }
     void this.ctx.resume();
@@ -241,6 +243,92 @@ class SfxImpl {
 
   stopAll(): void {
     [...this.loops.keys()].forEach((k) => this.stopLoop(k));
+    this.stopMusic();
+  }
+
+  setMuted(m: boolean): void {
+    this.muted = m;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.7, this.ctx.currentTime, 0.05);
+  }
+
+  /** One music-box note. */
+  private note(freq: number, at: number, vol: number, out: AudioNode, dur = 1.6): void {
+    const c = this.ctx!;
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    const o2 = c.createOscillator();
+    o2.type = 'sine';
+    o2.frequency.value = freq * 3;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0005, at + dur);
+    const g2 = c.createGain();
+    g2.gain.value = 0.18;
+    o.connect(g);
+    o2.connect(g2).connect(g);
+    g.connect(out);
+    o.start(at);
+    o2.start(at);
+    o.stop(at + dur + 0.05);
+    o2.stop(at + dur + 0.05);
+  }
+
+  /**
+   * Gentle original music-box tune. 'day' for the yard, 'night' for slow soft chords.
+   */
+  music(kind: 'day' | 'night' | 'end'): void {
+    const c = this.ctx;
+    if (!c || !this.master) return;
+    this.stopMusic();
+    const out = c.createGain();
+    out.gain.value = kind === 'night' ? 0.5 : 0.55;
+    out.connect(this.master);
+    this.musicGain = out;
+    const hz = (semi: number) => 261.63 * Math.pow(2, semi / 12);
+    // C major pentatonic melody over I - vi - IV - V
+    const chords = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
+    const melody = [
+      [12, 16, 19, 16, 14, 12, 9, 12],
+      [9, 12, 16, 14, 12, 9, 7, 9],
+      [5, 9, 12, 14, 12, 9, 7, 5],
+      [7, 11, 14, 12, 11, 7, 4, 7],
+    ];
+    const beat = kind === 'night' ? 0.9 : 0.42;
+    let bar = 0;
+    let next = c.currentTime + 0.1;
+    const schedule = () => {
+      if (!this.ctx) return;
+      while (next < this.ctx.currentTime + 1.5) {
+        const ch = chords[bar % 4];
+        if (kind === 'night') {
+          ch.forEach((s, i) => this.note(hz(s - 12), next + i * 0.04, 0.035, out, 3.2));
+          this.note(hz(melody[bar % 4][0]), next + beat * 2, 0.025, out, 2.5);
+          next += beat * 4;
+        } else {
+          this.note(hz(ch[0] - 12), next, 0.05, out, 1.8);
+          melody[bar % 4].forEach((s, i) => {
+            if (kind === 'day' && bar % 8 >= 4 && i % 2 === 1) return; // breathe every other phrase
+            this.note(hz(s), next + i * beat, 0.04, out, 1.4);
+          });
+          next += beat * 8;
+        }
+        bar++;
+      }
+    };
+    schedule();
+    this.musicTimer = window.setInterval(schedule, 400);
+  }
+
+  stopMusic(): void {
+    clearInterval(this.musicTimer);
+    if (this.musicGain && this.ctx) {
+      const g = this.musicGain;
+      g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
+      setTimeout(() => g.disconnect(), 1500);
+    }
+    this.musicGain = null;
   }
 }
 

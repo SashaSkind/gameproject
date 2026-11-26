@@ -69,6 +69,7 @@ export class SkyScene extends Phaser.Scene {
 
     this.cameras.main.fadeIn(1200, 0, 0, 0);
     Sfx.loop('night', 0.35);
+    Sfx.music('night');
     void this.intro();
   }
 
@@ -486,6 +487,7 @@ export class SkyScene extends Phaser.Scene {
     this.cameras.main.fadeOut(800, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       Sfx.stopLoop('night');
+      Sfx.stopMusic();
       this.events.emit('skyDone');
     });
   }

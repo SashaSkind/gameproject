@@ -1,6 +1,7 @@
 import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { QuestManager } from '../systems/QuestManager';
+import { Sfx } from '../systems/Sfx';
 
 export interface Line {
   speaker?: string;
@@ -35,6 +36,28 @@ class OverlayImpl {
     root.appendChild(this.objectiveEl);
 
     const hud = el('div', 'hud');
+    const muteBtn = el('button', 'btn small secondary', '♪ On');
+    let muted = false;
+    try {
+      muted = localStorage.getItem('elsie-hunt-muted') === '1';
+    } catch {
+      /* ignore */
+    }
+    const applyMute = () => {
+      Sfx.setMuted(muted);
+      muteBtn.textContent = muted ? '♪ Off' : '♪ On';
+    };
+    applyMute();
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      try {
+        localStorage.setItem('elsie-hunt-muted', muted ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      applyMute();
+    });
+    hud.appendChild(muteBtn);
     const menuBtn = el('button', 'btn small secondary', 'Menu');
     menuBtn.addEventListener('click', () => this.menu());
     hud.appendChild(menuBtn);
@@ -67,6 +90,23 @@ class OverlayImpl {
           InputManager.setTouchVisible(true);
         }
       }, 60);
+    }
+  }
+
+  /** A burst of confetti across the screen. */
+  confetti(n = 70): void {
+    const colors = ['#e0684b', '#ffd34d', '#5aa66b', '#8fd3ff', '#f6a6c1', '#c9a6ff'];
+    for (let i = 0; i < n; i++) {
+      const c = el('div', 'confetti');
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = `${Math.random() * 0.4}s`;
+      c.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+      c.style.setProperty('--drift', `${Math.random() * 160 - 80}px`);
+      c.style.setProperty('--spin', `${Math.random() * 720 - 360}deg`);
+      if (Math.random() < 0.4) c.style.borderRadius = '50%';
+      this.root.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
     }
   }
 
@@ -255,6 +295,7 @@ class OverlayImpl {
         if (opts.check(input.value)) {
           err.textContent = '';
           ok.textContent = 'Yes!';
+          this.confetti();
           card.style.borderColor = 'var(--ok)';
           setTimeout(() => finish(true), 500);
         } else {

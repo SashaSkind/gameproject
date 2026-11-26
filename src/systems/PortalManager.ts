@@ -11,7 +11,11 @@ import { WorldManager } from './WorldManager';
 export class PortalManager {
   portals: Portal[] = [];
 
-  constructor(private scene: Phaser.Scene, positions: Record<string, { x: number; y: number }>) {
+  constructor(
+    private scene: Phaser.Scene,
+    positions: Record<string, { x: number; y: number }>,
+    private getPlayer: () => Phaser.Physics.Arcade.Sprite,
+  ) {
     for (const ch of CONTENT.chapters) {
       const p = positions[ch.id];
       if (!p) continue;
@@ -68,6 +72,14 @@ export class PortalManager {
       Overlay.toast('The Pogonip portal is open!');
       return;
     }
-    WorldManager.go(this.scene, 'Pogonip', {}, 900);
+    // Elsie spins down into the swirl.
+    const pl = this.getPlayer();
+    pl.setVelocity(0, 0);
+    (pl.body as Phaser.Physics.Arcade.Body).enable = false;
+    Sfx.chime();
+    this.scene.tweens.add({ targets: pl, x: p.x, y: p.y - 4, duration: 350, ease: 'Quad.easeOut' });
+    this.scene.tweens.add({ targets: pl, angle: 720, scale: 0.1, alpha: 0.2, delay: 300, duration: 900, ease: 'Quad.easeIn' });
+    this.scene.time.delayedCall(700, () => this.scene.cameras.main.flash(500, 200, 240, 255));
+    this.scene.time.delayedCall(900, () => WorldManager.go(this.scene, 'Pogonip', {}, 700));
   }
 }

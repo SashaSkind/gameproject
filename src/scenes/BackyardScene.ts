@@ -78,7 +78,7 @@ export class BackyardScene extends Phaser.Scene {
     this.placeProps();
     this.drawSlope();
 
-    this.portals = new PortalManager(this, PORTALS);
+    this.portals = new PortalManager(this, PORTALS, () => this.player);
     this.interactables.push(...this.portals.interactables());
 
     const spawn = SPAWNS[data.from ?? 'start'] ?? SPAWNS.start;
@@ -98,6 +98,7 @@ export class BackyardScene extends Phaser.Scene {
   private async start(data: { title?: boolean; hasProgress?: boolean; from?: string }): Promise<void> {
     if (data.title) await showTitle(!!data.hasProgress);
     Sfx.loop('day', 0.6);
+    Sfx.music('day');
     if (!QuestManager.has('introSeen')) {
       await Overlay.dialogue(CONTENT.intro);
       QuestManager.set('introSeen');
