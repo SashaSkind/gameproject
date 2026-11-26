@@ -37,6 +37,16 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Pixel characters (Elsie from her photo) and dogs with 4-frame walk cycles and head bob.
 - Pixel UI, music box, sound effects, mute toggle, loading screen, title screen, objective tracker, phone layout with a joystick.
 
+### Oregon, rebuilt
+- The truck can't drive off the map into Washington anymore (it stops at the Columbia, slides along coasts, and hops back on the road if it ever gets stuck).
+- The real route in day order, 21 stops; only the next stop shows, the route line draws as you go. A small adventure at every stop (skippable, with "Show me" on find steps). Tunnel Falls is its own special stop ("their first really big hike"). Smith Rock: up, down, heavy rain, the rattlesnake rattles and slithers off, back. After Santa Rosa: a hurried drive home for March's birthday.
+
+### More this morning
+- Wake surf: stay in the pocket (the wave pushes you back, hold W / up to pump), spray, a pocket meter.
+- Yosemite: the ranger's truck rolls by with the bear in the back (counter ticks to 1); after the warning, something rustles in the trees while flashlights sweep.
+- Florida: after the Everglades, a short paddle with manatees (the confirmed kayaking with manatees).
+- Boise: Buster's red-and-black Santa chicken toy, a fireplace.
+
 ### Star shop
 - Golden stars now buy things. Tap the star counter (top right, next to Bag): 1 star = a hint for the game you're in (in stargazing it draws a whole constellation; in the yard the camera shows what to do next; elsewhere a tip), 2 stars = a hint from Sasha about the next real envelope, 1 star = treats for the dogs (yard), 3 stars = skip the current challenge (inside chapters).
 - Stars come from the hidden golden stars in the yard and +1 for every chapter won.
