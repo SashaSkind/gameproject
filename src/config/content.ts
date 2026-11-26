@@ -96,6 +96,30 @@ export const CONTENT = {
     ucsc: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     river: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     sugarbowl: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    yosemite: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+  },
+
+  /**
+   * Yosemite. Confirmed: multi-day trip camping at Upper Pines Campground; Half Dome on Aug 22 (year to confirm).
+   * The running joke and goal was to see a bear. Entering the park they saw a bear in the back of a ranger's truck.
+   * One night a ranger warned a bear was about 100 feet away and people around the campground shouted "hey bear".
+   * The Half Dome cables were scary. Lines below are written for the game (PLACEHOLDER tone).
+   */
+  yosemite: {
+    introCard: { title: 'Yosemite', text: 'Upper Pines Campground. The goal of the whole trip: see a bear.' },
+    truckBear: 'Bear spotted! (In the back of a ranger\'s truck. It counts. Technically.)',
+    ranger: 'Ranger',
+    rangerLines: ['Evening, folks. Heads up: there is a bear about 100 feet that way.', 'Keep your food in the bear box, and make some noise if it comes close.'],
+    heyBearHint: 'Press H (or the button) to shout "hey bear!"',
+    heyBear: 'HEY BEAR!',
+    campers: ['hey bear!', 'HEY BEAR!', 'hey beeeear!', 'hey bear! (lol)'],
+    bearCounter: 'Bears seen',
+    sleep: 'Crawl into the tent',
+    morning: 'August 22. Half Dome day.',
+    cablesIntro: 'The cables. Alternate A and D (or tap left and right) to pull yourself up. Rest on the wooden boards. Don\'t look down.',
+    lookDown: "don't look down. don't look down.",
+    summit: 'The top of Half Dome!',
+    endCard: 'Still no bear (well, one, technically). But the cables? Done.',
   },
 
   /**

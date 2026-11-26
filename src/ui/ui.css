@@ -410,3 +410,13 @@ html, body {
   transition: opacity .5s;
 }
 #loading.gone { opacity: 0; pointer-events: none; }
+
+/* Yosemite */
+.bear-hud {
+  position: absolute; top: 60px; right: 14px;
+  background: rgba(255, 248, 234, .92); border: 2px solid var(--ink); border-radius: 12px;
+  padding: 4px 12px; font-weight: 700; font-size: 15px; pointer-events: auto; cursor: help;
+}
+.bear-hud span { color: var(--accent-dark); }
+.btn.hey-bear { position: absolute; right: 20px; bottom: 140px; }
+@media (max-width: 600px) { .bear-hud { top: 110px; } }

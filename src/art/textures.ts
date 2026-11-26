@@ -42,6 +42,7 @@ const FAMILY: Record<string, PersonStyle> = {
   mom: { skin: 0xf2cdb2, hair: 0x8a6a4a, hairLong: true, shirt: 0x6fae8f, shirtDark: 0x568c72, pants: 0x4a4f63, shoes: 0xeeeeee },
   dad: { skin: 0xefc9ad, hair: 0x6b5a4a, hairLong: false, shirt: 0xd9a441, shirtDark: 0xb58630, pants: 0x5a5148, shoes: 0x333333 },
   arkhip: { skin: 0xf0cdb0, hair: 0xb08a50, hairLong: false, shirt: 0x3a8a6a, shirtDark: 0x2c6e54, pants: 0x2b2b33, shoes: 0x222222 },
+  ranger: { skin: 0xe8c4a4, hair: 0x5a4a3a, hairLong: false, shirt: 0x8a8a5a, shirtDark: 0x6e6e46, pants: 0x4a5a3a, shoes: 0x3a2a1a },
   ruby: { skin: 0xf5d2b8, hair: 0x7a4a2a, hairLong: true, shirt: 0x8f7fd8, shirtDark: 0x7264b8, pants: 0x3e4a6b, shoes: 0xffffff },
 };
 
@@ -340,7 +341,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Outlines for characters and dogs
   for (const key of scene.textures.getTextureKeys()) {
-    if (/^(elsie|him|mom|dad|ruby|arkhip)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
+    if (/^(elsie|him|mom|dad|ruby|arkhip|ranger)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
   }
 
   // Soft light brush for the darkness mask
@@ -603,6 +604,31 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xc2643f).fillRect(3, 8, 8, 7);
     g.fillStyle(0xd9774f).fillRect(2, 7, 10, 2);
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
+  });
+
+  // Yosemite chapter
+  gen(scene, 'tent', 44, 34, (g) => {
+    g.fillStyle(0x000000, 0.25).fillEllipse(23, 31, 44, 8);
+    g.fillStyle(0xe0763a).fillTriangle(2, 30, 22, 2, 42, 30);
+    g.fillStyle(0xc85e2a).fillTriangle(22, 2, 42, 30, 30, 30);
+    g.fillStyle(0x3a2a1a).fillTriangle(16, 30, 22, 14, 28, 30);
+  });
+  gen(scene, 'campfire', 20, 16, (g) => {
+    g.fillStyle(0x6a6a6a).fillCircle(4, 12, 2.5).fillCircle(16, 12, 2.5).fillCircle(10, 14, 2.5).fillCircle(6, 8, 2).fillCircle(14, 8, 2);
+    g.fillStyle(0x5a3a22).fillRect(5, 10, 10, 2).fillRect(7, 8, 6, 2);
+    g.fillStyle(0xff8a2a).fillTriangle(6, 10, 10, 0, 14, 10);
+    g.fillStyle(0xffd35a).fillTriangle(8, 10, 10, 3, 12, 10);
+  });
+  gen(scene, 'bearbox', 26, 16, (g) => {
+    g.fillStyle(0x000000, 0.2).fillRect(2, 4, 26, 12);
+    g.fillStyle(0x6b6f74).fillRect(0, 2, 24, 12);
+    g.fillStyle(0x8a8f95).fillRect(0, 2, 24, 3);
+    g.fillStyle(0x3a3d40).fillRect(10, 7, 4, 3);
+  });
+  gen(scene, 'table-picnic', 40, 28, (g) => {
+    g.fillStyle(0x000000, 0.2).fillRect(3, 6, 38, 22);
+    g.fillStyle(0x7a5a40).fillRect(0, 0, 38, 4).fillRect(0, 22, 38, 4);
+    g.fillStyle(0x9a7450).fillRect(2, 7, 34, 12);
   });
 
   // Sugar Bowl chapter
