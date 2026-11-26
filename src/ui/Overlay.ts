@@ -910,7 +910,7 @@ class OverlayImpl {
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
-  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number; groups?: number[] }): Promise<boolean> {
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number; groups?: number[]; sep?: string }): Promise<boolean> {
     this.begin();
     return new Promise((resolve) => {
       const back = el('div', 'modal-backdrop');
@@ -941,7 +941,7 @@ class OverlayImpl {
       if (opts.letters) {
         // one box per letter: _ _ _ (the real input sits invisibly on top so phones get a keyboard)
         const n = opts.letters;
-        input.maxLength = n;
+        input.maxLength = n + 6;
         input.placeholder = '';
         input.className = 'slots-input';
         const wrap = el('div', 'slots');
@@ -954,8 +954,9 @@ class OverlayImpl {
           if (acc < n) breaks.add(acc);
         }
         if (n > 6) wrap.classList.add('small');
+        if (n > 9) wrap.classList.add('tiny');
         boxes.forEach((b, i) => {
-          if (breaks.has(i)) wrap.appendChild(el('div', 'slot-sep', '/'));
+          if (breaks.has(i)) wrap.appendChild(el('div', 'slot-sep', opts.sep ?? '/'));
           wrap.appendChild(b);
         });
         wrap.appendChild(input);
@@ -967,7 +968,12 @@ class OverlayImpl {
             b.classList.toggle('cur', i === Math.min(v.length, n - 1));
           });
         };
-        input.addEventListener('input', () => setTimeout(paint, 0));
+        input.addEventListener('input', () => {
+          // letters and digits only, so "tunnel falls" or "10/12/2023" both fit the boxes
+          const clean = input.value.replace(/[^A-Za-z0-9]/g, '').slice(0, n);
+          if (clean !== input.value) input.value = clean;
+          setTimeout(paint, 0);
+        });
         wrap.addEventListener('click', () => input.focus());
         paint();
         form.append(wrap, err, row);

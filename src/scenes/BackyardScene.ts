@@ -45,6 +45,8 @@ const TREAT_BOX = { x: 612, y: 476 };
 /** The lounge chair closest to the house: the dogs nap on it as the hint for the MANATEE note. */
 const LOUNGER_L = { x: 650 + 90, y: 500 - 14 };
 const NAP_DOGS = ['Marchello', 'June', 'Sonny', 'Nola'];
+/** Where the dogs pile up their toys (the hint for the REAL dog toy box). */
+const TOY_PILE = { x: 405, y: 568 };
 /** The other lounge chair: Nola breaks it as the hint for the workbench. */
 const LOUNGER_R = { x: 650 + 118, y: 500 - 14 };
 /** The pool bridge: Sonny and June race back and forth across it as the hint for the ATV note. */
@@ -197,14 +199,15 @@ export class BackyardScene extends Phaser.Scene {
       const lounger = cur.step.hint?.kind === 'lounger';
       const bridge = cur.step.hint?.kind === 'bridge';
       const dirty = cur.step.hint?.kind === 'dirty';
+      const toys = cur.step.hint?.kind === 'toys';
       if (cur.step.hint?.kind === 'broken') {
         QuestManager.set(`hintSeen-${cur.step.id}`);
         this.time.delayedCall(900, () => void this.nolaBreaksIt(cur.step));
       }
-      if (task || lounger || bridge || dirty) QuestManager.set(`hintSeen-${cur.step.id}`);
-      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : dirty ? GARAGE_SINK : HINT_NOTE;
+      if (task || lounger || bridge || dirty || toys) QuestManager.set(`hintSeen-${cur.step.id}`);
+      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : dirty ? GARAGE_SINK : toys ? TOY_PILE : HINT_NOTE;
       if (cur.step.hint?.kind !== 'broken') this.time.delayedCall(900, () => {
-        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge || dirty ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
+        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge || dirty || toys ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
         this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
         this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
           if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -228,6 +231,7 @@ export class BackyardScene extends Phaser.Scene {
         for (let i = 0; i < n; i++) this.yardDogs.nap(NAP_DOGS[i], NAP_SPOTS[i].x, NAP_SPOTS[i].y);
       } else this.yardDogs.endNaps();
       this.yardDogs.setChaseRoute(cur && cur.ready && cur.step.hint?.kind === 'bridge' ? BRIDGE_ROUTE : null);
+      this.yardDogs.setToyPile(cur && cur.ready && cur.step.hint?.kind === 'toys' ? TOY_PILE : null);
       const dirty = cur && cur.ready && cur.step.hint?.kind === 'dirty' ? QuestManager.dirtyLeft(cur.step) : [];
       dirty.forEach((d) => this.yardDogs.makeDirty(d));
       this.sinkGlow?.setVisible(!!cur && cur.ready && cur.step.hint?.kind === 'dirty' && dirty.length === 0);
@@ -336,6 +340,7 @@ export class BackyardScene extends Phaser.Scene {
       check: (c) => QuestManager.checkHunt(cur.step, c),
       letters: cur.step.letterBoxes ? cur.step.code.replace(/[\s-]/g, '').length : undefined,
       groups: cur.step.boxGroups,
+      sep: cur.step.boxSep,
     });
     if (!ok) return;
     QuestManager.openStep(cur.step);
@@ -704,6 +709,7 @@ export class BackyardScene extends Phaser.Scene {
     else if (cur && cur.ready && cur.step.hint?.kind === 'lounger') at = LOUNGER_L;
     else if (cur && cur.ready && cur.step.hint?.kind === 'bridge') at = BRIDGE_MID;
     else if (cur && cur.ready && cur.step.hint?.kind === 'broken') at = { x: GARAGE.x + 56, y: GARAGE.y + 22 };
+    else if (cur && cur.ready && cur.step.hint?.kind === 'toys') at = TOY_PILE;
     else if (cur && cur.ready && cur.step.hint?.kind === 'dirty') {
       const left = QuestManager.dirtyLeft(cur.step);
       const d = left.length ? this.dogs.find((x) => x.dogName === left[0]) : null;

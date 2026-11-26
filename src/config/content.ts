@@ -22,7 +22,7 @@ export const CONTENT = {
    * `task` replaces the code with something to do in the game (e.g. give treats to certain dogs).
    * `hint` replaces the hint note with something in the yard (dogs napping on a lounger, dogs racing across the bridge).
    * `letterBoxes` shows one box per letter on the code screen (so she knows how long the answer is);
-   * `boxGroups` splits them with slashes, e.g. [2, 2, 4] for a date.
+   * `boxGroups` splits them, e.g. [2, 2, 4] for a date (with `boxSep`, default '/', between groups).
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
   hunt: [
@@ -31,7 +31,10 @@ export const CONTENT = {
     // REAL workbench in the garage; the answer is the first date, 10 12 2023.
     { id: 'pogonip', code: '10122023', clue: 'Nola jumped on a sunbed and broke it! It needs fixing...', sashaHint: 'Look at the REAL workbench in the garage. The answer is a date.',
       hint: { kind: 'broken' }, letterBoxes: true, boxGroups: [2, 2, 4] },
-    { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 3.' },
+    // After Pogonip: the dogs carry all their toys into one little pile. The hint is in the REAL dog toy box;
+    // the answer is TUNNEL FALLS (their first really big hike, in Oregon).
+    { id: 'oregon', code: 'TUNNELFALLS', clue: 'The dogs are piling all their toys up in one spot...', sashaHint: 'Look in the REAL dog toy box.',
+      hint: { kind: 'toys' }, letterBoxes: true, boxGroups: [6, 5], boxSep: ' ' },
     // After Oregon: a note on the REAL pool bridge; the answer is ATV (the dune ride). The code screen shows three
     // letter boxes. The hint in the game: Sonny and June keep chasing each other across the bridge.
     { id: 'river', code: 'ATV', clue: 'Sonny and June keep racing across the bridge...', sashaHint: 'Look on the REAL pool bridge. The answer has three letters.',
@@ -51,7 +54,7 @@ export const CONTENT = {
       hint: { kind: 'dirty', dogs: ['Sonny', 'June', 'Nola'] } },
     { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
     { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty' | 'broken'; dogs?: string[] }; letterBoxes?: boolean; boxGroups?: number[] }>,
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty' | 'broken' | 'toys'; dogs?: string[] }; letterBoxes?: boolean; boxGroups?: number[]; boxSep?: string }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {

@@ -332,6 +332,70 @@ export class YardDogs {
     }
   }
 
+  /** When set, free dogs keep carrying the toys to this spot, into a little pile (a hint for the hunt). */
+  private pileAt: { x: number; y: number } | null = null;
+  private pileTimer = 1500;
+
+  setToyPile(at: { x: number; y: number } | null): void {
+    this.pileAt = at;
+  }
+
+  private atPile(t: Toy): boolean {
+    return !!this.pileAt && Math.hypot(t.x - this.pileAt.x, t.y - this.pileAt.y) < 22;
+  }
+
+  private updatePile(dt: number): void {
+    if (!this.pileAt) return;
+    // a dog that got pulled into something else drops the toy where it is
+    for (const t of this.toys) {
+      if (t.holder && this.busy.get(t.holder) !== 'fetch') {
+        t.x = t.holder.x + 8;
+        t.y = t.holder.y + 2;
+        t.holder = null;
+      }
+    }
+    this.pileTimer -= dt;
+    if (this.pileTimer > 0) return;
+    this.pileTimer = 1800;
+    const pile = this.pileAt;
+    const toy = this.toys.find((t) => !t.holder && !t.inHand && !t.flying && !this.atPile(t));
+    if (!toy) return;
+    const dog = this.dogs
+      .filter((d) => this.isFree(d) && !d.dirty && !d.carried)
+      .sort((a, b) => Math.hypot(a.x - toy.x, a.y - toy.y) - Math.hypot(b.x - toy.x, b.y - toy.y))[0];
+    if (!dog) return;
+    this.setBusy(dog, 'fetch');
+    dog.command({
+      x: toy.x,
+      y: toy.y,
+      speed: 95,
+      near: 8,
+      done: () => {
+        if (toy.holder || toy.inHand || toy.flying) {
+          this.free(dog);
+          return;
+        }
+        toy.holder = dog;
+        const k = this.toys.indexOf(toy);
+        const spot = { x: pile.x + ((k % 3) - 1) * 7, y: pile.y + (k > 2 ? 5 : 0) };
+        dog.command({
+          x: spot.x + 10,
+          y: spot.y + 2,
+          speed: 85,
+          near: 6,
+          done: () => {
+            if (toy.holder === dog) {
+              toy.holder = null;
+              toy.x = spot.x;
+              toy.y = spot.y;
+            }
+            this.free(dog, 'wag', 1200);
+          },
+        });
+      },
+    });
+  }
+
   private fetchBack(d: DogNPC, t: Toy): void {
     this.setBusy(d, 'fetch');
     d.command({
@@ -797,6 +861,7 @@ export class YardDogs {
     }
 
     if (!Overlay.isOpen()) {
+      this.updatePile(dt);
       this.reunions(now);
       this.updatePlay(dt, now);
       this.pester(dt);

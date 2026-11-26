@@ -648,3 +648,6 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .slots.small { gap: 5px; }
 .slots.small .slot { width: 34px; height: 48px; font-size: 26px; }
 .slot-sep { align-self: center; font-family: 'Pixelify Sans', monospace; font-size: 30px; color: var(--ink); opacity: .6; }
+.slots.tiny { gap: 3px; }
+.slots.tiny .slot { width: 26px; height: 40px; font-size: 20px; border-width: 2px; }
+.slot-sep:empty, .slot-sep { min-width: 10px; text-align: center; }
