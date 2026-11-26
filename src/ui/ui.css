@@ -655,3 +655,4 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 /* real photos: the frame hugs the picture, and the caption wraps to its width */
 .polaroid { display: table; margin: 0 auto; }
 .polaroid .polaroid-caption { display: table-caption; caption-side: bottom; background: #fff; padding: 8px 14px 12px; text-align: center; }
+.update-btn { position: fixed !important; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 300; background: #5aa66b !important; color: #fff !important; }

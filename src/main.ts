@@ -21,6 +21,7 @@ import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
 import { Sfx } from './systems/Sfx';
 import { CONTENT } from './config/content';
+import { startUpdateCheck } from './systems/UpdateCheck';
 
 const ui = document.getElementById('ui')!;
 // Open the game with ?reset to wipe progress (handy for test runs).
@@ -43,6 +44,7 @@ SaveManager.load();
 }
 InputManager.init(ui);
 Overlay.init(ui);
+startUpdateCheck();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

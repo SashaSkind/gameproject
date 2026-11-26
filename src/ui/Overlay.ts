@@ -384,6 +384,15 @@ class OverlayImpl {
     this.holdEl.classList.remove('hidden');
   }
 
+  /** A newer version of the game is live: offer a reload (progress is saved). */
+  showUpdate(): void {
+    if (this.root.querySelector('.update-btn')) return;
+    const b = el('button', 'btn small update-btn', '✨ Update the game');
+    b.title = 'A newer version is ready. Your progress is saved.';
+    b.addEventListener('click', () => window.location.reload());
+    this.root.appendChild(b);
+  }
+
   /** Golden-star counter (it opens the star shop). Hidden until she has had a star. */
   refreshStars(): void {
     const n = InventoryManager.count('star');
