@@ -35,13 +35,22 @@ Anything marked `PLACEHOLDER` still needs real text.
 4. Down the steps in the dark; the dogs' eyes glow and they join one by one.
 5. Halfway: envelope 3, code 3. At the bottom: the fence, final message, go to the real fence.
 
+## Bonus chapter
+
+**UCSC (move-in week)** unlocks after the finale: decorate her dorm room, answer the knock, and get the hiking boots.
+Set `bonus.ucsc` in `content.ts` to `'open'` to play it any time, or `'soon'` to hide it.
+
 ## If something goes wrong
 
 - **Lost envelope:** on any code screen press **Ctrl + Shift + K** (laptop) or tap the card title **5 times** quickly (phone).
 - **Start over:** Menu → Restart game, or open the link with `?reset` at the end.
 - **Controls:** WASD / arrow keys to walk, E to talk and use things, Esc for the menu. Phones get a joystick and an E button.
 
-## The sky
+## Real places and the sky
+
+The Pogonip walk is built from OpenStreetMap data (route, trails, campus buildings, meadow, streams):
+Cowell → east → north up the Rincon Trail toward Merrill → Spring Box / Spring Trail down through the forest →
+Brayshaw and Prairie Trail → Pogonip Meadow near the Clubhouse. See `tools/` for the generators.
 
 The meadow scene computes real star positions from a Hipparcos-based catalog
 (`src/data/stars.ts`, generated from d3-celestial's `stars.6.json`) for the Pogonip meadow at 8:30 pm on the configured date.

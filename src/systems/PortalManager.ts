@@ -32,7 +32,10 @@ export class PortalManager {
   refresh(): void {
     for (const p of this.portals) {
       if (p.chapterId === 'pogonip') p.setState(QuestManager.has('code1') ? 'open' : 'locked');
-      else p.setState('soon');
+      else if (p.chapterId === 'ucsc') {
+        const mode = CONTENT.bonus.ucsc;
+        p.setState(mode === 'open' || (mode === 'afterFinale' && QuestManager.has('finished')) ? 'open' : 'soon');
+      } else p.setState('soon');
     }
   }
 
@@ -80,6 +83,7 @@ export class PortalManager {
     this.scene.tweens.add({ targets: pl, x: p.x, y: p.y - 4, duration: 350, ease: 'Quad.easeOut' });
     this.scene.tweens.add({ targets: pl, angle: 720, scale: 0.1, alpha: 0.2, delay: 300, duration: 900, ease: 'Quad.easeIn' });
     this.scene.time.delayedCall(700, () => this.scene.cameras.main.flash(500, 200, 240, 255));
-    this.scene.time.delayedCall(900, () => WorldManager.go(this.scene, 'Pogonip', {}, 700));
+    const target = p.chapterId === 'ucsc' ? 'Ucsc' : 'Pogonip';
+    this.scene.time.delayedCall(900, () => WorldManager.go(this.scene, target, {}, 700));
   }
 }

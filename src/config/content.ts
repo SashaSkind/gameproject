@@ -85,6 +85,45 @@ export const CONTENT = {
     { id: 'florida', title: 'Florida', subtitle: 'Coming soon' },
   ],
 
+  /**
+   * Bonus chapters. 'afterFinale' = unlocks once the hunt is finished, 'open' = always open, 'soon' = coming soon.
+   */
+  bonus: {
+    ucsc: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+  },
+
+  /**
+   * UCSC: where they met. Confirmed: neighboring dorms at move-in week (late September), he knocked just to meet
+   * the neighbors, she mentioned she likes hiking, her room was decorated and his was plain.
+   * The roommate is not a character. Dialogue below is written for the game (PLACEHOLDER tone, edit freely).
+   */
+  ucsc: {
+    introCard: {
+      title: 'UCSC',
+      text: 'Move-in week. A new dorm room, a box of things to make it feel like home.',
+    },
+    decorate: [
+      { item: 'String lights', done: 'String lights up. Much better.' },
+      { item: 'A plant', done: 'A little plant on the desk.' },
+      { item: 'Posters', done: 'Posters on the wall.' },
+    ],
+    knock: '*knock knock*',
+    meet: [
+      { who: 'him', text: 'Hi! I live next door. Just going around meeting the neighbors.' },
+      { who: 'elsie', text: 'Oh, hi! Come in.' },
+      { who: 'him', text: 'Wow, your room actually looks like a room. Mine is just... a bed.' },
+      { who: 'him', text: 'So what do you like to do?' },
+    ],
+    choiceQuestion: 'What do you tell him?',
+    choices: ['I like hiking.', 'I like hiking!', 'Hiking. Definitely hiking.'],
+    afterChoice: [{ who: 'him', text: 'No way. We should go sometime.' }],
+    bootsToast: 'New item: hiking boots!',
+    peek: 'Peek at the room next door',
+    hisRoom: 'His room. A bed, some boxes, and that is about it.',
+    exit: 'Head out',
+    endCard: 'The neighbor who knocked on the door during move-in week.',
+  },
+
   code1Screen: {
     title: 'The Pogonip portal',
     prompt: 'The portal hums but stays shut. Enter the code from envelope 1.',

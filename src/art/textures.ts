@@ -557,6 +557,68 @@ export function makeTextures(scene: Phaser.Scene): void {
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
   });
 
+  // Dorm room furniture (UCSC chapter)
+  gen(scene, 'bed-plain', 30, 50, (g) => {
+    g.fillStyle(0x000000, 0.18).fillRect(3, 3, 28, 47);
+    g.fillStyle(0x7a5a40).fillRect(0, 0, 28, 48);
+    g.fillStyle(0xdedad2).fillRect(2, 2, 24, 44);
+    g.lineStyle(1, 0xc6c1b6);
+    for (let y = 8; y < 46; y += 6) g.lineBetween(3, y, 25, y);
+  });
+  gen(scene, 'bed-cozy', 30, 50, (g) => {
+    g.fillStyle(0x000000, 0.18).fillRect(3, 3, 28, 47);
+    g.fillStyle(0xb98a5e).fillRect(0, 0, 28, 48);
+    g.fillStyle(0xffffff).fillRoundedRect(3, 2, 22, 9, 3);
+    g.fillStyle(0xf2a7b8).fillRect(2, 12, 24, 34);
+    const cols = [0xf7d08a, 0x9fd4c4, 0xc9a6ff, 0xffffff];
+    for (let y = 14; y < 44; y += 6) for (let x = 4; x < 25; x += 6) g.fillStyle(cols[((x + y) / 6) % 4 | 0]).fillRect(x, y, 4, 4);
+    g.fillStyle(0xe58fa5).fillRect(2, 12, 24, 3);
+  });
+  gen(scene, 'desk', 34, 22, (g) => {
+    g.fillStyle(0x000000, 0.18).fillRect(2, 4, 34, 18);
+    g.fillStyle(0x8f6a48).fillRect(0, 0, 32, 18);
+    g.fillStyle(0xa8805a).fillRect(0, 0, 32, 4);
+    g.fillStyle(0x5a4030).fillRect(2, 18, 3, 4).fillRect(27, 18, 3, 4);
+  });
+  gen(scene, 'boxes', 26, 22, (g) => {
+    g.fillStyle(0x000000, 0.15).fillRect(2, 4, 24, 18);
+    g.fillStyle(0xc49a62).fillRect(0, 6, 14, 14).fillRect(11, 0, 14, 14);
+    g.lineStyle(1, 0x9a7444).strokeRect(0, 6, 14, 14).strokeRect(11, 0, 14, 14);
+    g.fillStyle(0xd9b77e).fillRect(5, 6, 4, 14).fillRect(16, 0, 4, 14);
+  });
+  gen(scene, 'rug', 60, 40, (g) => {
+    g.fillStyle(0xc96f5a).fillEllipse(30, 20, 60, 40);
+    g.fillStyle(0xf2c98a).fillEllipse(30, 20, 46, 28);
+    g.fillStyle(0x9fd4c4).fillEllipse(30, 20, 30, 16);
+  });
+  gen(scene, 'poster', 16, 20, (g) => {
+    g.fillStyle(0xffffff).fillRect(0, 0, 16, 20);
+    g.fillStyle(0x8fd3ff).fillRect(1, 1, 14, 12);
+    g.fillStyle(0x3d7a4c).fillTriangle(1, 13, 6, 5, 11, 13);
+    g.fillStyle(0x6f8fa8).fillTriangle(6, 13, 11, 3, 15, 13);
+    g.fillStyle(0xffd34d).fillCircle(12, 4, 1.6);
+    g.fillStyle(0x2b2118).fillRect(3, 15, 10, 1.5).fillRect(3, 17, 7, 1.5);
+  });
+  gen(scene, 'boots', 18, 14, (g) => {
+    const boot = (x: number) => {
+      g.fillStyle(0x7a4a2a).fillRoundedRect(x, 0, 6, 9, 1.5).fillRoundedRect(x, 6, 9, 5, 2);
+      g.fillStyle(0x2b2118).fillRect(x, 11, 9, 2);
+      g.fillStyle(0xe84a3a).fillRect(x + 1, 2, 4, 1).fillRect(x + 1, 4, 4, 1);
+    };
+    boot(0);
+    boot(9);
+  });
+  gen(scene, 'door', 22, 30, (g) => {
+    g.fillStyle(0x6b4a33).fillRect(0, 0, 22, 30);
+    g.fillStyle(0x8f6a48).fillRect(2, 2, 18, 28);
+    g.fillStyle(0xd8b04a).fillCircle(16, 16, 1.6);
+  });
+  gen(scene, 'door-open', 22, 30, (g) => {
+    g.fillStyle(0x6b4a33).fillRect(0, 0, 22, 30);
+    g.fillStyle(0x2b241e).fillRect(2, 2, 18, 28);
+    g.fillStyle(0x8f6a48).fillRect(2, 2, 4, 28);
+  });
+
   // Portal: stone ring (base) and swirl (rotated)
   gen(scene, 'portal-ring', 56, 40, (g) => {
     g.fillStyle(0x000000, 0.2).fillEllipse(28, 26, 54, 24);

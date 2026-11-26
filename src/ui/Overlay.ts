@@ -2,6 +2,7 @@ import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { QuestManager } from '../systems/QuestManager';
 import { Sfx } from '../systems/Sfx';
+import { InventoryManager } from '../systems/InventoryManager';
 
 export interface Line {
   speaker?: string;
@@ -241,6 +242,34 @@ class OverlayImpl {
     });
   }
 
+  /** Pick one of several answers. Resolves with the chosen index. */
+  choice(question: string, options: string[]): Promise<number> {
+    this.begin();
+    return new Promise((resolve) => {
+      const box = el('div', 'dialogue choice');
+      box.appendChild(el('div', 'text', question));
+      const list = el('div', 'choices');
+      options.forEach((o, i) => {
+        const b = el('button', 'btn secondary', o);
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.removeEventListener('keydown', onKey);
+          box.remove();
+          this.end();
+          resolve(i);
+        });
+        list.appendChild(b);
+      });
+      box.appendChild(list);
+      this.root.appendChild(box);
+      const onKey = (e: KeyboardEvent) => {
+        const n = Number(e.key);
+        if (n >= 1 && n <= options.length) (list.children[n - 1] as HTMLButtonElement).click();
+      };
+      window.addEventListener('keydown', onKey);
+    });
+  }
+
   /** The final letter: sits low on the screen so the scene above stays visible. */
   letter(opts: { title: string; text: string; after?: string; button?: string }): Promise<void> {
     this.begin();
@@ -393,6 +422,15 @@ class OverlayImpl {
         ? 'Joystick to walk, E button to talk and use things.'
         : 'WASD or arrow keys to walk · E to talk and use things · Esc for this menu';
       card.appendChild(controls);
+      const names: Record<string, string> = { 'pogonip-star': '⭐ A star from Pogonip', 'hiking-boots': '🥾 Hiking boots' };
+      const inv = InventoryManager.list();
+      if (inv.length) {
+        const k = el('p');
+        k.style.fontSize = '15px';
+        k.innerHTML = '<b>Keepsakes:</b> ';
+        k.appendChild(document.createTextNode(inv.map((i) => names[i] ?? i).join(' · ')));
+        card.appendChild(k);
+      }
       const row = el('div', 'row');
       const reset = el('button', 'btn secondary small', 'Restart game');
       const resume = el('button', 'btn', 'Resume');

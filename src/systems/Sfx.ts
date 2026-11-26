@@ -128,6 +128,26 @@ class SfxImpl {
     o.stop(t + 0.4);
   }
 
+  /** Two knocks on a door. */
+  knock(): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const s = t + i * 0.18;
+      const o = c.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(180, s);
+      o.frequency.exponentialRampToValueAtTime(70, s + 0.08);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.35, s);
+      g.gain.exponentialRampToValueAtTime(0.001, s + 0.12);
+      o.connect(g).connect(this.master);
+      o.start(s);
+      o.stop(s + 0.14);
+    }
+  }
+
   bark(): void {
     const c = this.ctx;
     if (!c || !this.master || this.muted) return;

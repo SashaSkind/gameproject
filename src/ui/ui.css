@@ -383,3 +383,7 @@ html, body {
 .card.letter .letter-after { font-weight: 700; color: var(--accent-dark); margin-top: 14px; }
 .card.letter .row { justify-content: flex-end; }
 @keyframes letterin { from { transform: translateY(60px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.dialogue.choice { cursor: default; }
+.dialogue .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dialogue .choices .btn { text-align: left; font-size: 17px; }
