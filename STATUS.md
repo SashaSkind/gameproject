@@ -1,6 +1,6 @@
 # Elsie's Hunt: status
 
-Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`main`).
+Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`main`). **Live: https://gameproj.vercel.app** (envelope cards: /print-envelopes.html).
 
 ## Done
 
@@ -8,7 +8,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - **Backyard hub**: cozy pixel yard drawn to the real layout, with the house wing on the west, the bridge across the pool's west end, the patio, driveway, low wall and gate. Stone-shrine portals lead to each chapter.
 - **Envelope 1**: Marchello's collar. Talk to him first, then use code 1 at the Pogonip portal.
 - **Pogonip night walk**: real OpenStreetMap trails and meadow, walking arm in arm in the dark with eyes in the trees, footsteps and heartbeat. You lie on the hay to look up.
-- **Constellation puzzle**: real star catalog, the Milky Way, a hint button and "draw the rest" if she's stuck. 2023 and 2024 sky options.
+- **Constellation puzzle**: real star catalog, the Milky Way, a hint button and "draw the rest" if she's stuck. The sky is the confirmed night, Oct 12, 2023: no moon all evening, pitch dark, no comet.
 - **Envelope 2**: riddle card, then code 2 at the gate south of the pool.
 - **Creek finale**: timber terraces with steps down to the fence by Moraga Creek. The halfway clue unlocks code 3, then the final letter with the dogs and confetti.
 - **Codes**: the hidden code skip (Ctrl+Shift+K, or 5 taps on the code-screen title), `?code=` QR links, printable envelope cards (`print-envelopes.html`), a `?reset` link, progress saved in the browser.
@@ -37,7 +37,11 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Pixel characters (Elsie from her photo) and dogs with 4-frame walk cycles and head bob.
 - Pixel UI, music box, sound effects, mute toggle, loading screen, title screen, objective tracker, phone layout with a joystick.
 
-### Latest round
+### Chapter order and sky
+- Chapters in date order: UCSC (Sep 2023), Pogonip (Oct 2023), Sacramento River, Oregon (Aug 2024), Boise, Yosemite (Aug 2025), Sugar Bowl (Dec 2025), Montenegro (July 31), Florida. The lawn portals read left to right, top row then bottom, with dates under the names where confirmed.
+- Pogonip sky: Oct 12, 2023 only. The 2024 option (moon, comet) is removed.
+
+### Earlier round
 - Answer choices labeled **A / B / C**: click them, press the letter (or 1/2/3), or use the arrow keys + Enter. Buster's FaceTime call uses them too.
 - **Go back a line** in dialogues: the "◀ back" button, or Q / ← / Backspace. A line counter (1 / 4) shows where you are.
 - **TEMP QA skip** (yellow button top right, or the ` key): closes whatever is on screen, or does the next task. From the yard it walks the main story forward, then enters each bonus chapter in turn. Tested end to end through every chapter. Turn off with `qaSkip: false` in `src/config/content.ts`.
@@ -57,8 +61,8 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - [ ] Decide whether the GitHub repo should be **private**: the codes and the letter are readable in the source.
 
 ### Before she plays
-- [ ] **Deploy to Vercel** so it works on her phone or laptop (it only runs on your computer right now).
-- [ ] Set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button).
+- [x] **Deployed to Vercel**: https://gameproj.vercel.app. Redeploy after changes with `npx vercel deploy --prod` (or connect the GitHub repo in Vercel so every push deploys).
+- [ ] After your test run: set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button) and redeploy.
 - [ ] Play it through once on the device she'll use.
 - [ ] Hide envelopes 1 to 3 in the real places.
 
