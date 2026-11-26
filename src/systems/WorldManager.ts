@@ -18,6 +18,8 @@ export const WorldManager = {
     from.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       Sfx.stopAll();
       this.busy = false;
+      Overlay.setObjective(null);
+      Overlay.setPrompt(null);
       from.scene.start(to, data);
     });
   },
