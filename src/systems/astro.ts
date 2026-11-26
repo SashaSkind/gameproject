@@ -27,34 +27,6 @@ export function altAz(raDeg: number, decDeg: number, lat: number, lst: number): 
   return { alt: alt / D2R, az: (((az / D2R) % 360) + 360) % 360 };
 }
 
-/** Low-precision Moon position (about 0.3 degrees). Returns RA/Dec in degrees and illuminated fraction. */
-export function moonPosition(jd: number): { ra: number; dec: number; illum: number; waxing: boolean } {
-  const T = (jd - 2451545.0) / 36525;
-  const L = 218.316 + 481267.881 * T;
-  const M = 134.963 + 477198.867 * T;
-  const F = 93.272 + 483202.018 * T;
-  const D = 297.850 + 445267.115 * T;
-  const Ms = 357.529 + 35999.050 * T;
-  const lon =
-    L +
-    6.289 * Math.sin(M * D2R) +
-    1.274 * Math.sin((2 * D - M) * D2R) +
-    0.658 * Math.sin(2 * D * D2R) +
-    0.214 * Math.sin(2 * M * D2R) -
-    0.186 * Math.sin(Ms * D2R);
-  const lat = 5.128 * Math.sin(F * D2R);
-  const eps = 23.439 * D2R;
-  const l = lon * D2R;
-  const b = lat * D2R;
-  const ra = Math.atan2(Math.sin(l) * Math.cos(eps) - Math.tan(b) * Math.sin(eps), Math.cos(l));
-  const dec = Math.asin(Math.sin(b) * Math.cos(eps) + Math.cos(b) * Math.sin(eps) * Math.sin(l));
-  // Phase from elongation (approximate)
-  const sunLon = 280.46 + 36000.77 * T + 1.915 * Math.sin(Ms * D2R);
-  const elong = ((((lon - sunLon) % 360) + 360) % 360);
-  const illum = (1 - Math.cos(elong * D2R)) / 2;
-  return { ra: (((ra / D2R) % 360) + 360) % 360, dec: dec / D2R, illum, waxing: elong < 180 };
-}
-
 /** Galactic (l, b) to equatorial J2000 RA/Dec, all in degrees. */
 export function galacticToEquatorial(l: number, b: number): { ra: number; dec: number } {
   const aG = 192.85948 * D2R;

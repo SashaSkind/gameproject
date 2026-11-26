@@ -38,16 +38,17 @@ const WING = { x: 60, y: 430, w: 130, h: 196 };
 const GARAGE = { x: 640, y: 166, w: 84, h: 128 };
 const GARAGE_SINK = { x: 662, y: 196 };
 
+/** Portals in date order: the main story on the patio, the bonus chapters on the lawn left to right, top row then bottom. */
 const PORTALS: Record<string, { x: number; y: number }> = {
-  pogonip: { x: 850, y: 340 },
   ucsc: { x: 690, y: 330 },
-  river: { x: 555, y: 592 },
-  oregon: { x: 470, y: 545 },
-  boise: { x: 385, y: 592 },
-  sugarbowl: { x: 360, y: 528 },
-  yosemite: { x: 250, y: 604 },
-  montenegro: { x: 250, y: 528 },
-  florida: { x: 865, y: 450 },
+  pogonip: { x: 850, y: 340 },
+  river: { x: 240, y: 520 },
+  oregon: { x: 350, y: 520 },
+  boise: { x: 460, y: 520 },
+  yosemite: { x: 240, y: 612 },
+  sugarbowl: { x: 350, y: 612 },
+  montenegro: { x: 460, y: 612 },
+  florida: { x: 570, y: 612 },
 };
 
 const SPAWNS: Record<string, { x: number; y: number }> = {
@@ -55,11 +56,7 @@ const SPAWNS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 832, y: 372 },
   finale: { x: GATE_X, y: 626 },
   ucsc: { x: 690, y: 362 },
-  river: { x: 555, y: 622 },
-  sugarbowl: { x: 360, y: 556 },
-  yosemite: { x: 292, y: 628 },
-  boise: { x: 385, y: 622 },
-  oregon: { x: 470, y: 575 },
+  ...Object.fromEntries(['river', 'oregon', 'boise', 'yosemite', 'sugarbowl', 'montenegro', 'florida'].map((id) => [id, { x: PORTALS[id].x + 34, y: PORTALS[id].y + 4 }])),
 };
 
 export class BackyardScene extends Phaser.Scene {
@@ -121,8 +118,8 @@ export class BackyardScene extends Phaser.Scene {
       toys: [
         { kind: 'ball', x: 300, y: 610 },
         { kind: 'ball', x: 760, y: 352 },
-        { kind: 'toy-rope', x: 228, y: 640 },
-        { kind: 'toy-duck', x: 440, y: 604 },
+        { kind: 'toy-rope', x: 202, y: 640 },
+        { kind: 'toy-duck', x: 415, y: 632 },
       ],
       returning: this.returning,
     });

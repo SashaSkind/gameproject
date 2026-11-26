@@ -19,7 +19,7 @@ export class PortalManager {
     for (const ch of CONTENT.chapters) {
       const p = positions[ch.id];
       if (!p) continue;
-      const portal = new Portal(scene, p.x, p.y, ch.id, ch.title);
+      const portal = new Portal(scene, p.x, p.y, ch.id, ch.title, ch.when);
       this.portals.push(portal);
     }
     this.refresh();

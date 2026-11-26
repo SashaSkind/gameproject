@@ -94,14 +94,14 @@ export const STAR_LETTER = 'letter-stars';
 
 export const OBJECTS: ObjDef[] = [
   // --- Backyard ---
-  { id: 'rock-lawn', scene: 'Backyard', kind: 'lift', x: 226, y: 484, label: 'Lift the rock' },
-  { id: 'note-rock', scene: 'Backyard', kind: 'pickup', x: 226, y: 486, sprite: 'note', hiddenUnder: 'rock-lawn', letter: 'note-rock', label: 'Read the note' },
+  { id: 'rock-lawn', scene: 'Backyard', kind: 'lift', x: 296, y: 484, label: 'Lift the rock' },
+  { id: 'note-rock', scene: 'Backyard', kind: 'pickup', x: 296, y: 486, sprite: 'note', hiddenUnder: 'rock-lawn', letter: 'note-rock', label: 'Read the note' },
 
   { id: 'mat-door', scene: 'Backyard', kind: 'lift', x: 557, y: 474, sprite: 'mat', label: 'Lift the door mat' },
   { id: 'star-mat', scene: 'Backyard', kind: 'pickup', x: 557, y: 476, sprite: 'star', hiddenUnder: 'mat-door', gives: ['star'], letter: 'note-mat' },
 
   { id: 'sign-code', scene: 'Backyard', kind: 'read', x: 420, y: 486, sprite: 'sign', letter: 'sign-code', label: 'Read the sign' },
-  { id: 'lockbox', scene: 'Backyard', kind: 'lockbox', x: 470, y: 488, code: '1012', gives: ['key-gold'], letter: 'letter-lockbox', label: 'Try the lock box' },
+  { id: 'lockbox', scene: 'Backyard', kind: 'lockbox', x: 518, y: 488, code: '1012', gives: ['key-gold'], letter: 'letter-lockbox', label: 'Try the lock box' },
 
   { id: 'pot-patio', scene: 'Backyard', kind: 'lift', x: 872, y: 312, sprite: 'pot', label: 'Lift the flower pot' },
   { id: 'key-silver', scene: 'Backyard', kind: 'pickup', x: 872, y: 316, sprite: 'key-silver', hiddenUnder: 'pot-patio', gives: ['key-silver'], label: 'Pick up the key' },

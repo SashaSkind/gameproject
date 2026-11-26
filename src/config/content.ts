@@ -84,16 +84,20 @@ export const CONTENT = {
   },
 
   /** Order follows the brief. Only Pogonip is playable in v1. */
+  /**
+   * Chapters in date order (confirmed). `when` shows under the portal's name; left out where the date isn't confirmed.
+   * In the yard: UCSC and Pogonip on the patio, the rest on the lawn reading left to right, top row then bottom row.
+   */
   chapters: [
-    { id: 'ucsc', title: 'UCSC', subtitle: 'Where they met' },
-    { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk' },
-    { id: 'river', title: 'Sacramento River', subtitle: 'Boating' },
-    { id: 'oregon', title: 'Oregon', subtitle: 'Road trip' },
-    { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster' },
-    { id: 'sugarbowl', title: 'Sugar Bowl', subtitle: 'Skiing' },
-    { id: 'yosemite', title: 'Yosemite', subtitle: 'Half Dome cables' },
-    { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk' },
-    { id: 'florida', title: 'Florida', subtitle: 'Coming soon' },
+    { id: 'ucsc', title: 'UCSC', subtitle: 'Where they met', when: 'Sep 2023' },
+    { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk', when: 'Oct 2023' },
+    { id: 'river', title: 'Sacramento River', subtitle: 'Boating', when: '' },
+    { id: 'oregon', title: 'Oregon', subtitle: 'Road trip', when: 'Aug 2024' },
+    { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster', when: '' },
+    { id: 'yosemite', title: 'Yosemite', subtitle: 'Half Dome cables', when: 'Aug 2025' },
+    { id: 'sugarbowl', title: 'Sugar Bowl', subtitle: 'Skiing', when: 'Dec 2025' },
+    { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk', when: 'July 31' },
+    { id: 'florida', title: 'Florida', subtitle: 'The Everglades', when: '' },
   ],
 
   /**
@@ -290,7 +294,7 @@ export const CONTENT = {
   },
 
   pogonip: {
-    /** Brief: Oct 12, likely 2023 (still to confirm). */
+    /** Confirmed: Oct 12, 2023. */
     dateLabel: 'October, the first date',
     introCard: {
       title: 'Pogonip',
@@ -387,32 +391,18 @@ export const CONTENT = {
   },
 
   /**
-   * The real sky for the meadow scene. Brief: switch once the date is confirmed.
+   * The real sky for the meadow scene on the confirmed night.
    * Star positions come from a real catalog (src/data/stars.ts) and are computed for the time and place below.
    */
   sky: {
-    active: '2023' as '2023' | '2024',
     location: { lat: 36.985, lon: -122.032, name: 'Pogonip meadow, Santa Cruz' },
     /** Stars below this altitude are hidden behind the tree line around the meadow. */
     treeLineAltitude: 12,
-    options: {
-      '2023': {
-        label: 'Oct 12, 2023 · 8:30 pm',
-        /** 8:30 pm PDT = 03:30 UTC the next day. */
-        utc: '2023-10-13T03:30:00Z',
-        /** 4% waning crescent, below the horizon all evening (moongiant.com). */
-        moon: false,
-        comet: null as null | { ra: number; dec: number; label: string },
-      },
-      '2024': {
-        label: 'Oct 12, 2024 · 8:30 pm',
-        utc: '2024-10-13T03:30:00Z',
-        /** Waxing gibbous, about 69% lit. Position computed. */
-        moon: true,
-        /** Comet Tsuchinshan-ATLAS, low in the west after dusk. Position approximate: check before using. */
-        comet: { ra: 222.0, dec: -2.0, label: 'Comet Tsuchinshan-ATLAS' } as null | { ra: number; dec: number; label: string },
-      },
-    },
+    /**
+     * Confirmed: Oct 12, 2023. 8:30 pm PDT = 03:30 UTC the next day.
+     * The moon (4% waning crescent) is below the horizon all evening, so the sky is pitch dark. No comet.
+     */
+    night: { label: 'Oct 12, 2023 · 8:30 pm', utc: '2023-10-13T03:30:00Z' },
     /** HIP catalog numbers. Each pair is one line to draw. */
     constellations: [
       {

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CONTENT } from '../config/content';
 import { STARS } from '../data/stars';
-import { altAz, bvToColor, galacticToEquatorial, julianDate, localSiderealDeg, moonPosition } from '../systems/astro';
+import { altAz, bvToColor, galacticToEquatorial, julianDate, localSiderealDeg } from '../systems/astro';
 import { Overlay } from '../ui/Overlay';
 import { Sfx } from '../systems/Sfx';
 import { InputManager } from '../systems/InputManager';
@@ -99,8 +99,7 @@ export class SkyScene extends Phaser.Scene {
 
   private computeSky(): void {
     const sky = CONTENT.sky;
-    const opt = sky.options[sky.active];
-    const jd = julianDate(new Date(opt.utc));
+    const jd = julianDate(new Date(sky.night.utc));
     const lst = localSiderealDeg(jd, sky.location.lon);
     for (const c of sky.constellations) for (const h of Object.keys(c.stars)) this.targetHips.add(Number(h));
     for (const [hip, ra, dec, mag, bv] of STARS) {
@@ -166,58 +165,17 @@ export class SkyScene extends Phaser.Scene {
     const bg = this.add.image(w / 2, h / 2, 'skyglow').setDisplaySize(this.horizonR * 2.1, this.horizonR * 2.1).setDepth(0);
     this.extras.push(bg);
 
-    // A bright moon (2024 option) washes out the Milky Way and the faintest stars.
-    const moonUp = CONTENT.sky.options[CONTENT.sky.active].moon;
-    this.drawMilkyWay(moonUp ? 0.3 : 1);
+    // No moon that night: the Milky Way at full strength.
+    this.drawMilkyWay();
 
     for (const s of this.stars) {
       const size = Phaser.Math.Clamp(1.15 - s.mag * 0.2, 0.14, 1.4) * (this.targetHips.has(s.hip) ? 1.15 : 1);
       const img = this.add.image(s.x, s.y, 'star').setScale(size).setTint(s.color).setDepth(2);
-      img.setAlpha(Phaser.Math.Clamp(1.15 - s.mag * 0.17, 0.22, 1) * (moonUp && s.mag > 4 && !this.targetHips.has(s.hip) ? 0.25 : 1));
+      img.setAlpha(Phaser.Math.Clamp(1.15 - s.mag * 0.17, 0.22, 1));
       s.img = img;
       if (s.mag < 2.5 && Math.random() < 0.7) {
         this.tweens.add({ targets: img, alpha: img.alpha * 0.6, duration: Phaser.Math.Between(600, 1600), yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 1500) });
       }
-    }
-
-    // moon / comet for the 2024 option
-    const opt = CONTENT.sky.options[CONTENT.sky.active];
-    const jd = julianDate(new Date(opt.utc));
-    const lst = localSiderealDeg(jd, CONTENT.sky.location.lon);
-    if (opt.moon) {
-      const m = moonPosition(jd);
-      const { alt, az } = altAz(m.ra, m.dec, CONTENT.sky.location.lat, lst);
-      if (alt > CONTENT.sky.treeLineAltitude) {
-        const raw = this.projectOne(alt, az);
-        // Keep it on screen in the same direction if the projection puts it past the edge.
-        const cx = this.scale.width / 2;
-        const cy = this.scale.height / 2;
-        const k = Math.min(1, (cx - 40) / Math.max(1, Math.abs(raw.x - cx)), (cy - (raw.y > cy ? 230 : 40)) / Math.max(1, Math.abs(raw.y - cy)));
-        const p = { x: cx + (raw.x - cx) * k, y: cy + (raw.y - cy) * k };
-        const g = this.add.graphics().setDepth(3);
-        const r = 14;
-        const lit = 0xfff8e0;
-        const dark = 0x2a3048;
-        this.extras.push(this.add.image(p.x, p.y, 'glow').setScale(3.2).setAlpha(0.35).setTint(lit).setDepth(2.5));
-        // Phase: in this north-up, east-left view an evening waxing moon is lit on the west (right) side.
-        const litRight = m.waxing;
-        g.fillStyle(lit).fillCircle(p.x, p.y, r);
-        g.fillStyle(dark);
-        g.slice(p.x, p.y, r, litRight ? Math.PI / 2 : -Math.PI / 2, litRight ? Math.PI * 1.5 : Math.PI / 2, false).fillPath();
-        const term = Math.abs(2 * m.illum - 1) * r;
-        g.fillStyle(m.illum > 0.5 ? lit : dark).fillEllipse(p.x, p.y, term * 2, r * 2);
-        this.extras.push(g);
-      }
-    }
-    if (opt.comet) {
-      const { alt, az } = altAz(opt.comet.ra, opt.comet.dec, CONTENT.sky.location.lat, lst);
-      // It sits low in the west: draw it just above the tree line if it would be hidden.
-      const p = this.projectOne(Math.max(alt, CONTENT.sky.treeLineAltitude + 2), az);
-      const g = this.add.graphics().setDepth(3);
-      const ang = Math.atan2(p.y - this.scale.height / 2, p.x - this.scale.width / 2);
-      for (let i = 0; i < 20; i++) g.fillStyle(0xd8f0ff, 0.25 * (1 - i / 20)).fillCircle(p.x - Math.cos(ang) * i * 3, p.y - Math.sin(ang) * i * 3, 3 + i * 0.4);
-      g.fillStyle(0xffffff).fillCircle(p.x, p.y, 2.5);
-      this.extras.push(g);
     }
 
     // tree line around the edge (the meadow is surrounded by forest)
@@ -241,7 +199,7 @@ export class SkyScene extends Phaser.Scene {
     this.bubbleAnchors = { elsie: { x: fx - 14 * fs, y: fy - 18 * fs }, him: { x: fx - 14 * fs, y: fy - 4 * fs } };
 
     const label = this.add
-      .text(this.scale.width - 14, this.scale.height - 12, `${CONTENT.sky.location.name} · ${opt.label}`, {
+      .text(this.scale.width - 14, this.scale.height - 12, `${CONTENT.sky.location.name} · ${CONTENT.sky.night.label}`, {
         fontFamily: 'Nunito',
         fontSize: '13px',
         color: '#8fa0c8',
@@ -266,8 +224,7 @@ export class SkyScene extends Phaser.Scene {
   /** The Milky Way: soft glow along the real galactic plane, brightest toward Cygnus and Sagittarius. */
   private drawMilkyWay(strength = 1): void {
     const sky = CONTENT.sky;
-    const opt = sky.options[sky.active];
-    const jd = julianDate(new Date(opt.utc));
+    const jd = julianDate(new Date(sky.night.utc));
     const lst = localSiderealDeg(jd, sky.location.lon);
     const rnd = new Phaser.Math.RandomDataGenerator(['milkyway']);
     const glow = this.add.container(0, 0).setDepth(1);

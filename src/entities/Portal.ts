@@ -19,7 +19,7 @@ export class Portal extends Phaser.GameObjects.Container {
 
   private shrine: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, readonly chapterId: string, title: string) {
+  constructor(scene: Phaser.Scene, x: number, y: number, readonly chapterId: string, title: string, when = '') {
     super(scene, x, y);
     // A small stone shrine: mossy when coming soon, a purple glow with a padlock when locked, glowing blue when open.
     this.glow = scene.add.image(0, -16, 'glow').setScale(2.6, 3.2).setAlpha(0.5);
@@ -31,10 +31,18 @@ export class Portal extends Phaser.GameObjects.Container {
       .setOrigin(0.5, 0)
       .setScale(0.5);
     this.add([this.glow, this.shrine, this.swirl, this.lock, this.nameText]);
+    if (when) {
+      this.add(
+        scene.add
+          .text(0, 22, when, { fontFamily: 'Baloo 2', fontSize: '20px', color: '#fff3c4', stroke: '#2b2118', strokeThickness: 5 })
+          .setOrigin(0.5, 0)
+          .setScale(0.45),
+      );
+    }
     if (scene.textures.exists(`emblem-${chapterId}`)) {
-      this.emblem = scene.add.image(0, -56, `emblem-${chapterId}`).setScale(0.9);
+      this.emblem = scene.add.image(0, -50, `emblem-${chapterId}`).setScale(0.85);
       this.add(this.emblem);
-      scene.tweens.add({ targets: this.emblem, y: -60, duration: 1300 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      scene.tweens.add({ targets: this.emblem, y: -53, duration: 1300 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     scene.add.existing(this);
     this.addToUpdateList();

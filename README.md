@@ -23,7 +23,7 @@ Everything Elsie reads lives in [`src/config/content.ts`](src/config/content.ts)
 | Final message at the fence | `finale.finalMessage` |
 | Companion's name | `companionName` |
 | Dog lines | `dogs`, `marchello` |
-| Sky date (2023 or 2024) | `sky.active` |
+| Sky date (confirmed Oct 12, 2023) | `sky.night` |
 
 Anything marked `PLACEHOLDER` still needs real text.
 
@@ -118,8 +118,8 @@ Cowell → east → north up the Rincon Trail toward Merrill → Spring Box / Sp
 Brayshaw and Prairie Trail → Pogonip Meadow near the Clubhouse. See `tools/` for the generators.
 
 The meadow scene computes real star positions from a Hipparcos-based catalog
-(`src/data/stars.ts`, generated from d3-celestial's `stars.6.json`) for the Pogonip meadow at 8:30 pm on the configured date.
-For 2023 there is no moon (4% waning crescent, below the horizon). The 2024 option adds the moon and Comet Tsuchinshan-ATLAS (approximate position).
+(`src/data/stars.ts`, generated from d3-celestial's `stars.6.json`) for the Pogonip meadow at 8:30 pm on Oct 12, 2023
+(confirmed). The moon (4% waning crescent) is below the horizon all evening, so the sky is pitch dark, with no comet.
 
 ## Deploy
 
