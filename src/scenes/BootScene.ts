@@ -3,10 +3,15 @@ import { makeTextures } from '../art/textures';
 import { Overlay } from '../ui/Overlay';
 import { SaveManager } from '../systems/SaveManager';
 import { Sfx } from '../systems/Sfx';
+import { OBJECT_SPRITES } from '../systems/ObjectManager';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
+  }
+
+  preload(): void {
+    for (const name of OBJECT_SPRITES) this.load.image(`obj-${name}`, `assets/obj/${name}.png`);
   }
 
   async create(): Promise<void> {

@@ -3,6 +3,7 @@ import { InputManager } from '../systems/InputManager';
 import { QuestManager } from '../systems/QuestManager';
 import { Sfx } from '../systems/Sfx';
 import { InventoryManager } from '../systems/InventoryManager';
+import { ITEMS, LETTERS, type LetterDef } from '../config/objects';
 
 export interface Line {
   speaker?: string;
@@ -25,6 +26,8 @@ class OverlayImpl {
   private toastTimer = 0;
   private bubbles = new Map<string, { el: HTMLElement; until: number }>();
   private menuOpen = false;
+  private bagBtn!: HTMLButtonElement;
+  private starEl!: HTMLElement;
   private objectiveEl!: HTMLElement;
   onReset: (() => void) | null = null;
 
@@ -37,6 +40,16 @@ class OverlayImpl {
     root.appendChild(this.objectiveEl);
 
     const hud = el('div', 'hud');
+    this.bagBtn = el('button', 'btn small secondary', 'Bag');
+    this.bagBtn.addEventListener('click', () => void this.bag());
+    hud.appendChild(this.bagBtn);
+    this.starEl = el('div', 'star-count hidden');
+    root.appendChild(this.starEl);
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT') return;
+      if ((e.code === 'KeyI' || e.code === 'KeyB') && !this.isOpen() && !e.repeat) void this.bag();
+    });
     const muteBtn = el('button', 'btn small secondary', '♪ On');
     let muted = false;
     try {
@@ -73,14 +86,14 @@ class OverlayImpl {
     return this.open > 0;
   }
 
-  private begin(): void {
+  begin(): void {
     this.open++;
     InputManager.enabled = false;
     InputManager.setTouchVisible(false);
     this.setPrompt(null);
   }
 
-  private end(): void {
+  end(): void {
     this.open = Math.max(0, this.open - 1);
     if (this.open === 0) {
       // Defer so the key press that closed the dialog doesn't also trigger the game.
@@ -240,6 +253,258 @@ class OverlayImpl {
       ok.addEventListener('click', done);
       setTimeout(() => window.addEventListener('keydown', onKey), 250);
     });
+  }
+
+  /** Icon URL for an object/item sprite. */
+  icon(name: string): string {
+    return `assets/obj/${name}.png`;
+  }
+
+  /** Golden-star counter in the corner (hidden until the first one). */
+  setStars(n: number, total: number): void {
+    if (n <= 0) {
+      this.starEl.classList.add('hidden');
+      return;
+    }
+    this.starEl.innerHTML = '';
+    const img = el('img');
+    img.src = this.icon('star');
+    img.alt = '';
+    this.starEl.append(img, document.createTextNode(` ${n} / ${total}`));
+    this.starEl.classList.remove('hidden');
+  }
+
+  /** Full-screen reader for notes, letters and photos. */
+  reader(def: LetterDef): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop reader-backdrop');
+      const style = def.style ?? 'note';
+      const paper = el('div', `reader reader-${style}`);
+      if (style === 'photo') {
+        const frame = el('div', 'polaroid');
+        if (def.image) {
+          const img = el('img');
+          img.src = def.image;
+          img.alt = def.caption ?? def.title;
+          frame.appendChild(img);
+        } else {
+          frame.appendChild(el('div', 'polaroid-empty', 'Photo goes here'));
+        }
+        frame.appendChild(el('div', 'polaroid-caption', def.caption ?? def.title));
+        paper.appendChild(frame);
+      } else {
+        paper.appendChild(el('h2', '', def.title));
+        paper.appendChild(el('div', 'reader-text', def.text));
+      }
+      const row = el('div', 'row');
+      const exit = el('button', 'btn', 'Exit');
+      row.appendChild(exit);
+      paper.appendChild(row);
+      back.appendChild(paper);
+      this.root.appendChild(back);
+      const done = () => {
+        window.removeEventListener('keydown', onKey);
+        back.remove();
+        this.end();
+        resolve();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (['Escape', 'Enter', 'KeyE', 'Space'].includes(e.code)) {
+          e.preventDefault();
+          done();
+        }
+      };
+      exit.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 300);
+    });
+  }
+
+  /** "You got an item" pop-up. */
+  itemGet(itemId: string, count?: number): Promise<void> {
+    const it = ITEMS[itemId];
+    if (!it) return Promise.resolve();
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card item-get');
+      const img = el('img');
+      img.src = this.icon(it.icon);
+      img.alt = '';
+      card.appendChild(img);
+      card.appendChild(el('h2', '', it.name));
+      card.appendChild(el('p', '', count ? `${it.text} (${count} found)` : it.text));
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', 'OK');
+      row.appendChild(ok);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const done = () => {
+        window.removeEventListener('keydown', onKey);
+        back.remove();
+        this.end();
+        resolve();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (['Escape', 'Enter', 'KeyE', 'Space'].includes(e.code)) {
+          e.preventDefault();
+          done();
+        }
+      };
+      ok.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 300);
+    });
+  }
+
+  /** Combination lock with digit wheels. Resolves true when the right code is set. */
+  combo(title: string, length: number, check: (code: string) => boolean): Promise<boolean> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card combo');
+      card.appendChild(el('h2', '', title));
+      card.appendChild(el('p', '', 'Turn the wheels, then try the lock. (Arrow keys work too.)'));
+      const wheels = el('div', 'wheels');
+      const digits = new Array(length).fill(0);
+      let sel = 0;
+      const cells: HTMLElement[] = [];
+      const render = () => cells.forEach((c, i) => {
+        (c.querySelector('.digit') as HTMLElement).textContent = String(digits[i]);
+        c.classList.toggle('sel', i === sel);
+      });
+      for (let i = 0; i < length; i++) {
+        const c = el('div', 'wheel');
+        const up = el('button', 'btn small secondary', '▲');
+        const dn = el('button', 'btn small secondary', '▼');
+        up.setAttribute('aria-label', `Digit ${i + 1} up`);
+        dn.setAttribute('aria-label', `Digit ${i + 1} down`);
+        up.addEventListener('click', () => { digits[i] = (digits[i] + 1) % 10; sel = i; render(); });
+        dn.addEventListener('click', () => { digits[i] = (digits[i] + 9) % 10; sel = i; render(); });
+        c.append(up, el('div', 'digit', '0'), dn);
+        cells.push(c);
+        wheels.appendChild(c);
+      }
+      card.appendChild(wheels);
+      const err = el('div', 'error');
+      card.appendChild(err);
+      const row = el('div', 'row');
+      const exit = el('button', 'btn secondary', 'Exit');
+      const tryBtn = el('button', 'btn', 'Try the lock');
+      row.append(exit, tryBtn);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      render();
+      const finish = (v: boolean) => {
+        window.removeEventListener('keydown', onKey, true);
+        back.remove();
+        this.end();
+        resolve(v);
+      };
+      const attempt = () => {
+        if (check(digits.join(''))) {
+          this.confetti(40);
+          tryBtn.textContent = 'Click!';
+          setTimeout(() => finish(true), 450);
+        } else {
+          err.textContent = 'It won\'t budge.';
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        }
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}`) { e.preventDefault(); finish(true); return; }
+        const k = e.code;
+        if (k === 'ArrowLeft' || k === 'KeyA') sel = (sel + length - 1) % length;
+        else if (k === 'ArrowRight' || k === 'KeyD') sel = (sel + 1) % length;
+        else if (k === 'ArrowUp' || k === 'KeyW') digits[sel] = (digits[sel] + 1) % 10;
+        else if (k === 'ArrowDown' || k === 'KeyS') digits[sel] = (digits[sel] + 9) % 10;
+        else if (/^Digit\d$/.test(k)) { digits[sel] = Number(k.slice(5)); sel = Math.min(length - 1, sel + 1); }
+        else if (k === 'Enter') attempt();
+        else if (k === 'Escape') finish(false);
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+        render();
+      };
+      setTimeout(() => window.addEventListener('keydown', onKey, true), 200);
+      exit.addEventListener('click', () => finish(false));
+      tryBtn.addEventListener('click', attempt);
+    });
+  }
+
+  /** The bag: items carried, golden stars, and every note and letter found so far. */
+  async bag(): Promise<void> {
+    if (this.isOpen()) return;
+    this.begin();
+    let reread: string | null = null;
+    await new Promise<void>((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card bag');
+      card.appendChild(el('h2', '', 'Bag'));
+      const items = InventoryManager.list().filter((i) => ITEMS[i]);
+      const stars = InventoryManager.count('star');
+      const grid = el('div', 'bag-grid');
+      for (const id of items) {
+        const it = ITEMS[id];
+        const cell = el('div', 'bag-item');
+        const img = el('img');
+        img.src = this.icon(it.icon);
+        img.alt = '';
+        cell.append(img, el('b', '', it.name), el('span', '', it.text));
+        grid.appendChild(cell);
+      }
+      if (stars) {
+        const cell = el('div', 'bag-item');
+        const img = el('img');
+        img.src = this.icon('star');
+        img.alt = '';
+        cell.append(img, el('b', '', `Golden stars × ${stars}`), el('span', '', ITEMS.star.text));
+        grid.appendChild(cell);
+      }
+      if (!items.length && !stars) grid.appendChild(el('p', 'bag-empty', 'Nothing yet. Look under rocks, in pots, behind levers...'));
+      card.appendChild(grid);
+      const letters = InventoryManager.letters().filter((l) => LETTERS[l]);
+      if (letters.length) {
+        card.appendChild(el('h3', '', 'Notes and letters'));
+        const list = el('div', 'bag-letters');
+        for (const id of letters) {
+          const b = el('button', 'btn small secondary', LETTERS[id].title);
+          b.addEventListener('click', () => {
+            reread = id;
+            done();
+          });
+          list.appendChild(b);
+        }
+        card.appendChild(list);
+      }
+      const row = el('div', 'row');
+      const exit = el('button', 'btn', 'Close');
+      row.appendChild(exit);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const done = () => {
+        window.removeEventListener('keydown', onKey);
+        back.remove();
+        resolve();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (['Escape', 'KeyI', 'KeyB'].includes(e.code)) {
+          e.preventDefault();
+          done();
+        }
+      };
+      exit.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 200);
+    });
+    this.end();
+    if (reread) {
+      await this.reader(LETTERS[reread]);
+      void this.bag();
+    }
   }
 
   /** Pick one of several answers. Resolves with the chosen index. */

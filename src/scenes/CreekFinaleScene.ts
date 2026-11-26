@@ -13,6 +13,7 @@ import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { TreeFader } from '../systems/TreeFader';
 import { bakeLayers } from '../systems/bake';
+import { ObjectManager } from '../systems/ObjectManager';
 
 /**
  * Finale: down the steps south of the pool to the fence by Moraga Creek.
@@ -139,6 +140,7 @@ export class CreekFinaleScene extends Phaser.Scene {
       this.dogs.push({ dog, eyes, found: false, slot: -1 });
     }
 
+    this.interactables.push(...new ObjectManager(this, 'CreekFinale', this.player, null).interactables());
     this.interactables.push({
       x: PATH[5][0],
       y: HALFWAY_Y,

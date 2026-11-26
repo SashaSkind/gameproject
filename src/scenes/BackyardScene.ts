@@ -10,6 +10,9 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { showTitle } from './BootScene';
+import { ObjectManager } from '../systems/ObjectManager';
+import { DOG_TREAT_LINES } from '../config/objects';
+import { InventoryManager } from '../systems/InventoryManager';
 
 /**
  * The hub: a corner lot drawn from the layout in the brief (north is up).
@@ -63,6 +66,7 @@ export class BackyardScene extends Phaser.Scene {
   private talkingTo: DogNPC | null = null;
   private ready = false;
   private bigTree!: Phaser.GameObjects.Image;
+  private objects!: ObjectManager;
   private birds: Array<{ img: Phaser.GameObjects.Image; flying: boolean }> = [];
 
   constructor() {
@@ -93,6 +97,8 @@ export class BackyardScene extends Phaser.Scene {
 
     this.spawnDogs();
     this.addFlavor();
+    this.objects = new ObjectManager(this, 'Backyard', this.player, this.solids);
+    this.interactables.push(...this.objects.interactables());
     this.addAmbientLife();
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -604,6 +610,10 @@ export class BackyardScene extends Phaser.Scene {
       } else if (!QuestManager.has('pogonipDone')) lines = CONTENT.marchello.afterCode1;
       else if (!QuestManager.has('finished')) lines = CONTENT.marchello.afterPogonip;
       else lines = CONTENT.marchello.done;
+    } else if (InventoryManager.has('treat') && DOG_TREAT_LINES[d.dogName]) {
+      InventoryManager.remove('treat');
+      d.hearts(5);
+      lines = [DOG_TREAT_LINES[d.dogName]];
     } else {
       const h = CONTENT.dogHints;
       const hint = !QuestManager.has('talkedMarchello') && !QuestManager.has('code1')
@@ -633,6 +643,7 @@ export class BackyardScene extends Phaser.Scene {
       d.showLabel(Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y) < 50);
     }
     this.updateBirds();
+    this.objects.update(dt);
 
     // See-through canopy when Elsie walks behind the big tree.
     const behind = this.bigTree.getBounds().contains(this.player.x, this.player.y - 10) && this.player.y < this.bigTree.y;

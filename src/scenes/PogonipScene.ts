@@ -15,6 +15,7 @@ import { Overlay } from '../ui/Overlay';
 import { TreeFader } from '../systems/TreeFader';
 import { Polyline, bbox, pointInPoly, segDist, type Pt } from '../systems/geom';
 import { bakeLayers } from '../systems/bake';
+import { ObjectManager } from '../systems/ObjectManager';
 
 /**
  * Level 1: the Pogonip night walk.
@@ -86,6 +87,7 @@ export class PogonipScene extends Phaser.Scene {
   private ready = false;
   private meadowShown = false;
   private lying = false;
+  private objects!: ObjectManager;
   private fader = new TreeFader();
 
   constructor() {
@@ -123,6 +125,8 @@ export class PogonipScene extends Phaser.Scene {
     this.him = new Companion(this, a.x - 10, a.y + 4);
     this.arms = this.add.graphics();
 
+    this.objects = new ObjectManager(this, 'Pogonip', this.player, null, { start: START, hay: HAY });
+    this.interactables.push(...this.objects.interactables());
     this.dark = new DarkOverlay(this);
     this.eyes = new EyeField(this, this.eyePositions(S_RINCON, ROUTE.length, 44, 1));
 
