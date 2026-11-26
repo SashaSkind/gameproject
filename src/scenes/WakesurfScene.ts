@@ -33,6 +33,10 @@ export class WakesurfScene extends Phaser.Scene {
   private tapDir = 0;
   private scroll = 0;
   private bgBits: Phaser.GameObjects.GameObject[] = [];
+  /** Where on the wake she is: 0 = right behind the boat, 1 = far back. The pocket is around 0.3 to 0.55. */
+  private pos = 0.42;
+  private sprayT = 0;
+  private pocketHint = false;
 
   constructor() {
     super('Wakesurf');
@@ -110,8 +114,13 @@ export class WakesurfScene extends Phaser.Scene {
     this.lean = 0;
     this.leanVel = 0;
     this.time0 = this.time.now;
+    this.pos = 0.42;
     this.surfer.setAlpha(1).setAngle(0);
     this.rider.setTexture('elsie-side-0').setFlipX(true);
+    if (this.attempts === 2 && !InputManager.touch && !this.pocketHint) {
+      this.pocketHint = true;
+      Overlay.toast(CONTENT.river.pocketHint, 4000);
+    }
   }
 
   private fall(): void {
@@ -245,10 +254,31 @@ export class WakesurfScene extends Phaser.Scene {
       this.leanVel *= 1 - 1.6 * sec;
       this.lean += this.leanVel * sec;
       this.surfer.setAngle(this.lean * 38);
-      this.surfer.y = horizon + 26 * s - Math.abs(Math.sin(this.time.now / 400)) * 3 * s;
+      // stay in the pocket: the wave slowly pushes her back; W / up pumps forward (phones: no drift)
+      if (this.mode === 'ride') {
+        const drift = InputManager.touch ? 0 : 0.05 + 0.03 * Math.sin(this.time.now / 900);
+        const pump = InputManager.isDown('KeyW') || InputManager.isDown('ArrowUp') ? 0.17 : 0;
+        this.pos = Math.max(0.14, this.pos + (drift - pump) * sec);
+      } else this.pos += (0.4 - this.pos) * sec;
+      const k = this.pos;
+      const hump = Math.sin(Math.min(1, k * 1.6) * Math.PI) * 22 * s * (1 - k * 0.4);
+      this.surfer.x = bx + k * (w - bx);
+      this.surfer.y = by - hump - 2 * s - Math.abs(Math.sin(this.time.now / 400)) * 2 * s;
+      // spray off the board
+      this.sprayT -= dt;
+      if (this.sprayT <= 0) {
+        this.sprayT = 70;
+        const d = this.add.circle(this.surfer.x - 10 * s, this.surfer.y - 2 * s, Phaser.Math.Between(1, 3), 0xffffff, 0.9).setDepth(5);
+        this.tweens.add({ targets: d, x: d.x + Phaser.Math.Between(8, 30), y: d.y - Phaser.Math.Between(4, 16), alpha: 0, duration: 500, onComplete: () => d.destroy() });
+      }
 
       if (this.mode === 'ride') this.onWave = elapsed;
-      if (Math.abs(this.lean) > 1) {
+      if (this.mode === 'ride' && this.pos > 0.8) {
+        // slid off the back of the wave
+        Overlay.toast(CONTENT.river.offTheBack, 2200);
+        this.fall();
+        void this.afterFall('elsie');
+      } else if (Math.abs(this.lean) > 1) {
         const who = this.mode === 'ride' ? 'elsie' : 'him';
         this.fall();
         void this.afterFall(who);
@@ -274,6 +304,14 @@ export class WakesurfScene extends Phaser.Scene {
       const ppx = (w - pw) / 2;
       this.progress.fillStyle(0x000000, 0.35).fillRoundedRect(ppx - 4, 14, pw + 8, 16, 8);
       this.progress.fillStyle(0x8fd3ff).fillRoundedRect(ppx, 18, pw * Math.min(1, this.onWave / GOAL), 8, 4);
+      if (this.mode === 'ride' && !InputManager.touch) {
+        // where she is on the wake: green = the pocket
+        const qy = 36;
+        this.progress.fillStyle(0x000000, 0.35).fillRoundedRect(ppx - 4, qy - 4, pw + 8, 14, 7);
+        this.progress.fillStyle(0xe86a5a).fillRect(ppx, qy, pw, 6);
+        this.progress.fillStyle(0x5aa66b).fillRect(ppx + pw * (0.25 / 0.8), qy, pw * (0.35 / 0.8), 6);
+        this.progress.fillStyle(0xffffff).fillCircle(ppx + pw * Math.min(1, this.pos / 0.8), qy + 3, 5);
+      }
     }
   }
 }
