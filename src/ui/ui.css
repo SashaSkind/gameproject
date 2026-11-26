@@ -365,3 +365,21 @@ html, body {
   0% { transform: translate(0, 0) rotate(0); opacity: 1; }
   100% { transform: translate(var(--drift), 105vh) rotate(var(--spin)); opacity: .9; }
 }
+
+/* Final letter */
+.letter-backdrop { align-items: flex-end; background: linear-gradient(to top, rgba(10, 14, 24, .55), rgba(10, 14, 24, 0) 60%); }
+.card.letter {
+  width: min(560px, 100%);
+  margin-bottom: 8px;
+  background: #fffaf0 repeating-linear-gradient(to bottom, transparent 0 31px, rgba(120, 150, 200, .18) 31px 32px);
+  border-color: #6b4f37;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  text-align: left;
+  padding: 22px 28px 18px;
+  animation: letterin .9s ease-out;
+}
+.card.letter h2 { font-family: 'Caveat', cursive; font-size: 40px; color: #8a3b2a; }
+.card.letter .letter-text { font-family: 'Caveat', cursive; font-size: 27px; line-height: 32px; white-space: pre-line; color: #2b2118; }
+.card.letter .letter-after { font-weight: 700; color: var(--accent-dark); margin-top: 14px; }
+.card.letter .row { justify-content: flex-end; }
+@keyframes letterin { from { transform: translateY(60px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }

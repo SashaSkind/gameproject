@@ -241,6 +241,29 @@ class OverlayImpl {
     });
   }
 
+  /** The final letter: sits low on the screen so the scene above stays visible. */
+  letter(opts: { title: string; text: string; after?: string; button?: string }): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop letter-backdrop');
+      const card = el('div', 'card letter');
+      card.appendChild(el('h2', '', opts.title));
+      card.appendChild(el('div', 'letter-text', opts.text));
+      if (opts.after) card.appendChild(el('p', 'letter-after', opts.after));
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', opts.button ?? 'OK');
+      row.appendChild(ok);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      ok.addEventListener('click', () => {
+        back.remove();
+        this.end();
+        resolve();
+      });
+    });
+  }
+
   /**
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
