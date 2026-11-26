@@ -37,14 +37,17 @@ export const CONTENT = {
     { id: 'boise', code: '', clue: 'The treat box is glowing...', sashaHint: 'Look under the REAL treat box. Then do what the note says, here in the yard.',
       task: { kind: 'treat', dogs: ['Marchello', 'Nola'], glow: 'treatBox' } },
     { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 6.' },
-    { id: 'florida', code: 'GATOR', clue: 'PLACEHOLDER CLUE 7: where envelope 7 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 7.' },
-    // After Florida: a note under the REAL sun lounger (the one closest to the house) says MANATEE.
+    // After Montenegro: a note under the REAL sun lounger (the one closest to the house) says MANATEE.
     // The hint in the game: Marchello naps on that lounger, and more dogs pile on the longer she takes.
-    { id: 'yosemite', code: 'MANATEE', clue: 'Marchello found a comfy spot to nap...', sashaHint: 'Look under the REAL sun lounger, the one closest to the house.',
+    { id: 'florida', code: 'MANATEE', clue: 'Marchello found a comfy spot to nap...', sashaHint: 'Look under the REAL sun lounger, the one closest to the house.',
       hint: { kind: 'lounger' } },
+    // After Florida: three dogs come back with dirty bottoms. Washing them all at the garage sink makes the sink glow:
+    // the note is in the REAL sink, and the answer is PINES (Upper Pines, Yosemite).
+    { id: 'yosemite', code: 'PINES', clue: 'Uh oh... three dogs have dirty bottoms. To the garage sink!', sashaHint: 'Look in the REAL sink.',
+      hint: { kind: 'dirty', dogs: ['Sonny', 'June', 'Nola'] } },
     { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
     { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' }; letterBoxes?: boolean }>,
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty'; dogs?: string[] }; letterBoxes?: boolean }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {
@@ -550,6 +553,7 @@ export const CONTENT = {
     notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
     notACode: ['This one is not a code.', 'Something in the yard is glowing. Go look, here and in the REAL yard.'],
     glowing: 'Something in the yard is glowing!',
+    washed: (dog: string, left: number) => (left ? `${dog} is clean! ${left} more to go.` : 'All clean! Hmm... take a good look at the sink. The REAL one, too.'),
     treatGiven: (dog: string, left: number) => (left ? `${dog} is happy! ${left} more fluffy friend to go.` : `${dog} is happy!`),
     allDone: ['The clue stone is quiet. Every code is in.'],
     newHint: 'A new hint appeared by the clue stone!',

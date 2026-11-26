@@ -106,6 +106,15 @@ export class YardDogs {
     return this.naps.size;
   }
 
+  /** Called when a dog has been washed at the sink. */
+  onWash: ((dogName: string) => void) | null = null;
+
+  /** Give a dog a dirty bottom (the hunt uses this as a hint). */
+  makeDirty(name: string): void {
+    const d = this.dog(name);
+    if (d && !d.dirty && !d.carried) d.dirty = true;
+  }
+
   /** Called whenever a dog gets a treat (the hunt can ask for specific dogs). */
   onTreat: ((dogName: string) => void) | null = null;
   /** Who won the last fetch race (handy for testing). */
@@ -714,6 +723,7 @@ export class YardDogs {
     d.hearts(3);
     Overlay.toast(`${d.dogName} is all clean!`, 2000);
     this.free(d);
+    this.onWash?.(d.dogName);
   }
 
   // ---------- frame ----------

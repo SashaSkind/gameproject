@@ -88,6 +88,7 @@ export class BackyardScene extends Phaser.Scene {
   private garageRoof!: Phaser.GameObjects.Image;
   private hintNote!: Phaser.GameObjects.Image;
   private treatGlow!: Phaser.GameObjects.Image;
+  private sinkGlow!: Phaser.GameObjects.Image;
   private napTimer = NAP_EVERY_MS;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
@@ -142,6 +143,7 @@ export class BackyardScene extends Phaser.Scene {
     });
     this.interactables.push(...this.yardDogs.interactables());
     this.yardDogs.onTreat = (name) => this.treatForHunt(name);
+    this.yardDogs.onWash = (name) => this.washForHunt(name);
     this.objects = new ObjectManager(this, 'Backyard', this.player, this.solids);
     this.interactables.push(...this.objects.interactables());
     this.addAmbientLife();
@@ -191,10 +193,11 @@ export class BackyardScene extends Phaser.Scene {
       const task = !!cur.step.task;
       const lounger = cur.step.hint?.kind === 'lounger';
       const bridge = cur.step.hint?.kind === 'bridge';
-      if (task || lounger || bridge) QuestManager.set(`hintSeen-${cur.step.id}`);
-      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : HINT_NOTE;
+      const dirty = cur.step.hint?.kind === 'dirty';
+      if (task || lounger || bridge || dirty) QuestManager.set(`hintSeen-${cur.step.id}`);
+      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : dirty ? GARAGE_SINK : HINT_NOTE;
       this.time.delayedCall(900, () => {
-        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
+        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge || dirty ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
         this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
         this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
           if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -218,9 +221,28 @@ export class BackyardScene extends Phaser.Scene {
         for (let i = 0; i < n; i++) this.yardDogs.nap(NAP_DOGS[i], NAP_SPOTS[i].x, NAP_SPOTS[i].y);
       } else this.yardDogs.endNaps();
       this.yardDogs.setChaseRoute(cur && cur.ready && cur.step.hint?.kind === 'bridge' ? BRIDGE_ROUTE : null);
+      const dirty = cur && cur.ready && cur.step.hint?.kind === 'dirty' ? QuestManager.dirtyLeft(cur.step) : [];
+      dirty.forEach((d) => this.yardDogs.makeDirty(d));
+      this.sinkGlow?.setVisible(!!cur && cur.ready && cur.step.hint?.kind === 'dirty' && dirty.length === 0);
     }
     this.treatGlow?.setVisible(!!cur && cur.ready && cur.step.task?.glow === 'treatBox');
     this.envelope?.setVisible(!QuestManager.has('code1'));
+  }
+
+  /** The dirty-dogs hint: once every listed dog is washed, the sink glows. */
+  private washForHunt(dogName: string): void {
+    const cur = QuestManager.currentStep();
+    if (!cur || !cur.ready || cur.step.hint?.kind !== 'dirty') return;
+    if (!(cur.step.hint.dogs ?? []).includes(dogName) || QuestManager.has(`washed-${cur.step.id}-${dogName}`)) return;
+    QuestManager.set(`washed-${cur.step.id}-${dogName}`);
+    const left = QuestManager.dirtyLeft(cur.step).length;
+    this.time.delayedCall(2100, () => {
+      Overlay.toast(CONTENT.clueStone.washed(dogName, left), left ? 2600 : 5000);
+      if (left === 0) {
+        Sfx.twinkle(1.3);
+        this.refreshHunt();
+      }
+    });
   }
 
   /** A treat task in the hunt ("make fluffy friend happy"): each listed dog needs a treat. */
@@ -380,6 +402,9 @@ export class BackyardScene extends Phaser.Scene {
     // the treat box glows when the hunt points at the REAL treat box
     this.treatGlow = this.add.image(TREAT_BOX.x, TREAT_BOX.y - 8, 'glow').setTint(0xffd34d).setScale(2.4).setDepth(TREAT_BOX.y + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
     this.tweens.add({ targets: this.treatGlow, alpha: 0.35, scale: 3, duration: 700, yoyo: true, repeat: -1 });
+    // the garage sink glows (above the roof, so it shows from outside) once the dirty dogs are all washed
+    this.sinkGlow = this.add.image(GARAGE_SINK.x, GARAGE_SINK.y - 10, 'glow').setTint(0x8fe3ff).setScale(2.4).setDepth(7002).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+    this.tweens.add({ targets: this.sinkGlow, alpha: 0.35, scale: 3, duration: 700, yoyo: true, repeat: -1 });
 
     // west hedge and east fence (drawn in the ground image)
     this.solid(0, 58, 28, WORLD_H);
@@ -441,7 +466,10 @@ export class BackyardScene extends Phaser.Scene {
           return d.y;
         },
         radius: 34,
-        penalty: 16,
+        // a dog in her arms rides along with her: anything else nearby (the sink!) comes first
+        get penalty() {
+          return d.carried ? 80 : 16;
+        },
         label: () => this.yardDogs?.dogLabel(d) ?? `Talk to ${d.dogName}`,
         action: () => (this.yardDogs?.dogLabel(d) ? this.yardDogs.dogAction(d) : this.talkToDog(d)),
       };
@@ -600,6 +628,11 @@ export class BackyardScene extends Phaser.Scene {
     } else if (cur && cur.ready && cur.step.task) at = TREAT_BOX;
     else if (cur && cur.ready && cur.step.hint?.kind === 'lounger') at = LOUNGER_L;
     else if (cur && cur.ready && cur.step.hint?.kind === 'bridge') at = BRIDGE_MID;
+    else if (cur && cur.ready && cur.step.hint?.kind === 'dirty') {
+      const left = QuestManager.dirtyLeft(cur.step);
+      const d = left.length ? this.dogs.find((x) => x.dogName === left[0]) : null;
+      at = d ? { x: d.x, y: d.y } : GARAGE_SINK;
+    }
     else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
     else at = { x: GATE_X, y: WALL_Y };
     Overlay.toast(QuestManager.objective(), 4200);

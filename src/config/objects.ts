@@ -123,7 +123,7 @@ export const OBJECTS: ObjDef[] = [
   { id: 'plate-front', scene: 'Backyard', kind: 'plate', x: 604, y: 96, label: 'A stone plate. Something heavy could press it.' },
   { id: 'star-plate', scene: 'Backyard', kind: 'pickup', x: 604, y: 70, sprite: 'star', hiddenUnder: 'plate-front', gives: ['star'] },
 
-  { id: 'lever-drive', scene: 'Backyard', kind: 'lever', x: 706, y: 268, label: 'Pull the lever' },
+  { id: 'lever-drive', scene: 'Backyard', kind: 'lever', x: 712, y: 214, label: 'Pull the lever' },
   { id: 'photo-lever', scene: 'Backyard', kind: 'photo', x: 750, y: 284, sprite: 'note', hiddenUnder: 'lever-drive', letter: 'photo-lever', label: 'Read the note' },
 
   { id: 'treat-bowl', scene: 'Backyard', kind: 'pickup', x: 684, y: 462, sprite: 'treat', gives: ['treat'], label: 'Take the dog treat' },

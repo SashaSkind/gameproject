@@ -15,7 +15,8 @@ export type Flag =
   | `open-${string}`
   | `hintSeen-${string}`
   | `starWon-${string}`
-  | `fed-${string}`;
+  | `fed-${string}`
+  | `washed-${string}`;
 
 export type CodeId = 'code3';
 export type HuntStep = (typeof CONTENT.hunt)[number];
@@ -107,6 +108,11 @@ class QuestManagerImpl {
     return step.task ? step.task.dogs.filter((d) => !this.has(`fed-${step.id}-${d}`)) : [];
   }
 
+  /** For a dirty-dogs hint: the dogs that still need a bath. */
+  dirtyLeft(step: HuntStep): string[] {
+    return step.hint?.kind === 'dirty' ? (step.hint.dogs ?? []).filter((d) => !this.has(`washed-${step.id}-${d}`)) : [];
+  }
+
   chapterTitle(id: string): string {
     if (id === 'gate') return 'garden gate';
     return CONTENT.chapters.find((c) => c.id === id)?.title ?? id;
@@ -167,6 +173,7 @@ class QuestManagerImpl {
     if (cur) {
       if (cur.index === 0) return "Check the REAL Marchello's collar, then enter the code at the clue stone on the patio.";
       if (cur.ready && cur.step.task) return CONTENT.clueStone.glowing;
+      if (cur.ready && cur.step.hint?.kind === 'dirty' && this.dirtyLeft(cur.step).length === 0) return 'All clean. Take a good look at the sink... and the REAL one.';
       if (cur.ready && cur.step.hint) return cur.step.clue;
       if (cur.ready) return 'Read the new hint by the clue stone, find the envelope, then enter its code.';
     }
