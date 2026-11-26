@@ -7,6 +7,8 @@ import { Walker } from './Player';
  */
 export class Companion extends Walker {
   private trail: Phaser.Math.Vector2[] = [];
+  /** How far along her trail he has got. It only moves forward, so a path that doubles back can't loop him. */
+  private cursor = 0;
   private dir = new Phaser.Math.Vector2(1, 0);
   private lastTarget = new Phaser.Math.Vector2();
   speed = 86;
@@ -24,13 +26,17 @@ export class Companion extends Walker {
   warp(x: number, y: number): void {
     this.setPosition(x, y);
     this.trail = [];
+    this.cursor = 0;
   }
 
   follow(target: { x: number; y: number }, dtMs: number): void {
     const last = this.trail[this.trail.length - 1];
     if (!last || Phaser.Math.Distance.Between(last.x, last.y, target.x, target.y) > 3) {
       this.trail.push(new Phaser.Math.Vector2(target.x, target.y));
-      if (this.trail.length > 600) this.trail.shift();
+      if (this.trail.length > 600) {
+        this.trail.shift();
+        this.cursor = Math.max(0, this.cursor - 1);
+      }
     }
     const mdx = target.x - this.lastTarget.x;
     const mdy = target.y - this.lastTarget.y;
@@ -83,13 +89,15 @@ export class Companion extends Walker {
   private nearestTrailIndex(): number {
     let best = -1;
     let bd = Infinity;
-    for (let i = 0; i < this.trail.length; i++) {
+    // only look at the part of her trail he hasn't walked yet (plus a little slack)
+    for (let i = Math.max(0, this.cursor - 3); i < this.trail.length; i++) {
       const d = Phaser.Math.Distance.Between(this.x, this.y, this.trail[i].x, this.trail[i].y);
       if (d < bd) {
         bd = d;
         best = i;
       }
     }
+    if (best > this.cursor) this.cursor = best;
     return best;
   }
 
