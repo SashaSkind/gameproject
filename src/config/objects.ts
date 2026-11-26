@@ -137,7 +137,7 @@ export const OBJECTS: ObjDef[] = [
   { id: 'bottle-creek', scene: 'CreekFinale', kind: 'pickup', x: 330, y: 974, sprite: 'bottle', gives: ['star'], letter: 'letter-creek', label: 'Pick up the bottle' },
 ];
 
-/** Lines a dog says when given a treat (PLACEHOLDER). */
+/** Lines a dog says when given a treat. */
 export const DOG_TREAT_LINES: Record<string, string> = {
   Marchello: '*Marchello takes the treat very politely.*',
   Sonny: '*Sonny inhales the treat.*',

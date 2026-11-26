@@ -94,14 +94,14 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 | 9. After Yosemite, little papers keep falling out of Elsie's pockets. Note in her REAL pockets; answer `CHRISTMAS TREE` → opens **Sugar Bowl** | `hunt[8]` | `CHRISTMASTREE` |
 | 10. After Sugar Bowl, the gate itself asks for the anniversary (no note) → opens the gate down to the creek | `hunt[9]` | `1014` |
 | 11. Halfway down the steps, Marchello asks "Who is the best boy in the world?" (no note) | `codes.code3` | `MARCH` (MARCHELLO also works) |
-| The final letter (each new line appears one after another) | `finale.finalMessage` (title: `finale.finalTitle`) | placeholder |
+| The final letter | `finale.finalTitle`, `finale.finalMessage` | **Done:** "Happy birthday, Elsie" and a heart (the real letter is given in person) |
 | "A hint from Sasha" for each envelope (bought for 2 stars in the star shop) | `hunt[1..9].sashaHint`, `finale.sashaHint` | placeholders (envelope 1's is filled) |
 
 Fewer envelopes? Set a step's `code: ''` and that portal just appears when the previous chapter is won (no clue, no envelope).
 After changing codes, print the cards again: https://elsies-hunt.vercel.app/print-envelopes.html (one card per code).
 
 **Nice to fill** (fine as is if there's no time):
-- The companion's name: `companionName` (shows as "Him").
+- **Done:** his name in the game is Sasha (`companionName`).
 - Dog voice lines: `dogs`, `marchello`, `dogHints`; treat lines in `src/config/objects.ts` (`DOG_TREAT_LINES`).
 - Game-written chapter lines you may want to reword (UCSC chat, Pogonip chatter, River, Boise/Buster, Yosemite, Sugar Bowl, Montenegro, Florida): each chapter's section, with confirmed facts listed in the comment above it.
 - Yard notes are filled with neutral game text now (the three you asked for: "March is a good boy.", "You stink!", "Give March treats!"); edit `LETTERS` in `src/config/objects.ts` if you like.

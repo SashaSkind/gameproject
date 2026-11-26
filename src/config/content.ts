@@ -2,14 +2,13 @@
  * ALL editable game content lives here: codes, riddles, dog lines, chapter list, sky settings.
  * Change this file to update the game without touching game code.
  *
- * Lines marked "PLACEHOLDER" are waiting for real content.
  * Dialogue in this file is written for the game. It is not a quote of anything anyone actually said.
  */
 
 export const CONTENT = {
   playerName: 'Elsie',
-  /** PLACEHOLDER: what the companion character is called in the game (open item in the brief). */
-  companionName: 'Him',
+  /** What the companion character is called in the game. */
+  companionName: 'Sasha',
 
   /**
    * THE HUNT, in order. Each step is one real envelope:
@@ -636,7 +635,7 @@ export const CONTENT = {
       'okay. breathe.',
       'how far is this meadow??',
     ],
-    /** His happy chatter on the way there (game-written, PLACEHOLDER tone). */
+    /** His happy chatter on the way there (game-written). */
     companionChatter: [
       'The stars are going to be amazing tonight.',
       "There's no moon at all. Perfect.",
@@ -680,21 +679,21 @@ export const CONTENT = {
       June: 'Those eyes? Just June!',
     } as Record<string, string>,
     elsieThoughts: ['eyes again...', 'wait a second...', 'those eyes look familiar', 'hehe'],
-    /** PLACEHOLDER: hint for the last envelope (halfway down the steps), hidden in the real yard. */
+    /** Halfway down the steps: Marchello's question (no envelope). */
     halfway: {
       title: 'Marchello has a question',
       text: '*Marchello sits in the middle of the steps and looks up at you.*\nWho is the best boy in the world?',
     },
     bottom: 'The fence by the creek. The dogs all sit down and look at you.',
-    /** PLACEHOLDER: he will write the final message himself. */
     /** Bigger hint for the halfway envelope (2 stars in the star shop). */
     sashaHint: 'He is right there on the steps, looking at you. (Hint: he wears a collar.)',
-    finalTitle: 'You made it.',
-    finalMessage: 'PLACEHOLDER: the final letter goes here.\nEach new line in this text\nappears on the letter one after another.\n\nWrite it in src/config/content.ts (finale.finalMessage).',
+    /** The letter in the game just says happy birthday (the real one is given in person). */
+    finalTitle: 'Happy birthday, Elsie',
+    finalMessage: '♥',
     finalCall: 'Now go to the REAL fence by the creek.',
   },
 
-  /** Constellation puzzle chat (game-written, PLACEHOLDER: edit freely). */
+  /** Constellation puzzle chat (game-written, edit freely). */
   meadow: {
     intro: 'Lying on the hay. Pitch dark, and the whole sky is out.',
     instructions: 'Click a star, then click the next one to draw a line. Connect each constellation.',

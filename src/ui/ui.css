@@ -666,3 +666,16 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 @keyframes clockpulse { 50% { transform: translateX(-50%) scale(1.06); } }
 @media (max-width: 600px) { .closing-clock { top: 150px; font-size: 18px; } }
 .polaroid img { max-width: min(500px, 74vw); max-height: 58vh; }
+/* the sealed final letter: the envelope stays closed, words underneath */
+.env-stage.sealed { flex-direction: column; justify-content: center; gap: 22px; }
+.env-stage.sealed .envelope { position: relative; }
+.env-sealed-text { text-align: center; color: #fff; animation: fade .6s ease-out 1s both; }
+.env-sealed-text .env-note { font-family: 'Caveat', cursive; font-size: 30px; margin: 0 0 6px; text-shadow: 0 2px 0 #000; }
+.env-sealed-text .env-after { font-weight: 700; font-size: 18px; color: #ffe08a; margin: 0 0 12px; text-shadow: 0 2px 0 #000; }
+.env-sealed-text .row { justify-content: center; }
+/* the birthday letter: a big title and a big heart */
+.env-paper { text-align: center; }
+.env-paper h2 { font-size: 52px !important; margin: 6px 0 0; }
+.env-paper .letter-text { font-size: 96px !important; line-height: 1.1 !important; color: #d8403a !important; }
+.env-paper .row { justify-content: center !important; }
+.card.letter.env-paper h2, .card.letter.env-paper .letter-text, .card.letter.env-paper .letter-line, .card.letter.env-paper .letter-after { text-align: center !important; }

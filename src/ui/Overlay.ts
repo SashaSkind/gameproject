@@ -831,6 +831,46 @@ class OverlayImpl {
    * The final letter, delivered: a sealed envelope drops in; tap (or E) and the seal pops, the flap opens,
    * the letter slides out and unfolds, and the lines appear one by one.
    */
+  /**
+   * The final letter, sealed: it drops in and stays closed (the real one is given in person).
+   * A line under it says so, then the button carries on.
+   */
+  sealedLetter(opts: { note: string; after?: string; button?: string; from?: string }): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop env-backdrop');
+      const stage = el('div', 'env-stage sealed');
+      const env = el('div', 'envelope');
+      env.append(el('div', 'env-back'), el('div', 'env-front'), el('div', 'env-flap'), el('div', 'env-seal', '♥'), el('div', 'env-to', opts.from ?? `For ${CONTENT.playerName}`));
+      const words = el('div', 'env-sealed-text');
+      words.append(el('p', 'env-note', opts.note));
+      if (opts.after) words.append(el('p', 'env-after', opts.after));
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', opts.button ?? 'OK');
+      row.appendChild(ok);
+      words.appendChild(row);
+      stage.append(env, words);
+      back.appendChild(stage);
+      this.root.appendChild(back);
+      const done = () => {
+        window.removeEventListener('keydown', onKey);
+        unskip();
+        back.remove();
+        this.end();
+        resolve();
+      };
+      const unskip = this.pushSkip(done);
+      const onKey = (e: KeyboardEvent) => {
+        if (['KeyE', 'Enter', 'Space'].includes(e.code)) {
+          e.preventDefault();
+          done();
+        }
+      };
+      ok.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 1500);
+    });
+  }
+
   envelopeLetter(opts: { title: string; text: string; after?: string; button?: string; from?: string }): Promise<void> {
     this.begin();
     return new Promise((resolve) => {
