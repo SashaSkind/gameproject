@@ -421,10 +421,9 @@ export class PogonipScene extends Phaser.Scene {
     Overlay.clearBubbles();
     Overlay.toast(CONTENT.pogonip.backHome, 2500);
     Sfx.chime();
-    await Overlay.card({ title: 'Made it back', text: CONTENT.pogonip.endCard, button: 'Next', night: true });
+    await Overlay.card({ title: 'Made it back', text: CONTENT.pogonip.endCard, button: 'Back to the yard', night: true });
     QuestManager.set('pogonipDone');
     InventoryManager.add('pogonip-star');
-    await Overlay.card({ title: CONTENT.riddle2.title, riddle: CONTENT.riddle2.text, after: CONTENT.riddle2.after, button: 'Back to the yard', night: true });
     WorldManager.go(this, 'Backyard', { from: 'pogonip' }, 1000);
   }
 

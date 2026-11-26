@@ -1,10 +1,17 @@
 import QRCode from 'qrcode';
 import { CONTENT } from './config/content';
 
-const ENVELOPES: Array<{ id: keyof typeof CONTENT.codes; title: string; where: string }> = [
-  { id: 'code1', title: 'Envelope 1', where: "On Marchello's collar" },
-  { id: 'code2', title: 'Envelope 2', where: 'Hidden in the yard (riddle after Pogonip)' },
-  { id: 'code3', title: 'Envelope 3', where: 'Hidden in the yard (halfway down the steps)' },
+/** One card per real envelope: every hunt step with a code, then the one halfway down the steps. */
+const ENVELOPES: Array<{ title: string; where: string; code: string; opens: string }> = [
+  ...CONTENT.hunt
+    .filter((s) => s.code)
+    .map((s, i) => ({
+      title: `Envelope ${i + 1}`,
+      where: i === 0 ? "On Marchello's collar" : 'Hidden in the yard (hint shows after the previous chapter)',
+      code: s.code,
+      opens: s.id === 'gate' ? 'opens the gate down to the creek' : `opens ${CONTENT.chapters.find((c) => c.id === s.id)?.title ?? s.id}`,
+    })),
+  { title: 'Last envelope', where: 'Hidden in the yard (halfway down the steps)', code: CONTENT.codes.code3, opens: 'lets her finish the walk to the fence' },
 ];
 
 const root = document.getElementById('cards')!;
@@ -14,10 +21,11 @@ function render(): void {
   root.innerHTML = '';
   const base = `${location.origin}${location.pathname.replace(/print-envelopes\.html$/, '')}`;
   for (const e of ENVELOPES) {
-    const code = CONTENT.codes[e.id];
+    const code = e.code;
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<h2>${e.title}</h2><div class="where">${e.where}</div><div class="small">Type this code in the game:</div><div class="code"></div>`;
+    card.innerHTML = `<h2>${e.title}</h2><div class="where">${e.where}</div><div class="small">Type this code in the game:</div><div class="code"></div><div class="small opens"></div>`;
+    card.querySelector('.opens')!.textContent = `(${e.opens})`;
     card.querySelector('.code')!.textContent = code;
     if (qrToggle.checked) {
       const canvas = document.createElement('canvas');

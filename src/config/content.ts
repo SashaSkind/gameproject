@@ -12,12 +12,29 @@ export const CONTENT = {
   companionName: 'Him',
 
   /**
-   * Codes from the three physical envelopes. Matching ignores case, spaces and dashes.
-   * PLACEHOLDER values: replace with the real codes tonight.
+   * THE HUNT, in order. Each step is one real envelope:
+   *  - `clue` tells her where the envelope is hidden (shown in the yard after the previous chapter is won);
+   *  - `code` is what's written inside; she enters it at the clue stone on the patio;
+   *  - then the step's portal appears in the yard (the last step opens the gate down to the creek instead).
+   * Step 1's envelope is on the real Marchello's collar. Set `code: ''` for a step with no envelope:
+   * its portal then just appears when the previous chapter is won.
+   * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
+  hunt: [
+    { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar." },
+    { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.' },
+    { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.' },
+    { id: 'river', code: 'MALIBU', clue: 'PLACEHOLDER CLUE 4: where envelope 4 is hidden.' },
+    { id: 'boise', code: 'BUSTER', clue: 'PLACEHOLDER CLUE 5: where envelope 5 is hidden.' },
+    { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.' },
+    { id: 'florida', code: 'GATOR', clue: 'PLACEHOLDER CLUE 7: where envelope 7 is hidden.' },
+    { id: 'yosemite', code: 'HEYBEAR', clue: 'PLACEHOLDER CLUE 8: where envelope 8 is hidden.' },
+    { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.' },
+    { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.' },
+  ] as Array<{ id: string; code: string; clue: string }>,
+
+  /** The last envelope: halfway down the steps in the finale. */
   codes: {
-    code1: 'WOOF',
-    code2: 'STARS',
     code3: 'CREEK',
   },
 
@@ -55,10 +72,10 @@ export const CONTENT = {
       "*Marchello sits down and looks at you very seriously.*",
       "*He tilts his head toward... his own collar?*",
       'Go check the REAL Marchello. Something is tied to his collar.',
-      'The code inside opens the glowing portal by the patio.',
+      'Enter the code inside at the clue stone on the patio.',
     ],
-    afterCode1: ['*Marchello wags.* The portal is open. Go on, the stars are waiting.'],
-    afterPogonip: ['*Marchello sniffs toward the pool.* The gate to the steps is still locked...'],
+    afterCode1: ['*Marchello wags.* A portal is open. Go on!'],
+    afterPogonip: ['*Marchello sniffs toward the clue stone.* Every chapter leaves a new hint...'],
     done: ['*Marchello does a happy spin.*'],
   },
 
@@ -76,9 +93,9 @@ export const CONTENT = {
   /** What the other dogs hint at, depending on how far the story is. */
   dogHints: {
     start: '*The dog looks over at Marchello, then back at you.*',
-    needCode1: "*The dog sniffs at the patio portal, then trots off toward the REAL Marchello's collar...*",
-    goPogonip: '*The dog stares at the glowing portal on the patio. It is open now!*',
-    needCode2: '*The dog sits by the gate south of the pool and waits. Did you solve the riddle?*',
+    needCode1: "*The dog trots off toward the REAL Marchello's collar...*",
+    goPortal: '*The dog stares at the glowing portal. It is open now!*',
+    needCode: '*The dog sniffs at the clue stone on the patio. Did you find the envelope?*',
     goFinale: '*The dog noses the open gate. The steps go down toward the creek.*',
     done: '*The dog looks toward the creek fence. Something is waiting there.*',
   },
@@ -100,19 +117,6 @@ export const CONTENT = {
     { id: 'florida', title: 'Florida', subtitle: 'The Everglades', when: '' },
   ],
 
-  /**
-   * Bonus chapters. 'afterFinale' = unlocks once the hunt is finished, 'open' = always open, 'soon' = coming soon.
-   */
-  bonus: {
-    ucsc: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    river: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    sugarbowl: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    yosemite: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    boise: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    oregon: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    montenegro: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-    florida: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
-  },
 
   /**
    * Oregon road trip. Confirmed: Aug 2 to 9, 2024, in a Ford F-150 with a camper. A rattlesnake on a hike at
@@ -360,13 +364,18 @@ export const CONTENT = {
     endCard: 'The neighbor who knocked on the door during move-in week.',
   },
 
-  code1Screen: {
-    title: 'The Pogonip portal',
-    prompt: 'The portal hums but stays shut. Enter the code from envelope 1.',
-  },
-  code2Screen: {
-    title: 'The garden gate',
-    prompt: 'A gate blocks the steps down toward the creek. Enter the code from envelope 2.',
+  /** The clue stone on the patio, where she enters each envelope's code. */
+  clueStone: {
+    label: 'Enter a code at the clue stone',
+    title: 'The clue stone',
+    prompt: 'Enter the code from the envelope you found.',
+    notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
+    allDone: ['The clue stone is quiet. Every code is in.'],
+    newHint: 'A new hint appeared by the clue stone!',
+    hintLabel: 'Read the new hint',
+    hintTitle: 'A new hint',
+    hintAfter: 'Find the envelope in the real yard, then enter its code at the clue stone.',
+    portalAppears: (title: string) => `The ${title} portal appeared!`,
   },
   code3Screen: {
     title: 'Halfway down',
@@ -374,7 +383,7 @@ export const CONTENT = {
   },
 
   gate: {
-    lockedEarly: ['A gate blocks the steps down into the trees. It is locked tight.', 'Maybe the stars know something about it.'],
+    lockedEarly: ['A gate blocks the steps down into the trees. It is locked tight.', 'The very last code opens it.'],
     open: ['The gate creaks open. The steps go down into the dark trees.'],
     done: ['The steps lead down to the creek fence.'],
   },
@@ -438,15 +447,6 @@ export const CONTENT = {
     endCard: 'She held his arm the whole way. He had no idea she was scared.',
   },
 
-  /**
-   * PLACEHOLDER: riddle that points to envelope 2 in the real yard.
-   * Location still to be decided. Replace the text below.
-   */
-  riddle2: {
-    title: 'A riddle',
-    text: 'PLACEHOLDER RIDDLE\n(where envelope 2 is hidden)\nWrite the real riddle in src/config/content.ts',
-    after: 'Find envelope 2 in the real yard, then come back and open the gate by the pool.',
-  },
 
   finale: {
     intro: 'The steps go down into the dark trees. It feels like a certain October night...',

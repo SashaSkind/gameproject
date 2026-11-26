@@ -60,6 +60,14 @@ export class Portal extends Phaser.GameObjects.Container {
     return this;
   }
 
+  /** Rise out of the ground with a flash (when its code is entered). */
+  appear(): void {
+    this.setVisible(true).setScale(0.2).setAlpha(0);
+    this.scene.tweens.add({ targets: this, scale: 1, alpha: 1, duration: 900, ease: 'Back.easeOut' });
+    const ring = this.scene.add.image(this.x, this.y - 16, 'glow').setTint(0x8fe3ff).setScale(1).setDepth(this.depth + 1);
+    this.scene.tweens.add({ targets: ring, scale: 7, alpha: 0, duration: 1100, onComplete: () => ring.destroy() });
+  }
+
   preUpdate(): void {
     if (this.state === 'open') {
       const t = this.scene.time.now;

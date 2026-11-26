@@ -1,7 +1,8 @@
 import { CONTENT, normalizeCode } from '../config/content';
 import { SaveManager } from './SaveManager';
+import { InventoryManager } from './InventoryManager';
 
-/** Story flags, in the order they happen. */
+/** Story flags. Hunt steps also store `open-<id>` when their code has been entered. */
 export type Flag =
   | 'introSeen'
   | 'talkedMarchello'
@@ -11,9 +12,24 @@ export type Flag =
   | 'halfwaySeen'
   | 'code3'
   | 'finished'
-  | 'bonusAnnounced';
+  | `open-${string}`
+  | `hintSeen-${string}`;
 
-export type CodeId = 'code1' | 'code2' | 'code3';
+export type CodeId = 'code3';
+export type HuntStep = (typeof CONTENT.hunt)[number];
+
+/** What each chapter leaves in the bag when it's won (also how we know it's done). */
+export const KEEPSAKES: Record<string, string> = {
+  ucsc: 'hiking-boots',
+  pogonip: 'pogonip-star',
+  oregon: 'oregon-pin',
+  river: 'river-burger',
+  boise: 'lightning-bolt',
+  montenegro: 'summit-sticker',
+  florida: 'everglades-gator',
+  yosemite: 'bear-technically',
+  sugarbowl: 'sick-day-tissues',
+};
 
 class QuestManagerImpl {
   has(flag: Flag): boolean {
@@ -29,6 +45,66 @@ class QuestManagerImpl {
     return normalizeCode(typed) === normalizeCode(CONTENT.codes[id]);
   }
 
+  // ---------- the hunt chain ----------
+
+  /** Has this step's code been entered (its portal is on the map / the gate is open)? */
+  isOpen(id: string): boolean {
+    if (id === 'gate') return this.has('code2');
+    return this.has(`open-${id}`);
+  }
+
+  /** Has this step's chapter been won? */
+  isDone(id: string): boolean {
+    if (id === 'gate') return this.has('finished');
+    if (id === 'pogonip') return this.has('pogonipDone');
+    const k = KEEPSAKES[id];
+    return !!k && InventoryManager.has(k);
+  }
+
+  /** The first step whose code hasn't been entered yet, or null when every code is in. */
+  currentStep(): { index: number; step: HuntStep; ready: boolean } | null {
+    const hunt = CONTENT.hunt;
+    for (let i = 0; i < hunt.length; i++) {
+      if (this.isOpen(hunt[i].id)) continue;
+      const ready = i === 0 || this.isDone(hunt[i - 1].id);
+      return { index: i, step: hunt[i], ready };
+    }
+    return null;
+  }
+
+  /** The step whose portal is open but whose chapter isn't won yet. */
+  playing(): HuntStep | null {
+    return CONTENT.hunt.find((s) => s.id !== 'gate' && this.isOpen(s.id) && !this.isDone(s.id)) ?? null;
+  }
+
+  checkHunt(step: HuntStep, typed: string): boolean {
+    return normalizeCode(typed) === normalizeCode(step.code);
+  }
+
+  /** Mark a step's code as entered. */
+  openStep(step: HuntStep): void {
+    if (step.id === 'gate') this.set('code2');
+    else this.set(`open-${step.id}`);
+    if (step === CONTENT.hunt[0]) this.set('code1');
+  }
+
+  /** Steps with no envelope open on their own as soon as they're ready. Returns the steps that just opened. */
+  autoOpen(): HuntStep[] {
+    const opened: HuntStep[] = [];
+    for (let guard = 0; guard < CONTENT.hunt.length; guard++) {
+      const cur = this.currentStep();
+      if (!cur || !cur.ready || cur.step.code) break;
+      this.openStep(cur.step);
+      opened.push(cur.step);
+    }
+    return opened;
+  }
+
+  chapterTitle(id: string): string {
+    if (id === 'gate') return 'garden gate';
+    return CONTENT.chapters.find((c) => c.id === id)?.title ?? id;
+  }
+
   /**
    * A code that arrived via a QR link (?code=...). Applies it to the step it belongs to,
    * if the story has reached that step. Returns a message for the player, or null.
@@ -41,12 +117,6 @@ class QuestManagerImpl {
       return null;
     }
     if (!pending) return null;
-    const steps: Array<{ id: CodeId; ready: boolean }> = [
-      { id: 'code1', ready: true },
-      { id: 'code2', ready: this.has('pogonipDone') },
-      { id: 'code3', ready: this.has('code2') },
-    ];
-    const match = steps.find((s) => this.checkCode(s.id, pending!));
     const clear = () => {
       try {
         sessionStorage.removeItem('elsie-hunt-pending-code');
@@ -54,35 +124,44 @@ class QuestManagerImpl {
         /* ignore */
       }
     };
-    if (!match) {
+    const step = CONTENT.hunt.find((s) => s.code && this.checkHunt(s, pending!));
+    if (!step) {
       clear();
       return null;
     }
-    if (this.has(match.id)) {
+    if (this.isOpen(step.id)) {
       clear();
       return null;
     }
-    if (!match.ready) return 'Hold on to that code. You will need it a bit later!';
+    const cur = this.currentStep();
+    if (!cur || cur.step !== step || !cur.ready) return 'Hold on to that code. You will need it a bit later!';
     clear();
-    this.set(match.id);
-    return match.id === 'code1' ? 'Code accepted! The Pogonip portal is open.' : match.id === 'code2' ? 'Code accepted! The gate by the pool is open.' : 'Code accepted! The way down is clear.';
+    this.openStep(step);
+    return step.id === 'gate' ? 'Code accepted! The gate by the pool is open.' : `Code accepted! The ${this.chapterTitle(step.id)} portal is open.`;
   }
 
   /** The clue text for the envelope she is looking for right now, if any. */
   currentClue(): string | null {
-    if (!this.has('code1')) return this.has('talkedMarchello') ? CONTENT.marchello.first[2] : null;
-    if (this.has('pogonipDone') && !this.has('code2')) return CONTENT.riddle2.text;
+    const cur = this.currentStep();
+    if (cur && cur.ready && cur.step.code) {
+      if (cur.index === 0 && !this.has('talkedMarchello')) return null;
+      return cur.step.clue;
+    }
     if (this.has('code2') && !this.has('code3') && this.has('halfwaySeen')) return CONTENT.finale.halfway.text;
     return null;
   }
 
-  /** Short label of what to do next, used by the menu. */
+  /** Short label of what to do next (objective tracker and menu). */
   objective(): string {
-    if (!this.has('talkedMarchello') && !this.has('code1')) return 'Talk to Marchello in the yard.';
-    if (!this.has('code1')) return 'Check the REAL Marchello\'s collar, then use the code at the glowing Pogonip portal.';
-    if (!this.has('pogonipDone')) return 'Step into the Pogonip portal on the patio.';
-    if (!this.has('code2')) return 'Solve the riddle, find envelope 2 in the real yard, then open the gate south of the pool.';
-    if (!this.has('code3')) return 'Go through the gate and down the steps.';
+    const cur = this.currentStep();
+    if (cur && cur.index === 0 && !this.has('talkedMarchello')) return 'Talk to Marchello in the yard.';
+    const playing = this.playing();
+    if (playing) return `Step into the ${this.chapterTitle(playing.id)} portal.`;
+    if (cur) {
+      if (cur.index === 0) return "Check the REAL Marchello's collar, then enter the code at the clue stone on the patio.";
+      if (cur.ready) return 'Read the new hint by the clue stone, find the envelope, then enter its code.';
+    }
+    if (!this.has('code3')) return 'Go through the gate south of the pool and down the steps.';
     if (!this.has('finished')) return 'Keep going down to the creek fence.';
     return 'Go to the REAL fence by the creek!';
   }

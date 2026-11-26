@@ -4,7 +4,7 @@ import { Player } from '../entities/Player';
 import { DogNPC } from '../entities/DogNPC';
 import { type Interactable, nearestInteractable } from '../entities/Interactable';
 import { InputManager } from '../systems/InputManager';
-import { QuestManager } from '../systems/QuestManager';
+import { QuestManager, type HuntStep } from '../systems/QuestManager';
 import { PortalManager } from '../systems/PortalManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
@@ -38,6 +38,9 @@ const WING = { x: 60, y: 430, w: 130, h: 196 };
 const GARAGE = { x: 640, y: 166, w: 84, h: 128 };
 /** The sink is right inside the side door; the washing machine is in the far corner. */
 const GARAGE_SINK = { x: 676, y: 280 };
+/** Where every envelope code goes in, and where the next hint shows up after each chapter. */
+const CLUE_STONE = { x: 770, y: 328 };
+const HINT_NOTE = { x: 742, y: 344 };
 
 /** Portals in date order: the main story on the patio, the bonus chapters on the lawn left to right, top row then bottom. */
 const PORTALS: Record<string, { x: number; y: number }> = {
@@ -73,6 +76,7 @@ export class BackyardScene extends Phaser.Scene {
   private ready = false;
   private bigTree!: Phaser.GameObjects.Image;
   private garageRoof!: Phaser.GameObjects.Image;
+  private hintNote!: Phaser.GameObjects.Image;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
   private yardDogs!: YardDogs;
@@ -131,6 +135,7 @@ export class BackyardScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.fadeIn(600, 0, 0, 0);
+    this.refreshHunt();
 
     void this.start(data);
   }
@@ -142,30 +147,96 @@ export class BackyardScene extends Phaser.Scene {
       Sfx.chime();
       Overlay.confetti();
       Overlay.toast(qr, 4500);
-      this.portals.refresh();
-      if (QuestManager.has('code2')) this.gate.setTexture('yard-gate-open');
+      this.refreshHunt();
     }
     Sfx.loop('day', 0.6);
     Sfx.music('day');
     if (!QuestManager.has('introSeen')) {
       await Overlay.dialogue(CONTENT.intro);
       QuestManager.set('introSeen');
-    } else if (data.from === 'pogonip' && QuestManager.has('pogonipDone') && !QuestManager.has('code2')) {
-      Overlay.toast(CONTENT.riddle2.after, 5000);
     } else if (QuestManager.has('finished')) {
       Overlay.toast(CONTENT.finale.finalCall, 5000);
-      if (!QuestManager.has('bonusAnnounced')) {
-        QuestManager.set('bonusAnnounced');
-        this.portals.refresh();
-        const open = this.portals.portals.filter((p) => p.state === 'open' && p.chapterId !== 'pogonip').map((p) => CONTENT.chapters.find((c) => c.id === p.chapterId)?.title);
-        if (open.length) {
-          this.time.delayedCall(5500, () => void Overlay.dialogue([`Psst... new portals just opened: ${open.join(', ')}.`, 'Go to the real fence first. They will be here later!']));
-        }
-      }
     } else if (data.title) {
       Overlay.toast(QuestManager.objective(), 5000);
     }
+    // a chapter that needs no envelope opens the next portal by itself
+    for (const step of QuestManager.autoOpen()) await this.showUnlock(step);
+    // just won a chapter: the next hint is waiting by the clue stone
+    const cur = QuestManager.currentStep();
+    if (data.from && cur && cur.ready && cur.index > 0 && cur.step.code && !QuestManager.has(`hintSeen-${cur.step.id}`)) {
+      this.time.delayedCall(900, () => {
+        Overlay.toast(CONTENT.clueStone.newHint, 4000);
+        this.cameras.main.pan(HINT_NOTE.x, HINT_NOTE.y, 900, 'Sine.easeInOut');
+        this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
+          if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+        }));
+      });
+    }
     this.ready = true;
+  }
+
+  /** Portals, the gate and the hint note follow the hunt progress. */
+  private refreshHunt(): void {
+    this.portals.refresh();
+    const gateOpen = QuestManager.has('code2');
+    this.gate.setTexture(gateOpen ? 'yard-gate-open' : 'yard-gate');
+    (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = !gateOpen;
+    const cur = QuestManager.currentStep();
+    this.hintNote?.setVisible(!!cur && cur.ready && cur.index > 0 && !!cur.step.code);
+    this.envelope?.setVisible(!QuestManager.has('code1'));
+  }
+
+  /** The clue stone: enter the code for the current step. */
+  private async useClueStone(): Promise<void> {
+    const cur = QuestManager.currentStep();
+    if (!cur) {
+      await Overlay.dialogue(CONTENT.clueStone.allDone);
+      return;
+    }
+    if (!cur.ready) {
+      await Overlay.dialogue(CONTENT.clueStone.notReady);
+      return;
+    }
+    const ok = await Overlay.codeEntry({
+      title: CONTENT.clueStone.title,
+      prompt: CONTENT.clueStone.prompt,
+      clue: cur.index === 0 && !QuestManager.has('talkedMarchello') ? undefined : cur.step.clue,
+      check: (c) => QuestManager.checkHunt(cur.step, c),
+    });
+    if (!ok) return;
+    QuestManager.openStep(cur.step);
+    Sfx.chime();
+    await this.showUnlock(cur.step);
+  }
+
+  /** The new portal rises out of the lawn (or the gate swings open), and the camera goes to look. */
+  private async showUnlock(step: HuntStep): Promise<void> {
+    this.ready = false;
+    this.refreshHunt();
+    const portal = this.portals.get(step.id);
+    const at = step.id === 'gate' ? { x: GATE_X, y: WALL_Y } : portal ? { x: portal.x, y: portal.y } : null;
+    if (at) {
+      this.cameras.main.stopFollow();
+      this.cameras.main.pan(at.x, at.y - 20, 900, 'Sine.easeInOut');
+      await new Promise((r) => this.time.delayedCall(950, r));
+      if (portal) portal.appear();
+      this.cameras.main.flash(400, 200, 240, 255);
+      Sfx.twinkle(1.3);
+      Overlay.toast(step.id === 'gate' ? 'The gate down to the creek is open!' : CONTENT.clueStone.portalAppears(QuestManager.chapterTitle(step.id)), 3500);
+      await new Promise((r) => this.time.delayedCall(1600, r));
+      this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut');
+      await new Promise((r) => this.time.delayedCall(720, r));
+      this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    }
+    this.ready = true;
+  }
+
+  private async readHint(): Promise<void> {
+    const cur = QuestManager.currentStep();
+    if (!cur) return;
+    QuestManager.set(`hintSeen-${cur.step.id}`);
+    Sfx.twinkle(1.1);
+    await Overlay.card({ title: CONTENT.clueStone.hintTitle, riddle: cur.step.clue, after: CONTENT.clueStone.hintAfter, button: 'OK' });
   }
 
   // ---------- world building ----------
@@ -237,6 +308,15 @@ export class BackyardScene extends Phaser.Scene {
     this.solid(794, 122, 12, 8);
 
     this.buildGarage();
+
+    // the clue stone on the patio, and the hint note that shows up next to it after each chapter
+    this.add.image(CLUE_STONE.x, CLUE_STONE.y, 'yard-clue-stone').setOrigin(0.5, 0.9).setDepth(CLUE_STONE.y);
+    this.solid(CLUE_STONE.x - 8, CLUE_STONE.y - 8, 16, 8);
+    this.hintNote = this.add.image(HINT_NOTE.x, HINT_NOTE.y, 'yard-hint-note').setDepth(HINT_NOTE.y).setVisible(false);
+    this.tweens.add({ targets: this.hintNote, y: HINT_NOTE.y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const noteGlow = this.add.image(HINT_NOTE.x, HINT_NOTE.y, 'glow').setTint(0xfff0a0).setScale(1.6).setDepth(HINT_NOTE.y - 1);
+    this.tweens.add({ targets: noteGlow, alpha: 0.3, duration: 800, yoyo: true, repeat: -1 });
+    this.events.on('update', () => noteGlow.setVisible(this.hintNote.visible));
 
     // west hedge and east fence (drawn in the ground image)
     this.solid(0, 58, 28, WORLD_H);
@@ -323,12 +403,23 @@ export class BackyardScene extends Phaser.Scene {
       x: GATE_X,
       y: WALL_Y - 6,
       radius: 28,
-      label: () => {
-        if (QuestManager.has('code2')) return 'Go down the steps';
-        if (QuestManager.has('pogonipDone')) return 'Unlock the gate';
-        return 'Look at the gate';
-      },
+      label: () => (QuestManager.has('code2') ? 'Go down the steps' : 'Look at the gate'),
       action: () => this.useGate(),
+    });
+    this.interactables.push({
+      x: CLUE_STONE.x,
+      y: CLUE_STONE.y + 6,
+      radius: 26,
+      label: () => CONTENT.clueStone.label,
+      action: () => this.useClueStone(),
+    });
+    this.interactables.push({
+      x: HINT_NOTE.x,
+      y: HINT_NOTE.y,
+      radius: 20,
+      penalty: -6,
+      label: () => (this.hintNote.visible ? CONTENT.clueStone.hintLabel : null),
+      action: () => this.readHint(),
     });
   }
 
@@ -429,52 +520,30 @@ export class BackyardScene extends Phaser.Scene {
       WorldManager.go(this, 'CreekFinale', {}, 900);
       return;
     }
-    if (!QuestManager.has('pogonipDone')) {
-      await Overlay.dialogue(CONTENT.gate.lockedEarly);
-      return;
-    }
-    const ok = await Overlay.codeEntry({
-      title: CONTENT.code2Screen.title,
-      prompt: CONTENT.code2Screen.prompt,
-      clue: CONTENT.riddle2.text,
-      check: (c) => QuestManager.checkCode('code2', c),
-    });
-    if (!ok) return;
-    QuestManager.set('code2');
-    Sfx.chime();
-    this.gate.setTexture('yard-gate-open');
-    (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = false;
-    await Overlay.dialogue(CONTENT.gate.open);
-    WorldManager.go(this, 'CreekFinale', {}, 900);
+    await Overlay.dialogue(CONTENT.gate.lockedEarly);
   }
 
-  /** TEMP QA skip: do the next story step from the yard. */
+  /** TEMP QA skip (and the hidden "I'm stuck" override): do the next story step from the yard. */
   qaSkip(): void {
     if (!this.ready || WorldManager.busy) return;
-    if (!QuestManager.has('talkedMarchello') && !QuestManager.has('code1')) {
+    const cur = QuestManager.currentStep();
+    const playing = QuestManager.playing();
+    if (cur && cur.index === 0 && !QuestManager.has('talkedMarchello')) {
       QuestManager.set('talkedMarchello');
-      Overlay.toast('QA: talked to Marchello.', 1800);
-    } else if (!QuestManager.has('code1')) {
-      QuestManager.set('code1');
-      this.envelope.setVisible(false);
-      this.portals.refresh();
-      Overlay.toast('QA: code 1 used. Pogonip portal is open.', 1800);
-    } else if (!QuestManager.has('pogonipDone')) {
-      WorldManager.go(this, 'Pogonip', {}, 500);
-    } else if (!QuestManager.has('code2')) {
-      QuestManager.set('code2');
-      this.gate.setTexture('yard-gate-open');
-      (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = false;
-      Overlay.toast('QA: code 2 used. The gate is open.', 1800);
+      Overlay.toast('Skipped: talked to Marchello.', 1800);
+    } else if (playing) {
+      const portal = this.portals.get(playing.id);
+      if (portal) void this.portals.use(portal);
+    } else if (cur && cur.ready) {
+      QuestManager.openStep(cur.step);
+      void this.showUnlock(cur.step);
     } else if (!QuestManager.has('finished')) {
       WorldManager.go(this, 'CreekFinale', {}, 500);
     } else {
-      // main story done: into the next bonus chapter not played yet (then round again)
-      const keepsake: Record<string, string> = { ucsc: 'hiking-boots', river: 'river-burger', sugarbowl: 'sick-day-tissues', yosemite: 'bear-technically', boise: 'lightning-bolt', oregon: 'oregon-pin', montenegro: 'summit-sticker', florida: 'everglades-gator' };
-      const open = this.portals.portals.filter((p) => p.state === 'open' && keepsake[p.chapterId]);
-      const next = open.find((p) => !InventoryManager.has(keepsake[p.chapterId])) ?? open[this.qaBonus++ % Math.max(1, open.length)];
+      // everything is won: replay chapters in order
+      const open = this.portals.portals.filter((p) => p.visible);
+      const next = open[this.qaBonus++ % Math.max(1, open.length)];
       if (next) void this.portals.use(next);
-      else Overlay.toast('QA: nothing left to skip here.', 1800);
     }
   }
 
@@ -491,7 +560,7 @@ export class BackyardScene extends Phaser.Scene {
       if (!QuestManager.has('code1')) {
         lines = CONTENT.marchello.first;
         QuestManager.set('talkedMarchello');
-      } else if (!QuestManager.has('pogonipDone')) lines = CONTENT.marchello.afterCode1;
+      } else if (QuestManager.playing()) lines = CONTENT.marchello.afterCode1;
       else if (!QuestManager.has('finished')) lines = CONTENT.marchello.afterPogonip;
       else lines = CONTENT.marchello.done;
     } else if (InventoryManager.has('treat') && DOG_TREAT_LINES[d.dogName]) {
@@ -500,14 +569,15 @@ export class BackyardScene extends Phaser.Scene {
       lines = [DOG_TREAT_LINES[d.dogName]];
     } else {
       const h = CONTENT.dogHints;
+      const cur = QuestManager.currentStep();
       const hint = !QuestManager.has('talkedMarchello') && !QuestManager.has('code1')
         ? h.start
         : !QuestManager.has('code1')
           ? h.needCode1
-          : !QuestManager.has('pogonipDone')
-            ? h.goPogonip
-            : !QuestManager.has('code2')
-              ? h.needCode2
+          : QuestManager.playing()
+            ? h.goPortal
+            : cur && cur.ready
+              ? h.needCode
               : !QuestManager.has('finished')
                 ? h.goFinale
                 : h.done;
@@ -542,10 +612,7 @@ export class BackyardScene extends Phaser.Scene {
     this.bigTree.setAlpha(Phaser.Math.Linear(this.bigTree.alpha, behind ? 0.45 : 1, 0.15));
 
     const m = this.dogs.find((d) => d.dogName === 'Marchello');
-    if (m && this.envelope.visible) {
-      this.envelope.setPosition(m.x + (m.flipX ? -5 : 5), m.y - 8).setDepth(m.y + 1);
-      this.envelope.setVisible(!QuestManager.has('code1'));
-    }
+    if (m && this.envelope.visible) this.envelope.setPosition(m.x + (m.flipX ? -5 : 5), m.y - 8).setDepth(m.y + 1);
 
     if (this.ready) Overlay.setObjective(QuestManager.objective());
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
