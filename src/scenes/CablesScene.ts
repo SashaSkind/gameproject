@@ -86,6 +86,7 @@ export class CablesScene extends Phaser.Scene {
   private async intro(): Promise<void> {
     await Overlay.card({ title: 'Half Dome', text: CONTENT.yosemite.morning, button: 'Next' });
     await Overlay.card({ title: 'The cables', text: CONTENT.yosemite.cablesIntro, button: 'Grab the cables' });
+    if (InventoryManager.has('hiking-boots')) Overlay.toast(CONTENT.bootsOn, 2500);
     this.ready = true;
   }
 

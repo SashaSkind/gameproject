@@ -102,19 +102,19 @@ export const CONTENT = {
 
   /** Order follows the brief. Only Pogonip is playable in v1. */
   /**
-   * Chapters in date order (confirmed). `when` shows under the portal's name; left out where the date isn't confirmed.
+   * Chapters in date order (dates from the brief). `when` shows under the portal's name.
    * In the yard: UCSC and Pogonip on the patio, the rest on the lawn reading left to right, top row then bottom row.
    */
   chapters: [
     { id: 'ucsc', title: 'UCSC', subtitle: 'Where they met', when: 'Sep 2023' },
-    { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk', when: 'Oct 2023' },
-    { id: 'river', title: 'Sacramento River', subtitle: 'Boating', when: '' },
+    { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk', when: 'Oct 12, 2023' },
     { id: 'oregon', title: 'Oregon', subtitle: 'Road trip', when: 'Aug 2024' },
-    { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster', when: '' },
-    { id: 'yosemite', title: 'Yosemite', subtitle: 'Half Dome cables', when: 'Aug 2025' },
-    { id: 'sugarbowl', title: 'Sugar Bowl', subtitle: 'Skiing', when: 'Dec 2025' },
-    { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk', when: 'July 31' },
-    { id: 'florida', title: 'Florida', subtitle: 'The Everglades', when: '' },
+    { id: 'river', title: 'Sacramento River', subtitle: 'Boating', when: 'Aug 31, 2024' },
+    { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster', when: 'Jun 2025' },
+    { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk', when: 'Jul 31, 2025' },
+    { id: 'florida', title: 'Florida', subtitle: 'The Everglades', when: 'Aug 2025' },
+    { id: 'yosemite', title: 'Yosemite', subtitle: 'Half Dome cables', when: 'Aug 22, 2025' },
+    { id: 'sugarbowl', title: 'Sugar Bowl', subtitle: 'Skiing', when: 'Dec 28, 2025' },
   ],
 
 
@@ -172,7 +172,7 @@ export const CONTENT = {
     },
     dawnCard: {
       title: 'Bobotov Kuk',
-      text: "July 31, around 5:30 am. His family and his cousin's family from Russia, and the first group on the trail that day.",
+      text: "July 31, 2025, around 5:30 am. His family and his cousin's family from Russia, and the first group on the trail that day.",
     },
     dogHint: 'Someone is waiting at the parking lot...',
     dogLabel: 'the dog',
@@ -213,7 +213,7 @@ export const CONTENT = {
   florida: {
     introCard: {
       title: 'The Everglades',
-      text: 'Right before the park closed. The man at the gate let them in, so: hurry!',
+      text: 'August 2025. They got there right before the park closed. The man at the gate let them in anyway, so: hurry!',
     },
     gateWave: '*waves you in*',
     gateLabel: 'the man at the gate',
@@ -233,7 +233,7 @@ export const CONTENT = {
 
   boise: {
     busterCoat: 0xf0e2c6,
-    introCard: { title: 'Boise', text: 'Dog-sitting Buster, the French Bulldog. Buster has a lot to say.' },
+    introCard: { title: 'Boise', text: 'June 2025. Dog-sitting Buster, the cream French Bulldog. Buster has a lot to say.' },
     busterGreeting: ['*Buster snorts.* Hello. I am Buster. I will be your guide.', 'Yes, I can talk. Long story. Very dramatic.'],
     busterIdle: ['*snort*', 'I am a good boy. Officially.', 'Is it treat time? It feels like treat time.', 'Follow me. I know everything.'],
     phoneHint: 'Answer the FaceTime call',
@@ -267,7 +267,7 @@ export const CONTENT = {
    * The Half Dome cables were scary. Lines below are written for the game (PLACEHOLDER tone).
    */
   yosemite: {
-    introCard: { title: 'Yosemite', text: 'Upper Pines Campground. The goal of the whole trip: see a bear.' },
+    introCard: { title: 'Yosemite', text: 'August 2025, Upper Pines Campground. The goal of the whole trip: see a bear.' },
     truckBear: 'Bear spotted! (In the back of a ranger\'s truck. It counts. Technically.)',
     ranger: 'Ranger',
     rangerLines: ['Evening, folks. Heads up: there is a bear about 100 feet that way.', 'Keep your food in the bear box, and make some noise if it comes close.'],
@@ -320,12 +320,12 @@ export const CONTENT = {
    * both fell, then ate burgers. Lines below are written for the game (PLACEHOLDER tone).
    */
   river: {
-    introCard: { title: 'Sacramento River', text: 'Golden hour at the river house on Georgiana Slough.' },
+    introCard: { title: 'Sacramento River', text: 'August 31, 2024. Golden hour at the river house on Georgiana Slough, with her parents, Ruby, Nola and Marchello.' },
     family: { mom: 'Mom', dad: 'Dad', ruby: 'Ruby' } as Record<string, string>,
     familyLines: {
       mom: ['*Mom waves from the deck.*'],
-      dad: ['*Dad points at the boat.* Ready when you are!'],
-      ruby: ['*Ruby grins.* You are going to fall. Everyone falls.'],
+      dad: ['*Dad points at the boat.*'],
+      ruby: ['*Ruby grins and points at the wake.*'],
     } as Record<string, string[]>,
     himDock: [{ who: 'him', text: 'Okay. Here goes!' }],
     jumpToast: 'He jumped off the dock into the river!',
@@ -350,7 +350,7 @@ export const CONTENT = {
   ucsc: {
     introCard: {
       title: 'UCSC',
-      text: 'Move-in week. A new dorm room, a box of things to make it feel like home.',
+      text: 'Late September 2023, move-in week. A new dorm room, and a box of things to make it feel like home.',
     },
     decorate: [
       { item: 'String lights', done: 'String lights up. Much better.' },
@@ -375,6 +375,9 @@ export const CONTENT = {
   },
 
   /** The clue stone on the patio, where she enters each envelope's code. */
+  /** Shown at the start of the hiking chapters once she has the boots from UCSC. */
+  bootsOn: 'Hiking boots from UCSC: on.',
+
   clueStone: {
     label: 'Enter a code at the clue stone',
     title: 'The clue stone',

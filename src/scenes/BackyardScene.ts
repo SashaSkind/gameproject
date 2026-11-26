@@ -46,13 +46,13 @@ const HINT_NOTE = { x: 742, y: 344 };
 const PORTALS: Record<string, { x: number; y: number }> = {
   ucsc: { x: 690, y: 330 },
   pogonip: { x: 850, y: 340 },
-  river: { x: 240, y: 520 },
-  oregon: { x: 350, y: 520 },
+  oregon: { x: 240, y: 520 },
+  river: { x: 350, y: 520 },
   boise: { x: 460, y: 520 },
-  yosemite: { x: 240, y: 612 },
-  sugarbowl: { x: 350, y: 612 },
-  montenegro: { x: 460, y: 612 },
-  florida: { x: 570, y: 612 },
+  montenegro: { x: 240, y: 612 },
+  florida: { x: 350, y: 612 },
+  yosemite: { x: 460, y: 612 },
+  sugarbowl: { x: 570, y: 612 },
 };
 
 const SPAWNS: Record<string, { x: number; y: number }> = {

@@ -162,7 +162,7 @@ export class MontenegroScene extends Phaser.Scene {
     const m = CONTENT.montenegro;
     await Overlay.card({ title: m.nightCard.title, text: m.nightCard.text, button: 'Next', night: true });
     await Overlay.card({ title: m.dawnCard.title, text: m.dawnCard.text, button: 'Start hiking' });
-    Overlay.toast(m.dogHint, 3000);
+    Overlay.toast(InventoryManager.has('hiking-boots') ? `${m.dogHint} ${CONTENT.bootsOn}` : m.dogHint, 3600);
     this.ready = true;
   }
 
@@ -348,6 +348,12 @@ export class MontenegroScene extends Phaser.Scene {
     this.tweens.add({ targets: [...hikers], alpha: 0, delay: 7000, duration: 2000 });
     this.tweens.add({ targets: this.dog, alpha: 0, delay: 7400, duration: 1600 });
     this.time.delayedCall(1800, () => Overlay.toast(CONTENT.montenegro.dogLeaves, 4200));
+    // wave goodbye
+    this.time.delayedCall(2600, () => {
+      this.player.setTexture('elsie-up-0');
+      Overlay.bubble('elsie', '*waves goodbye*', 'say', 2600);
+      this.tweens.add({ targets: this.player, angle: { from: -6, to: 6 }, duration: 160, yoyo: true, repeat: 5, onComplete: () => this.player.setAngle(0) });
+    });
   }
 
   private async finish(): Promise<void> {
@@ -450,7 +456,8 @@ export class MontenegroScene extends Phaser.Scene {
     const arrived = this.moveDogTo(p.x + 8, p.y - 2, speed * 1.4, dt);
     if (arrived) {
       this.dog.setTexture(Math.abs(ts - this.dogS) < 2 ? (Math.floor(this.time.now / 140) % 2 ? 'dog-Shep-wag' : 'dog-Shep-stand') : this.dog.texture.key);
-      if (this.phase === 'summit' && Math.abs(this.dogS - this.total) < 30) this.dog.setTexture('dog-Shep-sit');
+      // at the top he lies down in the rocks
+      if (this.phase === 'summit' && Math.abs(this.dogS - this.total) < 30) this.dog.setTexture('dog-Shep-lie');
     }
   }
 
@@ -503,6 +510,9 @@ export class MontenegroScene extends Phaser.Scene {
     for (const g of this.goats) {
       if (!g.gone && Math.random() < 0.01) g.img.setFlipX(!g.img.flipX);
     }
+
+    const ep = WorldManager.toScreen(this, this.player.x, this.player.y - 30);
+    Overlay.placeBubble('elsie', ep.x, ep.y);
 
     // dawn lifts as they climb; fog thickens near the top until it parts
     this.dawn.setAlpha(Phaser.Math.Clamp(0.32 * (1 - this.bestS / (this.total * 0.6)), 0, 0.32));

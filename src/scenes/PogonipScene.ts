@@ -146,7 +146,7 @@ export class PogonipScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await Overlay.card({ title: CONTENT.pogonip.introCard.title, text: CONTENT.pogonip.introCard.text, button: "Let's go", night: true });
-    Overlay.toast(CONTENT.pogonip.tip, 4500);
+    Overlay.toast(InventoryManager.has('hiking-boots') ? `${CONTENT.pogonip.tip} ${CONTENT.bootsOn}` : CONTENT.pogonip.tip, 4500);
     this.ready = true;
   }
 
