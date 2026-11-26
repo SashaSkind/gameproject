@@ -242,6 +242,41 @@ function drawDog(g: G, d: DogStyle, step: 0 | 1, pose: DogPose = 'stand'): void 
   }
 }
 
+/** Add a 1px dark outline around the opaque pixels of a generated texture. */
+function outline(scene: Phaser.Scene, key: string, rgb: [number, number, number] = [43, 33, 24]): void {
+  const tex = scene.textures.get(key);
+  const src = tex.getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+  const w = src.width;
+  const h = src.height;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 140;
+  const out = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] > 140) continue;
+      // skip shadow pixels (semi-transparent black ellipse under feet)
+      if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+        out[i] = rgb[0];
+        out[i + 1] = rgb[1];
+        out[i + 2] = rgb[2];
+        out[i + 3] = 235;
+      }
+    }
+  }
+  img.data.set(out);
+  ctx.putImageData(img, 0, 0);
+  scene.textures.remove(key);
+  scene.textures.addCanvas(key, canvas);
+}
+
 function circleTex(scene: Phaser.Scene, key: string, size: number, draw: (ctx: CanvasRenderingContext2D, size: number) => void): void {
   const tex = scene.textures.createCanvas(key, size, size);
   if (!tex) return;
@@ -293,6 +328,11 @@ export function makeTextures(scene: Phaser.Scene): void {
     gen(scene, `dog-${name}-wag`, DW, DH, (g) => drawDog(g, style, 0, 'wag'));
     gen(scene, `dog-${name}-sniff`, DW, DH, (g) => drawDog(g, style, 0, 'sniff'));
     gen(scene, `dog-${name}-lie`, DW, DH, (g) => drawDog(g, style, 0, 'lie'));
+  }
+
+  // Outlines for characters and dogs
+  for (const key of scene.textures.getTextureKeys()) {
+    if (/^(elsie|him)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
   }
 
   // Soft light brush for the darkness mask
