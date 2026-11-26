@@ -83,6 +83,7 @@ export class PogonipScene extends Phaser.Scene {
   private lamps: Light[] = [];
   private ready = false;
   private meadowShown = false;
+  private lying = false;
   private fader = new TreeFader();
 
   constructor() {
@@ -95,6 +96,7 @@ export class PogonipScene extends Phaser.Scene {
     this.progress = 0;
     this.ready = false;
     this.meadowShown = false;
+    this.lying = false;
     this.backEyes = null;
     this.interactables = [];
     this.lamps = [];
@@ -356,7 +358,17 @@ export class PogonipScene extends Phaser.Scene {
     this.player.setVelocity(0, 0);
     Overlay.clearBubbles();
     Overlay.setPrompt(null);
-    this.cameras.main.fadeOut(700, 0, 0, 0);
+    // Lie back on the hay side by side, looking up.
+    this.lying = true;
+    this.him.stargazing = true;
+    for (const [who, dy] of [[this.player, -19], [this.him, -5]] as const) {
+      who.setTexture(`${who === this.player ? 'elsie' : 'him'}-down-0`).setFlipX(false);
+      who.setOrigin(0.5, 0.5).setPosition(who.x, who.y - 15);
+      this.tweens.add({ targets: who, x: HAY.x + 2, y: HAY.y + dy, angle: -90, duration: 700, ease: 'Sine.easeInOut' });
+      who.setDepth(HAY.y + 30 + dy);
+    }
+    this.tweens.add({ targets: this.cameras.main, zoom: this.cameras.main.zoom * 1.4, duration: 1600, ease: 'Sine.easeInOut' });
+    this.time.delayedCall(1700, () => this.cameras.main.fadeOut(900, 0, 0, 0));
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       Sfx.stopLoop('night');
       Overlay.setObjective(null);
@@ -369,6 +381,11 @@ export class PogonipScene extends Phaser.Scene {
   private headBack(): void {
     this.scene.stop('Sky');
     this.scene.resume();
+    this.lying = false;
+    this.him.stargazing = false;
+    this.player.setAngle(0).setOrigin(0.5, 0.94);
+    this.him.setAngle(0).setOrigin(0.5, 0.94);
+    this.cameras.main.setZoom(WorldManager.zoomFor(this, 260));
     this.cameras.main.fadeIn(800, 0, 0, 0);
     Sfx.loop('night', 0.6);
     this.phase = 'back';
@@ -416,6 +433,10 @@ export class PogonipScene extends Phaser.Scene {
 
   update(_t: number, dt: number): void {
     if (!this.player) return;
+    if (this.lying) {
+      this.dark.update([{ x: this.player.x, y: this.player.y - 10, r: 120 }]);
+      return;
+    }
     const move = this.ready && !Overlay.isOpen() ? InputManager.move() : { x: 0, y: 0 };
     this.player.drive(move, dt);
     this.clampPlayer();
