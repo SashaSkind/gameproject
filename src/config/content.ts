@@ -83,7 +83,7 @@ export const CONTENT = {
    * closes whatever is on screen, or jumps the current chapter ahead one task.
    * Set to false before Elsie plays.
    */
-  qaSkip: true,
+  qaSkip: false,
 
   title: {
     heading: "Elsie's Hunt",

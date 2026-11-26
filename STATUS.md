@@ -110,7 +110,7 @@ After changing codes, print the cards again: https://elsies-hunt.vercel.app/prin
 
 ### Before she plays
 - [x] **Deployed to Vercel**: https://elsies-hunt.vercel.app. Redeploy after changes with `npx vercel deploy --prod` (or connect the GitHub repo in Vercel so every push deploys).
-- [ ] After your test run: set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button) and redeploy.
+- [x] QA skip button turned off (`qaSkip: false`). The hidden menu override still works.
 - [ ] Play it through once on the device she'll use.
 - [ ] Hide every envelope in the real places (envelope 1 on Marchello's collar), plus the present by the creek fence.
 - [ ] If something breaks during the hunt: Menu → tap "Paused" 5 times (or Ctrl+Shift+K) → "Skip ahead one step" or "Back to the yard".
