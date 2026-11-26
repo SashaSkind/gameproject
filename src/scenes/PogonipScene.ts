@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CONTENT } from '../config/content';
+import { POGONIP_MAP as MAP } from '../data/pogonipMap';
 import { Player } from '../entities/Player';
 import { Companion } from '../entities/Companion';
 import { type Interactable, nearestInteractable } from '../entities/Interactable';
@@ -12,55 +13,50 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { TreeFader } from '../systems/TreeFader';
+import { Polyline, bbox, pointInPoly, segDist, type Pt } from '../systems/geom';
 
 /**
  * Level 1: the Pogonip night walk.
- * Route (from the brief): dorms by Cowell College -> east -> loop north toward Merrill ->
- * winding trail down into the forest -> east through dense trees -> open meadow near the Pogonip Clubhouse.
- * Return the same way. The shape is stylized from that description, not traced from a map.
+ * The map, route, buildings, meadows and streams come from OpenStreetMap (src/data/pogonipMap.ts):
+ * dorms by Cowell College -> east -> north up the Rincon Trail toward Merrill -> Spring Box / Spring Trail
+ * down through the forest -> Brayshaw and Prairie Trail east -> the open Pogonip Meadow near the Clubhouse.
  */
 
-const WORLD_W = 1640;
-const WORLD_H = 1000;
-const TRAIL_HALF = 19;
+const TRAIL_HALF = 18;
+const ROUTE = new Polyline(MAP.route);
+const START = { x: MAP.route[0][0], y: MAP.route[0][1] };
+const END = { x: MAP.route[MAP.route.length - 1][0], y: MAP.route[MAP.route.length - 1][1] };
+const PLAZA_R = 46;
+const CLUBHOUSE = MAP.labels.find((l) => l.text === 'Pogonip Clubhouse') ?? { x: END.x + 300, y: END.y };
 
-const ROUTE: Array<[number, number]> = [
-  [150, 770], // 0 dorms by Cowell
-  [360, 790], // 1 east
-  [520, 650], // 2 loop north
-  [560, 430], // 3
-  [500, 270], // 4 toward Merrill
-  [640, 200], // 5 trail starts down into the forest
-  [790, 300], // 6
-  [720, 440], // 7
-  [870, 540], // 8
-  [990, 470], // 9
-  [1120, 560], // 10 dense trees
-  [1260, 500], // 11
-  [1360, 580], // 12 trees open up
-];
-const MEADOW = { x: 1480, y: 575, r: 150 };
-const PLAZA = { x: 150, y: 765, r: 54 };
-const HAY = { x: 1500, y: 585 };
+function markS(name: string, fallback: number): number {
+  const m = MAP.trailMarks.find((t) => t.name === name);
+  return m ? ROUTE.nearest(m.x, m.y).s : fallback;
+}
+const S_COOLIDGE = markS('Coolidge Drive', ROUTE.length * 0.2);
+const S_RINCON = markS('Rincon Trail', ROUTE.length * 0.25);
+const S_SPRINGBOX = markS('Spring Box Trail', ROUTE.length * 0.45);
+const S_SPRING = markS('Spring Trail', ROUTE.length * 0.65);
 
-/** Waypoint index -> location name shown when first reached. */
-const MILESTONES: Record<number, keyof typeof CONTENT.pogonip.waypoints> = {
-  0: 'start',
-  3: 'merrill',
-  5: 'forest',
-  10: 'deep',
-};
+/** The hay bale sits a little way into the meadow, toward the Clubhouse. */
+const HAY = (() => {
+  const dx = CLUBHOUSE.x - END.x;
+  const dy = CLUBHOUSE.y - END.y;
+  const d = Math.hypot(dx, dy) || 1;
+  for (const k of [150, 110, 80, 50]) {
+    const x = END.x + (dx / d) * k;
+    const y = END.y + (dy / d) * k;
+    if (pointInPoly(x, y, MAP.meadow)) return { x, y };
+  }
+  return { x: END.x + 40, y: END.y };
+})();
+const MEADOW_REACH = 340;
 
 type Phase = 'there' | 'meadow' | 'back' | 'done';
 
-function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): { d: number; x: number; y: number; t: number } {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len2 = dx * dx + dy * dy;
-  const t = len2 ? Phaser.Math.Clamp(((px - ax) * dx + (py - ay) * dy) / len2, 0, 1) : 0;
-  const x = ax + dx * t;
-  const y = ay + dy * t;
-  return { d: Math.hypot(px - x, py - y), x, y, t };
+interface Milestone {
+  s: number;
+  text: string;
 }
 
 export class PogonipScene extends Phaser.Scene {
@@ -69,21 +65,23 @@ export class PogonipScene extends Phaser.Scene {
   private dark!: DarkOverlay;
   private eyes!: EyeField;
   private backEyes: EyeField | null = null;
+  private arms!: Phaser.GameObjects.Graphics;
   private phase: Phase = 'there';
   private idleSec = 0;
   private lightR = 50;
   private flickerTimer = 0;
   private flickerDip = 1;
-  private reached = -1;
+  private progress = 0;
+  private milestones: Milestone[] = [];
   private thoughtTimer = 6000;
   private chatTimer = 3500;
   private howlTimer = 9000;
   private rustleTimer = 4000;
+  private gazeTimer = 16000;
   private interactables: Interactable[] = [];
   private lamps: Light[] = [];
   private ready = false;
   private meadowShown = false;
-
   private fader = new TreeFader();
 
   constructor() {
@@ -93,29 +91,39 @@ export class PogonipScene extends Phaser.Scene {
   create(): void {
     this.fader = new TreeFader();
     this.phase = 'there';
-    this.reached = -1;
+    this.progress = 0;
     this.ready = false;
     this.meadowShown = false;
     this.backEyes = null;
     this.interactables = [];
-    this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
+    this.lamps = [];
+    this.gazeTimer = 16000;
+    this.milestones = [
+      { s: 0, text: CONTENT.pogonip.waypoints.start },
+      { s: S_RINCON + (S_SPRINGBOX - S_RINCON) * 0.4, text: CONTENT.pogonip.waypoints.merrill },
+      { s: S_SPRINGBOX, text: CONTENT.pogonip.waypoints.forest },
+      { s: S_SPRING, text: CONTENT.pogonip.waypoints.deep },
+    ];
+    this.cameras.main.setBounds(0, 0, MAP.width, MAP.height);
     this.cameras.main.setBackgroundColor('#0b120d');
     WorldManager.bindZoom(this, 260);
-    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
+    this.physics.world.setBounds(0, 0, MAP.width, MAP.height);
 
     this.drawWorld();
 
-    this.player = new Player(this, ROUTE[0][0] + 10, ROUTE[0][1] + 4);
+    const a = ROUTE.at(6);
+    this.player = new Player(this, a.x, a.y);
     this.player.speed = 74;
-    this.him = new Companion(this, ROUTE[0][0] - 8, ROUTE[0][1] + 2);
+    this.him = new Companion(this, a.x - 10, a.y + 4);
+    this.arms = this.add.graphics();
 
     this.dark = new DarkOverlay(this);
-    this.eyes = new EyeField(this, this.eyePositions(4, 12, 46, 1));
+    this.eyes = new EyeField(this, this.eyePositions(S_RINCON, ROUTE.length, 44, 1));
 
     this.interactables.push({
       x: HAY.x,
       y: HAY.y + 8,
-      radius: 34,
+      radius: 36,
       label: () => (this.phase === 'meadow' ? 'Lie down on the hay and look up' : null),
       action: () => this.lookUp(),
     });
@@ -135,92 +143,145 @@ export class PogonipScene extends Phaser.Scene {
   // ---------- world ----------
 
   private drawWorld(): void {
-    const g = this.add.graphics().setDepth(-100);
-    g.fillStyle(0x16241a).fillRect(0, 0, WORLD_W, WORLD_H);
     const rnd = new Phaser.Math.RandomDataGenerator(['pogonip']);
-    g.fillStyle(0x1b2c1f);
-    for (let i = 0; i < 900; i++) g.fillCircle(rnd.between(0, WORLD_W), rnd.between(0, WORLD_H), rnd.between(2, 6));
+    const g = this.add.graphics().setDepth(-100);
+    g.fillStyle(0x15221a).fillRect(0, 0, MAP.width, MAP.height);
+    g.fillStyle(0x1a291f);
+    for (let i = 0; i < 1600; i++) g.fillCircle(rnd.between(0, MAP.width), rnd.between(0, MAP.height), rnd.between(2, 7));
 
-    // campus: plaza and dorm building by Cowell
-    g.fillStyle(0x3a3d40).fillCircle(PLAZA.x, PLAZA.y, PLAZA.r + 10);
-    g.fillStyle(0x2f3235).fillRect(30, 610, 230, 120);
-    g.fillStyle(0x45413b).fillRect(36, 616, 218, 96);
-    g.fillStyle(0x58524a).fillRect(36, 696, 218, 16);
-    g.fillStyle(0xffd27a);
-    for (let x = 52; x < 250; x += 30) {
-      g.fillRect(x, 630, 12, 10);
-      if ((x / 30) % 2 < 1) g.fillRect(x, 660, 12, 10);
-    }
-    this.lamps.push({ x: 120, y: 650, r: 40 }, { x: 230, y: 650, r: 30 }, { x: PLAZA.x + 40, y: PLAZA.y - 20, r: 70 });
-    // lamp post
-    g.fillStyle(0x222222).fillRect(PLAZA.x + 38, PLAZA.y - 50, 3, 32);
-    g.fillStyle(0xfff0b0).fillCircle(PLAZA.x + 39.5, PLAZA.y - 52, 4);
-    this.add
-      .text(145, 600, 'Cowell College', { fontFamily: 'Baloo 2', fontSize: '24px', color: '#ffe9b0', stroke: '#1a1408', strokeThickness: 4 })
-      .setOrigin(0.5, 1)
-      .setScale(0.45)
-      .setDepth(600);
-
-    // meadow
-    g.fillStyle(0x2c3f25).fillEllipse(MEADOW.x, MEADOW.y, MEADOW.r * 2.3, MEADOW.r * 2);
+    const poly = (pts: readonly Pt[]) => pts.map(([x, y]) => new Phaser.Math.Vector2(x, y));
+    for (const w of MAP.woods) g.fillStyle(0x111c15).fillPoints(poly(w), true);
+    for (const gr of MAP.grass) g.fillStyle(0x24361f).fillPoints(poly(gr), true);
+    g.fillStyle(0x2b4024).fillPoints(poly(MAP.meadow), true);
+    // grass tufts in the meadow
+    const mb = bbox(MAP.meadow);
     g.fillStyle(0x34492b);
-    for (let i = 0; i < 260; i++) {
-      const a = rnd.frac() * Math.PI * 2;
-      const r = Math.sqrt(rnd.frac()) * MEADOW.r;
-      g.fillRect(MEADOW.x + Math.cos(a) * r * 1.15, MEADOW.y + Math.sin(a) * r, 1.5, 4);
+    for (let i = 0; i < 2600; i++) {
+      const x = rnd.between(mb.x0, mb.x1);
+      const y = rnd.between(mb.y0, mb.y1);
+      if (pointInPoly(x, y, MAP.meadow)) g.fillRect(x, y, 1.5, 4);
     }
-    // Pogonip Clubhouse, a dark silhouette at the meadow's north edge
-    g.fillStyle(0x221f1c).fillRect(1430, 380, 130, 46);
-    g.fillStyle(0x2c2824).fillTriangle(1420, 382, 1570, 382, 1495, 340);
-    this.add
-      .text(1495, 336, 'Pogonip Clubhouse', { fontFamily: 'Baloo 2', fontSize: '24px', color: '#cbbf9f', stroke: '#111', strokeThickness: 4 })
-      .setOrigin(0.5, 1)
-      .setScale(0.4)
-      .setDepth(430);
 
-    // trail
+    const lines = (list: readonly (readonly Pt[])[], width: number, color: number, alpha = 1) => {
+      g.lineStyle(width, color, alpha);
+      for (const l of list) {
+        g.beginPath();
+        g.moveTo(l[0][0], l[0][1]);
+        for (let i = 1; i < l.length; i++) g.lineTo(l[i][0], l[i][1]);
+        g.strokePath();
+      }
+    };
+    lines(MAP.streams, 3, 0x1c3443);
+    lines(MAP.roads, 12, 0x2e3134);
+    lines(MAP.paths, 4, 0x3a2f23, 0.9);
+
+    // the route itself
     const t = this.add.graphics().setDepth(-80);
-    const pts: Phaser.Math.Vector2[] = [];
-    for (let i = 0; i < ROUTE.length - 1; i++) {
-      const [ax, ay] = ROUTE[i];
-      const [bx, by] = ROUTE[i + 1];
-      const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4);
-      for (let k = 0; k < n; k++) pts.push(new Phaser.Math.Vector2(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n));
+    const steps = Math.ceil(ROUTE.length / 4);
+    const samples: Array<{ x: number; y: number; s: number }> = [];
+    for (let i = 0; i <= steps; i++) {
+      const s = (i / steps) * ROUTE.length;
+      const p = ROUTE.at(s);
+      samples.push({ x: p.x, y: p.y, s });
     }
-    pts.push(new Phaser.Math.Vector2(MEADOW.x - 40, MEADOW.y));
-    t.fillStyle(0x4a3c2b);
-    pts.forEach((p) => t.fillCircle(p.x, p.y, TRAIL_HALF + 2));
-    t.fillStyle(0x5d4c37);
-    pts.forEach((p) => t.fillCircle(p.x, p.y, TRAIL_HALF - 6));
+    for (const p of samples) t.fillStyle(p.s < S_COOLIDGE ? 0x35383b : 0x4a3c2b).fillCircle(p.x, p.y, TRAIL_HALF + 2);
+    for (const p of samples) t.fillStyle(p.s < S_COOLIDGE ? 0x404346 : 0x5d4c37).fillCircle(p.x, p.y, TRAIL_HALF - 6);
     t.fillStyle(0x6b5a42);
-    pts.forEach((p, i) => {
-      if (i % 7 === 0) t.fillCircle(p.x + rnd.between(-6, 6), p.y + rnd.between(-6, 6), 1.6);
+    samples.forEach((p, i) => {
+      if (p.s > S_COOLIDGE && i % 6 === 0) t.fillCircle(p.x + rnd.between(-7, 7), p.y + rnd.between(-7, 7), 1.6);
     });
-    // campus section is paved
-    t.fillStyle(0x3a3d40);
-    pts.slice(0, 120).forEach((p) => t.fillCircle(p.x, p.y, TRAIL_HALF - 2));
+    t.fillStyle(0x404346).fillCircle(START.x, START.y, PLAZA_R);
 
-    // signs
-    this.sign(ROUTE[4][0] + 30, ROUTE[4][1] - 6, 'Merrill College →');
-    this.sign(ROUTE[5][0] + 14, ROUTE[5][1] - 26, 'Pogonip trail');
-    this.sign(ROUTE[12][0] - 20, ROUTE[12][1] - 30, 'Meadow');
+    // campus buildings (Cowell, Stevenson, Merrill...) with some lit windows
+    for (const b of MAP.buildings) {
+      const bb = bbox(b.poly);
+      const isClub = b.name === 'Clubhouse';
+      const bg = this.add.graphics().setDepth(bb.y1);
+      bg.fillStyle(isClub ? 0x2a241e : 0x2b2a2c).fillPoints(poly(b.poly), true);
+      bg.lineStyle(1.5, isClub ? 0x3d342b : 0x3b3a3d).strokePoints(poly(b.poly), true);
+      const near = Math.hypot((bb.x0 + bb.x1) / 2 - START.x, (bb.y0 + bb.y1) / 2 - START.y) < 520;
+      const w = bb.x1 - bb.x0;
+      const h = bb.y1 - bb.y0;
+      if ((near || isClub) && w > 14 && h > 10) {
+        for (let k = 0; k < Math.min(6, Math.floor((w * h) / 250)); k++) {
+          const x = rnd.between(bb.x0 + 3, bb.x1 - 6);
+          const y = rnd.between(bb.y0 + 3, bb.y1 - 5);
+          if (!pointInPoly(x, y, b.poly) || rnd.frac() < 0.4) continue;
+          bg.fillStyle(0xffd27a, 0.9).fillRect(x, y, 4, 3);
+          if (this.lamps.length < 30 && rnd.frac() < 0.35) this.lamps.push({ x: x + 2, y: y + 2, r: 16 });
+        }
+      }
+    }
+    // path lamps along the campus part of the walk
+    for (let s = 20; s < S_COOLIDGE + 40; s += 95) {
+      const p = ROUTE.at(s);
+      const side = Math.floor(s / 95) % 2 ? 1 : -1;
+      const lx = p.x - p.dy * 16 * side;
+      const ly = p.y + p.dx * 16 * side;
+      t.fillStyle(0x1c1c1c).fillRect(lx - 1, ly - 18, 2.5, 18);
+      const bulb = this.add.image(lx, ly - 19, 'glow').setScale(0.35).setTint(0xfff0b0).setDepth(6000);
+      bulb.setAlpha(0.9);
+      this.lamps.push({ x: lx, y: ly - 4, r: 54 });
+    }
+
+    // labels from the map
+    for (const l of MAP.labels) {
+      if (l.text === 'Pogonip Meadow') continue;
+      this.add
+        .text(l.x, l.y - 18, l.text, { fontFamily: 'Baloo 2', fontSize: '24px', color: '#ffe9b0', stroke: '#1a1408', strokeThickness: 5 })
+        .setOrigin(0.5, 1)
+        .setScale(0.5)
+        .setDepth(l.y + 200);
+    }
+    // trail signs with the real trail names
+    for (const m of MAP.trailMarks) {
+      const n = ROUTE.nearest(m.x, m.y);
+      // Pick the spot beside the trail that is furthest from any part of the route.
+      let best = { x: m.x, y: m.y + 30, d: -1 };
+      for (const ds of [6, 20, -10]) {
+        const p = ROUTE.at(n.s + ds);
+        for (const side of [1, -1]) {
+          const x = p.x - p.dy * 32 * side;
+          const y = p.y + p.dx * 32 * side;
+          const d = ROUTE.nearest(x, y).d;
+          if (d > best.d) best = { x, y, d };
+        }
+      }
+      this.sign(best.x, best.y, m.name);
+    }
 
     // hay bale in the meadow
     this.add.image(HAY.x, HAY.y, 'hay').setOrigin(0.5, 0.85).setDepth(HAY.y);
 
-    // trees everywhere except the trail, the meadow and campus
-    for (let y = 0; y < WORLD_H + 40; y += 30) {
-      for (let x = 0; x < WORLD_W; x += 34) {
-        const tx = x + rnd.between(-14, 14);
-        const ty = y + rnd.between(-10, 10);
-        if (this.distToTrail(tx, ty) < 36) continue;
-        if (Math.hypot((tx - MEADOW.x) / 1.15, ty - MEADOW.y) < MEADOW.r + 14) continue;
-        if (tx < 280 && ty > 580) continue;
-        if (tx > 1400 && ty > 320 && ty < 440) continue;
-        const deep = tx > 600;
-        if (!deep && rnd.frac() < 0.35) continue;
-        const key = rnd.frac() < (deep ? 0.6 : 0.3) ? 'pine-night' : 'oak-night';
-        this.fader.add(this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.8, 1.1)));
+    this.placeTrees(rnd);
+  }
+
+  private placeTrees(rnd: Phaser.Math.RandomDataGenerator): void {
+    const grassBoxes = [...MAP.grass, MAP.meadow].map((p) => ({ p, b: bbox(p) }));
+    const bldBoxes = MAP.buildings.map((b) => bbox(b.poly));
+    const lineBoxes = [...MAP.roads, ...MAP.paths].map((p) => ({ p, b: bbox(p) }));
+    const nearLine = (x: number, y: number, r: number) => {
+      for (const { p, b } of lineBoxes) {
+        if (x < b.x0 - r || x > b.x1 + r || y < b.y0 - r || y > b.y1 + r) continue;
+        for (let i = 0; i < p.length - 1; i++) if (segDist(x, y, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]).d < r) return true;
+      }
+      return false;
+    };
+    for (let y = 0; y < MAP.height + 40; y += 26) {
+      for (let x = 0; x < MAP.width; x += 30) {
+        const tx = x + rnd.between(-12, 12);
+        const ty = y + rnd.between(-9, 9);
+        if (ROUTE.nearest(tx, ty).d < 34) continue;
+        if (Math.hypot(tx - START.x, ty - START.y) < PLAZA_R + 30) continue;
+        if (grassBoxes.some(({ p, b }) => tx > b.x0 && tx < b.x1 && ty > b.y0 && ty < b.y1 && pointInPoly(tx, ty, p))) {
+          if (rnd.frac() > 0.03) continue; // a lone tree in the grass now and then
+        }
+        if (bldBoxes.some((b) => tx > b.x0 - 8 && tx < b.x1 + 8 && ty > b.y0 - 4 && ty < b.y1 + 30)) continue;
+        if (nearLine(tx, ty, 14)) continue;
+        const campus = Math.hypot(tx - START.x, ty - START.y) < 480;
+        if (campus && rnd.frac() < 0.45) continue;
+        const key = rnd.frac() < (campus ? 0.35 : 0.62) ? 'pine-night' : 'oak-night';
+        this.fader.add(this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.8, 1.12)));
       }
     }
   }
@@ -228,41 +289,29 @@ export class PogonipScene extends Phaser.Scene {
   private sign(x: number, y: number, text: string): void {
     this.add.image(x, y, 'sign').setOrigin(0.5, 1).setDepth(y);
     this.add
-      .text(x, y - 36, text, { fontFamily: 'Baloo 2', fontSize: '22px', color: '#f3e3c0', stroke: '#1a1408', strokeThickness: 4 })
+      .text(x, y - 36, text, { fontFamily: 'Baloo 2', fontSize: '22px', color: '#f3e3c0', stroke: '#1a1408', strokeThickness: 5 })
       .setOrigin(0.5, 1)
-      .setScale(0.4)
+      .setScale(0.45)
       .setDepth(y + 1);
   }
 
-  private distToTrail(x: number, y: number): number {
-    let best = Infinity;
-    for (let i = 0; i < ROUTE.length - 1; i++) {
-      const s = segDist(x, y, ROUTE[i][0], ROUTE[i][1], ROUTE[i + 1][0], ROUTE[i + 1][1]);
-      if (s.d < best) best = s.d;
-    }
-    const s = segDist(x, y, ROUTE[ROUTE.length - 1][0], ROUTE[ROUTE.length - 1][1], MEADOW.x - 40, MEADOW.y);
-    return Math.min(best, s.d);
+  private inMeadow(x: number, y: number): boolean {
+    return Math.hypot(x - HAY.x, y - HAY.y) < MEADOW_REACH && pointInPoly(x, y, MAP.meadow);
   }
 
-  /** Eye positions in the trees beside the trail between two waypoints. */
+  /** Eye positions in the trees beside the trail between two arc-lengths. */
   private eyePositions(from: number, to: number, spacing: number, seed: number): Array<{ x: number; y: number }> {
     const rnd = new Phaser.Math.RandomDataGenerator([`eyes${seed}`]);
     const out: Array<{ x: number; y: number }> = [];
-    for (let i = from; i < to; i++) {
-      const [ax, ay] = ROUTE[i];
-      const [bx, by] = ROUTE[i + 1];
-      const len = Math.hypot(bx - ax, by - ay);
-      const nx = -(by - ay) / len;
-      const ny = (bx - ax) / len;
-      for (let s = rnd.between(0, spacing); s < len; s += spacing + rnd.between(-10, 20)) {
-        const side = rnd.frac() < 0.5 ? -1 : 1;
-        const off = rnd.between(60, 150) * side;
-        const x = ax + ((bx - ax) * s) / len + nx * off;
-        const y = ay + ((by - ay) * s) / len + ny * off;
-        if (Math.hypot(x - MEADOW.x, y - MEADOW.y) < MEADOW.r + 20) continue;
-        if (this.distToTrail(x, y) < 50) continue;
-        out.push({ x, y });
-      }
+    for (let s = from; s < to; s += spacing + rnd.between(-10, 18)) {
+      const p = ROUTE.at(s);
+      const side = rnd.frac() < 0.5 ? -1 : 1;
+      const off = rnd.between(60, 150) * side;
+      const x = p.x - p.dy * off;
+      const y = p.y + p.dx * off;
+      if (this.inMeadow(x, y)) continue;
+      if (ROUTE.nearest(x, y).d < 50) continue;
+      out.push({ x, y });
     }
     return out;
   }
@@ -270,31 +319,21 @@ export class PogonipScene extends Phaser.Scene {
   /** Keep the player on the trail, the campus plaza, or the meadow. */
   private clampPlayer(): void {
     const p = this.player;
-    const inCircle = (c: { x: number; y: number; r: number }, sx = 1) => Math.hypot((p.x - c.x) / sx, p.y - c.y) <= c.r;
-    if (inCircle(MEADOW, 1.15) || inCircle(PLAZA)) return;
-    let best = { d: Infinity, x: p.x, y: p.y };
-    const segs: Array<[number, number, number, number]> = [];
-    for (let i = 0; i < ROUTE.length - 1; i++) segs.push([ROUTE[i][0], ROUTE[i][1], ROUTE[i + 1][0], ROUTE[i + 1][1]]);
-    segs.push([ROUTE[ROUTE.length - 1][0], ROUTE[ROUTE.length - 1][1], MEADOW.x - 40, MEADOW.y]);
-    for (const [ax, ay, bx, by] of segs) {
-      const s = segDist(p.x, p.y, ax, ay, bx, by);
-      if (s.d < best.d) best = s;
-    }
-    if (best.d > TRAIL_HALF) {
-      const k = TRAIL_HALF / best.d;
-      p.x = best.x + (p.x - best.x) * k;
-      p.y = best.y + (p.y - best.y) * k;
+    if (Math.hypot(p.x - START.x, p.y - START.y) <= PLAZA_R) return;
+    if (this.inMeadow(p.x, p.y)) return;
+    const n = ROUTE.nearest(p.x, p.y);
+    if (n.d > TRAIL_HALF) {
+      const k = TRAIL_HALF / n.d;
+      p.x = n.x + (p.x - n.x) * k;
+      p.y = n.y + (p.y - n.y) * k;
     }
   }
 
-  /** Index of the furthest waypoint the player is near. */
   private checkMilestones(): void {
-    for (let i = this.reached + 1; i < ROUTE.length; i++) {
-      if (Phaser.Math.Distance.Between(this.player.x, this.player.y, ROUTE[i][0], ROUTE[i][1]) < 40) {
-        this.reached = i;
-        const m = MILESTONES[i];
-        if (m && this.phase === 'there') Overlay.toast(CONTENT.pogonip.waypoints[m], 3000);
-      } else break;
+    if (this.phase !== 'there') return;
+    while (this.milestones.length && this.progress >= this.milestones[0].s) {
+      const m = this.milestones.shift()!;
+      Overlay.toast(m.text, 3000);
     }
   }
 
@@ -303,6 +342,7 @@ export class PogonipScene extends Phaser.Scene {
   private async arriveMeadow(): Promise<void> {
     this.meadowShown = true;
     this.phase = 'meadow';
+    this.him.stargazing = false;
     Overlay.toast(CONTENT.pogonip.waypoints.meadow, 3000);
     this.ready = false;
     await Overlay.dialogue([CONTENT.pogonip.meadowArrive]);
@@ -329,9 +369,9 @@ export class PogonipScene extends Phaser.Scene {
     this.cameras.main.fadeIn(800, 0, 0, 0);
     Sfx.loop('night', 0.6);
     this.phase = 'back';
-    this.player.setPosition(HAY.x - 40, HAY.y + 16);
-    this.him.warp(HAY.x - 58, HAY.y + 18);
-    this.backEyes = new EyeField(this, this.eyePositions(2, 12, 36, 2));
+    this.player.setPosition(HAY.x - 30, HAY.y + 18);
+    this.him.warp(HAY.x - 42, HAY.y + 18);
+    this.backEyes = new EyeField(this, this.eyePositions(S_COOLIDGE, ROUTE.length, 34, 2));
     this.thoughtTimer = 2500;
     Overlay.toast('Time to head back to the dorms...', 3500);
     this.ready = true;
@@ -359,19 +399,47 @@ export class PogonipScene extends Phaser.Scene {
     Overlay.bubble(key, text, kind, 3200);
   }
 
+  private drawArms(dist: number): void {
+    this.arms.clear();
+    if (dist > 17 || this.him.stargazing) return;
+    const left = this.player.x < this.him.x ? this.player : this.him;
+    const right = left === this.player ? this.him : this.player;
+    const ly = left.y - 9;
+    const ry = right.y - 9;
+    this.arms.setDepth(Math.max(left.y, right.y) + 0.5);
+    this.arms.lineStyle(3, 0xc9654f, 1).lineBetween(left.x + 4, ly, (left.x + right.x) / 2, (ly + ry) / 2);
+    this.arms.lineStyle(3, 0x3c6390, 1).lineBetween((left.x + right.x) / 2, (ly + ry) / 2, right.x - 4, ry);
+  }
+
   update(_t: number, dt: number): void {
     if (!this.player) return;
     const move = this.ready && !Overlay.isOpen() ? InputManager.move() : { x: 0, y: 0 };
     this.player.drive(move, dt);
     this.clampPlayer();
     this.fader.update([this.player, this.him]);
+
+    // He stops now and then to look up. If she walks on, the dark closes in.
+    if (this.ready && this.phase === 'there' && !Overlay.isOpen()) {
+      this.gazeTimer -= dt;
+      if (!this.him.stargazing && this.gazeTimer <= 0 && this.progress > S_RINCON) {
+        this.him.stargazing = true;
+        this.gazeTimer = Phaser.Math.Between(2800, 4200);
+        this.say('him', CONTENT.pogonip.companionStargaze, 'say');
+      } else if (this.him.stargazing && this.gazeTimer <= 0) {
+        this.him.stargazing = false;
+        this.gazeTimer = Phaser.Math.Between(18000, 28000);
+      }
+    }
     this.him.follow(this.player, dt);
 
     this.idleSec = this.player.moving ? 0 : this.idleSec + dt / 1000;
     const dist = this.him.distanceTo(this.player);
-    const together = dist < 34;
-    const closeness = Phaser.Math.Clamp(1 - (dist - 20) / 50, 0, 1);
-    const inMeadow = Math.hypot((this.player.x - MEADOW.x) / 1.15, this.player.y - MEADOW.y) < MEADOW.r;
+    this.drawArms(dist);
+    const together = dist < 30;
+    const closeness = Phaser.Math.Clamp(1 - (dist - 18) / 50, 0, 1);
+    const inMeadow = this.inMeadow(this.player.x, this.player.y);
+    const near = ROUTE.nearest(this.player.x, this.player.y);
+    if (this.phase === 'there') this.progress = Math.max(this.progress, near.s);
 
     // light radius
     let target = (this.phase === 'back' ? 40 : 46) + 36 * closeness;
@@ -387,7 +455,9 @@ export class PogonipScene extends Phaser.Scene {
     }
     this.lightR = Phaser.Math.Linear(this.lightR, target, Math.min(1, dt / 160));
     this.dark.alpha = Phaser.Math.Linear(this.dark.alpha, inMeadow ? 0.72 : 1, Math.min(1, dt / 600));
-    this.dark.update([{ x: this.player.x, y: this.player.y - 10, r: this.lightR }, ...this.lamps]);
+    const view = this.cameras.main.worldView;
+    const lamps = this.lamps.filter((l) => l.x > view.x - 60 && l.x < view.right + 60 && l.y > view.y - 60 && l.y < view.bottom + 60);
+    this.dark.update([{ x: this.player.x, y: this.player.y - 10, r: this.lightR }, ...lamps]);
 
     // eyes
     const ctx = { player: this.player, lightRadius: this.lightR, idleSec: this.idleSec, together, boldness: this.phase === 'back' ? 1 : 0.3 };
@@ -395,7 +465,7 @@ export class PogonipScene extends Phaser.Scene {
     if (this.backEyes) seen += this.backEyes.update(ctx, dt);
 
     // sounds in the forest
-    const inForest = this.reached >= 4 && !inMeadow;
+    const inForest = near.s > S_RINCON && !inMeadow;
     if (this.ready && inForest) {
       this.rustleTimer -= dt;
       if (this.rustleTimer <= 0) {
@@ -414,13 +484,13 @@ export class PogonipScene extends Phaser.Scene {
     if (this.ready && this.phase !== 'meadow' && this.phase !== 'done') {
       this.thoughtTimer -= dt;
       this.chatTimer -= dt;
-      const scared = seen > 0 || this.idleSec > 1.5;
-      if (this.thoughtTimer <= 0 && (scared || this.thoughtTimer < -6000) && !Overlay.hasBubble('him') && this.reached >= 2) {
+      const scared = seen > 0 || this.idleSec > 1.5 || dist > 40;
+      if (this.thoughtTimer <= 0 && (scared || this.thoughtTimer < -6000) && !Overlay.hasBubble('him') && near.s > S_COOLIDGE) {
         this.say('elsie', this.phase === 'back' ? CONTENT.pogonip.backThoughts : CONTENT.pogonip.elsieThoughts, 'thought');
         this.thoughtTimer = Phaser.Math.Between(6000, 9000);
         this.chatTimer = Math.max(this.chatTimer, 3800);
       }
-      if (this.chatTimer <= 0 && !Overlay.hasBubble('elsie')) {
+      if (this.chatTimer <= 0 && !Overlay.hasBubble('elsie') && !this.him.stargazing) {
         this.say('him', this.phase === 'back' ? CONTENT.pogonip.backChatter : CONTENT.pogonip.companionChatter, 'say');
         this.chatTimer = Phaser.Math.Between(8000, 12000);
         this.thoughtTimer = Math.max(this.thoughtTimer, 3600);
@@ -433,14 +503,14 @@ export class PogonipScene extends Phaser.Scene {
 
     this.checkMilestones();
     if (this.phase === 'there' && !this.meadowShown && inMeadow) void this.arriveMeadow();
-    if (this.phase === 'back' && Phaser.Math.Distance.Between(this.player.x, this.player.y, PLAZA.x, PLAZA.y) < 40) void this.finish();
+    if (this.phase === 'back' && Math.hypot(this.player.x - START.x, this.player.y - START.y) < 30) void this.finish();
 
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
       Overlay.setPrompt(null);
       return;
     }
-    const near = nearestInteractable(this.interactables, this.player.x, this.player.y);
-    Overlay.setPrompt(near ? near.label() : null);
-    if (near && InputManager.consumeInteract()) void near.action();
+    const it = nearestInteractable(this.interactables, this.player.x, this.player.y);
+    Overlay.setPrompt(it ? it.label() : null);
+    if (it && InputManager.consumeInteract()) void it.action();
   }
 }

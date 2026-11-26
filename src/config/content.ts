@@ -134,8 +134,15 @@ export const CONTENT = {
       'The stars are going to be amazing tonight.',
       "There's no moon at all. Perfect.",
       "Isn't this nice?",
-      'I think the meadow is just past these trees.',
+      'Listen to the crickets.',
       'You can see so many more stars out here.',
+    ],
+    /** He sometimes stops to look up. If she keeps walking, her light shrinks (game-written). */
+    companionStargaze: [
+      'Wait, look up for a second!',
+      'Is that the Big Dipper?',
+      'Hold on, I want to see this.',
+      'So many stars...',
     ],
     /** Way back: sketchier. */
     backThoughts: [
