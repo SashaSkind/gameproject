@@ -8,6 +8,7 @@ export type Flag =
   | 'code1'
   | 'pogonipDone'
   | 'code2'
+  | 'halfwaySeen'
   | 'code3'
   | 'finished';
 
@@ -64,6 +65,14 @@ class QuestManagerImpl {
     clear();
     this.set(match.id);
     return match.id === 'code1' ? 'Code accepted! The Pogonip portal is open.' : match.id === 'code2' ? 'Code accepted! The gate by the pool is open.' : 'Code accepted! The way down is clear.';
+  }
+
+  /** The clue text for the envelope she is looking for right now, if any. */
+  currentClue(): string | null {
+    if (!this.has('code1')) return this.has('talkedMarchello') ? CONTENT.marchello.first[2] : null;
+    if (this.has('pogonipDone') && !this.has('code2')) return CONTENT.riddle2.text;
+    if (this.has('code2') && !this.has('code3') && this.has('halfwaySeen')) return CONTENT.finale.halfway.text;
+    return null;
   }
 
   /** Short label of what to do next, used by the menu. */

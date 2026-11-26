@@ -55,21 +55,25 @@ export const CONTENT = {
     done: ['*Marchello does a happy spin.*'],
   },
 
-  /** PLACEHOLDER: dog personalities and voice lines are coming later. */
+  /**
+   * PLACEHOLDER: dog personalities and voice lines are coming later (by voice).
+   * For now each dog says one of its lines below, then a hint for the current step (dogHints).
+   */
   dogs: {
     Marchello: ['*Marchello wags his tail.*'],
-    Sonny: [
-      '*Sonny bounces in a circle.*',
-      'PLACEHOLDER: Sonny line. Hint: talk to Marchello first!',
-    ],
-    Nola: [
-      '*Nola peeks at you through her fringe.*',
-      'PLACEHOLDER: Nola line. Hint: the glowing portals are by the patio and pool.',
-    ],
-    June: [
-      '*June flops over for a belly rub.*',
-      'PLACEHOLDER: June line. Hint: the gate by the pool leads down toward the creek.',
-    ],
+    Sonny: ['*Sonny bounces in a circle.*', '*Sonny pounces on a leaf and misses.*', '*Sonny wiggles his whole body.*'],
+    Nola: ['*Nola peeks at you through her fringe.*', '*Nola leans against your legs.*'],
+    June: ['*June flops over for a belly rub.*', '*June sneezes, very politely.*'],
+  } as Record<string, string[]>,
+
+  /** What the other dogs hint at, depending on how far the story is. */
+  dogHints: {
+    start: '*The dog looks over at Marchello, then back at you.*',
+    needCode1: "*The dog sniffs at the patio portal, then trots off toward the REAL Marchello's collar...*",
+    goPogonip: '*The dog stares at the glowing portal on the patio. It is open now!*',
+    needCode2: '*The dog sits by the gate south of the pool and waits. Did you solve the riddle?*',
+    goFinale: '*The dog noses the open gate. The steps go down toward the creek.*',
+    done: '*The dog looks toward the creek fence. Something is waiting there.*',
   },
 
   /** Order follows the brief. Only Pogonip is playable in v1. */

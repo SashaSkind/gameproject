@@ -261,6 +261,7 @@ export class CreekFinaleScene extends Phaser.Scene {
   private async halfway(): Promise<void> {
     if (QuestManager.has('code3')) return;
     this.halfwayAsked = true;
+    QuestManager.set('halfwaySeen');
     this.player.setVelocity(0, 0);
     await Overlay.card({ title: CONTENT.finale.halfway.title, riddle: CONTENT.finale.halfway.text, button: 'I found it', night: true });
     const ok = await Overlay.codeEntry({

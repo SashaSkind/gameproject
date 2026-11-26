@@ -415,6 +415,13 @@ class OverlayImpl {
       obj.innerHTML = '<b>Next:</b> ';
       obj.appendChild(document.createTextNode(QuestManager.objective()));
       card.appendChild(obj);
+      const clue = QuestManager.currentClue();
+      if (clue) {
+        const details = el('details', 'clue');
+        details.appendChild(el('summary', '', 'Show the clue'));
+        details.appendChild(el('div', 'riddle', clue));
+        card.appendChild(details);
+      }
       const controls = el('p');
       controls.style.fontSize = '15px';
       controls.style.opacity = '.75';

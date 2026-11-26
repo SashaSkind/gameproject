@@ -592,7 +592,19 @@ export class BackyardScene extends Phaser.Scene {
       else if (!QuestManager.has('finished')) lines = CONTENT.marchello.afterPogonip;
       else lines = CONTENT.marchello.done;
     } else {
-      lines = CONTENT.dogs[d.dogName];
+      const h = CONTENT.dogHints;
+      const hint = !QuestManager.has('talkedMarchello') && !QuestManager.has('code1')
+        ? h.start
+        : !QuestManager.has('code1')
+          ? h.needCode1
+          : !QuestManager.has('pogonipDone')
+            ? h.goPogonip
+            : !QuestManager.has('code2')
+              ? h.needCode2
+              : !QuestManager.has('finished')
+                ? h.goFinale
+                : h.done;
+      lines = [Phaser.Utils.Array.GetRandom(CONTENT.dogs[d.dogName]) as string, hint];
     }
     await Overlay.dialogue(lines, d.dogName);
     this.talkingTo = null;
