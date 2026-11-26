@@ -17,6 +17,7 @@ export class BootScene extends Phaser.Scene {
     for (const name of ['ground', 'tree-big', 'tree-mid', 'bush', 'umbrella', 'lounger', 'patio-set', 'car', 'shed', 'gate', 'gate-open', 'bowl', 'ball', 'shrine-open', 'shrine-locked', 'shrine-soon']) {
       this.load.image(`yard-${name}`, `assets/yard/${name}.png`);
     }
+    this.load.image('finale-ground', 'assets/finale/ground.png');
   }
 
   async create(): Promise<void> {

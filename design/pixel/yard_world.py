@@ -156,6 +156,20 @@ def stone_tiles(p, x0, y0, x1, y1, size=16, base='#d6c9b0', seed=9):
                 p.px(cx, cy, (c[0] - 30, c[1] - 30, c[2] - 30, 255)); p.px(cx + 1, cy + 1, (c[0] - 30, c[1] - 30, c[2] - 30, 255))
 
 
+def timber_wall(p, x0, x1, y, gaps=()):
+    """A landscape-timber retaining wall (two stacked beams) with openings for steps."""
+    for x in range(x0, x1 + 1):
+        if any(a <= x <= b for a, b in gaps):
+            continue
+        p.px(x, y, '#c9a874'); p.px(x, y + 1, '#b8945e'); p.px(x, y + 2, '#a8844e'); p.px(x, y + 3, '#8a6a3e')
+        p.px(x, y + 4, '#b8945e'); p.px(x, y + 5, '#a8844e'); p.px(x, y + 6, '#8a6a3e'); p.px(x, y + 7, '#5a4228')
+        p.px(x, y + 8, '#3a2a1a')
+    for x in range(x0 + 20, x1, 48):
+        if any(a - 6 <= x <= b + 6 for a, b in gaps):
+            continue
+        p.rect(x, y, x + 1, y + 7, '#6e5434')
+
+
 def path_stone(p, cx, cy, r=7):
     p.disc(cx, cy, r, '#7d7468', 0.6); p.disc(cx, cy - 0.5, r - 1, '#cfc4b2', 0.6); p.disc(cx - 1, cy - 1.5, r * 0.4, '#e6ddcd', 0.6)
 
@@ -245,12 +259,36 @@ for row in range(3):
 g.rect(150, 210, 172, 236, '#3a2a22'); g.rect(151, 211, 171, 235, '#a0503a'); g.rect(151, 211, 171, 214, '#c06848')
 for y in range(217, 235, 4):
     g.rect(151, y, 171, y, '#7a3a28')
+# the wing that runs south along the west side, next to the pool
+WX0, WX1, WYB = 60, 190, 596
+g.rect(WX0 - 3, HY1 - 2, WX1 + 3, WYB + 2, '#2f3646')
+g.rect(WX0, HY1 - 2, WX1, WYB, '#6b7a90')
+for y in range(HY1, WYB, 5):
+    g.rect(WX0, y, WX1, y, '#5f6d82')
+    for x in range(WX0 + ((y // 5) % 2) * 4, WX1, 8):
+        g.px(x, y + 1, '#56647a'); g.px(x, y + 2, '#56647a')
+g.rect(WX0, HY1 - 2, WX0 + 50, WYB, '#5c6a80')
+g.rect((WX0 + WX1) // 2 - 1, HY1 + 10, (WX0 + WX1) // 2 + 1, WYB - 30, '#8e9db4')
+for row in range(2):
+    for col in range(2):
+        x0 = 120 + col * 30
+        y0 = 470 + row * 34
+        g.rect(x0 - 1, y0 - 1, x0 + 25, y0 + 29, '#1b2440'); g.rect(x0, y0, x0 + 24, y0 + 28, '#26345a')
+        for gy in range(y0 + 7, y0 + 28, 7):
+            g.rect(x0, gy, x0 + 24, gy, '#34487a')
+        for k in range(8):
+            g.px(x0 + 2 + k, y0 + 1 + k, '#6f8fd0')
+g.rect(WX0, WYB + 1, WX1, WYB + 30, '#efe3cc')
+for y in range(WYB + 5, WYB + 30, 4):
+    g.rect(WX0, y, WX1, y, '#dccdb2')
+g.rect(WX0, WYB + 1, WX1, WYB + 3, '#8b8070')
+g.rect(WX1 + 1, HY1 + 30, WX1 + 3, WYB + 30, '#d6c7aa')
 WY0, WY1 = 431, 462
-g.rect(HX0, WY0, HX1, WY1, '#efe3cc')
+g.rect(WX1 + 1, WY0, HX1, WY1, '#efe3cc')
 for y in range(WY0 + 4, WY1, 4):
-    g.rect(HX0, y, HX1, y, '#dccdb2')
-g.rect(HX0, WY0, HX1, WY0 + 2, '#8b8070')
-g.rect(HX0, WY1 - 1, HX1, WY1, '#bfae92')
+    g.rect(WX1 + 1, y, HX1, y, '#dccdb2')
+g.rect(WX1 + 1, WY0, HX1, WY0 + 2, '#8b8070')
+g.rect(WX1 + 1, WY1 - 1, HX1, WY1, '#bfae92')
 
 
 def window(x, y, w=30, h=16):
@@ -259,8 +297,10 @@ def window(x, y, w=30, h=16):
     g.rect(x + w // 2, y, x + w // 2, y + h - 1, '#ffffff'); g.px(x + 5, y + 6, '#dff2ff'); g.px(x + 6, y + 5, '#dff2ff')
 
 
-for x in (100, 180, 360, 440, 500):
+for x in (240, 360, 440, 500):
     window(x, 439)
+for x in (80, 140):
+    window(x, 604, 26, 14)
 g.rect(545, 436, 569, 462, '#4a3424'); g.rect(546, 437, 568, 462, '#9a6a44'); g.rect(549, 440, 565, 449, '#b07c50'); g.rect(549, 452, 565, 460, '#b07c50'); g.px(564, 450, '#ffd35a')
 g.rect(583, 435, 627, 461, '#5a4a3a'); g.rect(584, 436, 626, 461, '#8fb3c9'); g.rect(605, 436, 605, 461, '#ffffff'); g.rect(584, 436, 626, 438, '#cfe6f2')
 # flower beds along the front of the house
@@ -324,18 +364,28 @@ for i in range(9):
     sy = 668 + i * 12
     g.rect(748 + (i % 3) * 2, sy, 776 + (i % 3) * 2, sy + 6, '#8a7a62'); g.rect(748 + (i % 3) * 2, sy, 776 + (i % 3) * 2, sy, '#a8987c')
 rs = random.Random(31)
-spots = []
-for y in range(690, H + 30, 22):
-    for x in range(10, 912, 28):
-        tx, ty = x + rs.randint(-10, 10), y + rs.randint(-6, 6)
-        if abs(tx - 762) < 30 and ty < 790:
-            continue
-        spots.append((ty, tx))
-for ty, tx in sorted(spots):
-    if rs.random() < 0.5:
-        pine(g, tx, ty, rs.randint(8, 11), ty)
-    else:
-        tree(g, tx, ty - 8, rs.randint(12, 16), dark='#2a5a2e', mid='#367a3a', light='#4f9a4a', hi='#78c060', trunk=True, seed=tx * 7 + ty)
+# mulch beds and the first timber terrace walls going down toward the creek
+g.rect(0, 664, 913, H - 1, '#5a3e2a')
+for _ in range(2600):
+    g.px(rs.randint(0, 913), rs.randint(664, H - 1), rs.choice(['#6e4a32', '#4a3222', '#7a5438']))
+for wy in (700, 748):
+    timber_wall(g, 0, 913, wy, gaps=[(746, 778)])
+for i in range(4):
+    sy = 664 + i * 12
+    g.rect(748, sy, 776, sy + 6, '#a8875a'); g.rect(748, sy, 776, sy, '#c9a874')
+for (sx, sy) in ((748, 712), (748, 724), (748, 736), (748, 760), (748, 772), (748, 784)):
+    g.rect(sx, sy, sx + 28, sy + 6, '#a8875a'); g.rect(sx, sy, sx + 28, sy, '#c9a874')
+for _ in range(40):
+    x, y = rs.randint(10, 900), rs.choice([680, 690, 724, 734, 772, 782])
+    if abs(x - 762) < 34:
+        continue
+    bush(g, x, y, rs.randint(5, 8), seed=x + y)
+    if rs.random() < 0.25:
+        g.disc(x + 6, y - 2, 4, '#c8503a'); g.disc(x + 5, y - 3, 2, '#e8704a')
+for x in range(10, 912, 70):
+    if abs(x - 762) < 60:
+        continue
+    tree(g, x + rs.randint(-10, 10), 800, rs.randint(14, 18), dark='#2a5a2e', mid='#367a3a', light='#4f9a4a', hi='#78c060', trunk=False, seed=x)
 g.rect(0, 806, 913, H - 1, '#3d7fa6')
 for x in range(0, 914, 10):
     g.rect(x, 790, x + 3, 806, '#7a5a40')

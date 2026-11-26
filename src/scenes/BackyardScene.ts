@@ -30,7 +30,10 @@ const DRIVE = { x: 700, y: 170, w: 214, h: 92 };
 const POOL = { x: 650, y: 500, w: 180, h: 110 };
 const WALL_Y = 650;
 const GATE_X = 762;
-const BRIDGE_X = 742;
+/** The little bridge crosses the pool's west end. */
+const BRIDGE_X = 666;
+/** The house's wing that runs south along the west side, next to the pool. */
+const WING = { x: 60, y: 430, w: 130, h: 196 };
 
 const PORTALS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 850, y: 340 },
@@ -38,9 +41,9 @@ const PORTALS: Record<string, { x: number; y: number }> = {
   river: { x: 555, y: 592 },
   oregon: { x: 470, y: 545 },
   boise: { x: 385, y: 592 },
-  sugarbowl: { x: 300, y: 545 },
-  yosemite: { x: 215, y: 592 },
-  montenegro: { x: 130, y: 545 },
+  sugarbowl: { x: 360, y: 528 },
+  yosemite: { x: 250, y: 604 },
+  montenegro: { x: 250, y: 528 },
   florida: { x: 865, y: 450 },
 };
 
@@ -50,8 +53,8 @@ const SPAWNS: Record<string, { x: number; y: number }> = {
   finale: { x: GATE_X, y: 626 },
   ucsc: { x: 690, y: 362 },
   river: { x: 555, y: 622 },
-  sugarbowl: { x: 300, y: 575 },
-  yosemite: { x: 215, y: 622 },
+  sugarbowl: { x: 360, y: 556 },
+  yosemite: { x: 292, y: 628 },
   boise: { x: 385, y: 622 },
   oregon: { x: 470, y: 575 },
 };
@@ -104,16 +107,16 @@ export class BackyardScene extends Phaser.Scene {
     this.addFlavor();
     this.yardDogs = new YardDogs(this, this.dogs, this.player, {
       playPoints: [
-        [120, 520], [260, 610], [420, 520], [560, 620], [640, 640], [700, 632], [790, 634], [858, 600], [858, 520],
-        [790, 488], [BRIDGE_X, 492], [BRIDGE_X, 625], [BRIDGE_X, 556], [640, 490], [500, 560],
+        [230, 500], [300, 640], [420, 510], [560, 628], [640, 640], [700, 634], [790, 634], [858, 600], [858, 520],
+        [790, 488], [BRIDGE_X, 488], [BRIDGE_X, 628], [BRIDGE_X, 556], [620, 490], [500, 570],
       ],
-      lawn: new Phaser.Geom.Rectangle(60, 480, 540, 150),
+      lawn: new Phaser.Geom.Rectangle(210, 480, 380, 150),
       treatBox: { x: 612, y: 476 },
       sink: { x: 668, y: 238 },
       toys: [
         { kind: 'ball', x: 300, y: 610 },
         { kind: 'ball', x: 760, y: 352 },
-        { kind: 'toy-rope', x: 180, y: 612 },
+        { kind: 'toy-rope', x: 228, y: 640 },
         { kind: 'toy-duck', x: 440, y: 604 },
       ],
       returning: this.returning,
@@ -179,6 +182,7 @@ export class BackyardScene extends Phaser.Scene {
   private drawHouse(): void {
     const { x, y, w, h, wall } = HOUSE;
     this.solid(x, y, w, h + wall - 4);
+    this.solid(WING.x, WING.y, WING.w, WING.h - 4);
   }
 
   /** The pool, with a little wooden bridge across the middle that the dogs love to run over. */
@@ -244,12 +248,12 @@ export class BackyardScene extends Phaser.Scene {
   }
 
   private spawnDogs(): void {
-    const lawn = new Phaser.Geom.Rectangle(60, 480, 500, 150);
+    const lawn = new Phaser.Geom.Rectangle(210, 480, 370, 150);
     const patio = new Phaser.Geom.Rectangle(650, 300, 200, 160);
     const defs: Array<[DogName, number, number, Phaser.Geom.Rectangle]> = [
       ['Marchello', 612, 470, patio],
       ['Sonny', 330, 520, lawn],
-      ['Nola', 180, 580, lawn],
+      ['Nola', 260, 570, lawn],
       ['June', 720, 330, patio],
     ];
     for (const [name, x, y, area] of defs) {

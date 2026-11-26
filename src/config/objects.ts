@@ -94,8 +94,8 @@ export const STAR_LETTER = 'letter-stars';
 
 export const OBJECTS: ObjDef[] = [
   // --- Backyard ---
-  { id: 'rock-lawn', scene: 'Backyard', kind: 'lift', x: 96, y: 484, label: 'Lift the rock' },
-  { id: 'note-rock', scene: 'Backyard', kind: 'pickup', x: 96, y: 486, sprite: 'note', hiddenUnder: 'rock-lawn', letter: 'note-rock', label: 'Read the note' },
+  { id: 'rock-lawn', scene: 'Backyard', kind: 'lift', x: 226, y: 484, label: 'Lift the rock' },
+  { id: 'note-rock', scene: 'Backyard', kind: 'pickup', x: 226, y: 486, sprite: 'note', hiddenUnder: 'rock-lawn', letter: 'note-rock', label: 'Read the note' },
 
   { id: 'mat-door', scene: 'Backyard', kind: 'lift', x: 557, y: 474, sprite: 'mat', label: 'Lift the door mat' },
   { id: 'star-mat', scene: 'Backyard', kind: 'pickup', x: 557, y: 476, sprite: 'star', hiddenUnder: 'mat-door', gives: ['star'], letter: 'note-mat' },
@@ -134,7 +134,7 @@ export const OBJECTS: ObjDef[] = [
   { id: 'note-meadow', scene: 'Pogonip', kind: 'pickup', at: 'hay', x: 70, y: 42, sprite: 'note', hiddenUnder: 'rock-meadow', letter: 'note-meadow', label: 'Read the note' },
 
   // --- Down to the creek ---
-  { id: 'bottle-creek', scene: 'CreekFinale', kind: 'pickup', x: 388, y: 1012, sprite: 'bottle', gives: ['star'], letter: 'letter-creek', label: 'Pick up the bottle' },
+  { id: 'bottle-creek', scene: 'CreekFinale', kind: 'pickup', x: 330, y: 974, sprite: 'bottle', gives: ['star'], letter: 'letter-creek', label: 'Pick up the bottle' },
 ];
 
 /** Lines a dog says when given a treat (PLACEHOLDER). */
