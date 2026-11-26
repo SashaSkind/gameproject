@@ -801,6 +801,7 @@ export class BackyardScene extends Phaser.Scene {
     }
     const cur = QuestManager.currentStep();
     if (cur && cur.ready && cur.step.at === 'gate') {
+      await Overlay.dialogue(CONTENT.clueStone.gateQuestion);
       const ok = await Overlay.codeEntry({
         title: CONTENT.clueStone.gateTitle,
         prompt: CONTENT.clueStone.gatePrompt,

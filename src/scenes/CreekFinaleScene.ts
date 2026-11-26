@@ -145,6 +145,15 @@ export class CreekFinaleScene extends Phaser.Scene {
     }
 
     this.interactables.push(...new ObjectManager(this, 'CreekFinale', this.player, null).interactables());
+    // the glow by the fence: E works too
+    this.interactables.push({
+      x: 320,
+      y: FENCE_Y - 2,
+      radius: 70,
+      penalty: -10,
+      label: () => (!this.ended && QuestManager.has('code3') && this.player.y > 980 ? 'Go up to the fence' : null),
+      action: () => this.reachFence(),
+    });
     this.interactables.push({
       x: HALF_X,
       y: HALFWAY_Y,
@@ -349,7 +358,9 @@ export class CreekFinaleScene extends Phaser.Scene {
 
     if (this.ready && !this.halfwayAsked && !QuestManager.has('code3') && this.player.y > HALFWAY_Y - 8) void this.halfway();
     const last = PATH[PATH.length - 1];
-    if (this.ready && !this.ended && Math.hypot(this.player.x - last[0], this.player.y - last[1]) < 30) void this.reachFence();
+    // the end of the path, or anywhere near the glow by the fence
+    const atFence = Math.hypot(this.player.x - last[0], this.player.y - last[1]) < 46 || Math.hypot(this.player.x - 320, this.player.y - (FENCE_Y - 2)) < 56;
+    if (this.ready && !this.ended && QuestManager.has('code3') && atFence) void this.reachFence();
 
     Overlay.setObjective(this.ended ? null : QuestManager.has('code3') ? 'Keep going down to the creek fence.' : 'Go down the steps.');
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
