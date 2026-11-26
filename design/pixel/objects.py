@@ -145,6 +145,56 @@ def door(open_):
 def sparkle():
     c = C(9, 9); c.r(4, 0, 4, 8, '#fff3a0'); c.r(0, 4, 8, 4, '#fff3a0'); c.r(3, 3, 5, 5, '#ffffff'); c.save('sparkle', outline=False)
 
+def toy_rope():
+    c = C(16, 8)
+    c.r(3, 3, 12, 4, '#e8705a'); c.r(5, 3, 6, 4, '#ffffff'); c.r(9, 3, 10, 4, '#3d6fb0')
+    c.e(2, 3.5, 2, 2.5, '#f1dcb6'); c.e(13.5, 3.5, 2, 2.5, '#f1dcb6'); c.save('toy-rope')
+def toy_duck():
+    c = C(12, 11); c.shadow(6, 9.5, 5, 1.2)
+    c.e(6, 6.5, 5, 3.5, '#ffd35a'); c.e(8, 3.5, 2.5, 2.5, '#ffd35a'); c.r(10, 3, 11, 4, '#f08a3a'); c.px(8, 3, '#2b2118'); c.px(4, 5, '#fff3a0')
+    c.save('toy-duck')
+def ball():
+    c = C(10, 10); c.shadow(5, 8.6, 4, 1.2)
+    c.e(5, 4.5, 4, 4, '#c8e83a'); c.e(4, 3.5, 2, 1.6, '#e4f88a')
+    for x in range(2, 8): c.px(x, 4 + (1 if x in (3, 6) else 0), '#ffffff')
+    c.save('ball')
+def poop():
+    c = C(10, 9); c.e(5, 6.5, 4.5, 2.4, '#6b4226'); c.e(5, 4.5, 3.2, 2, '#7d5030'); c.e(5, 2.8, 1.8, 1.5, '#8a5a36'); c.px(4, 4, '#a8784e')
+    c.save('poop')
+def stink():
+    c = C(14, 12)
+    for k, x0 in enumerate((2, 6, 10)):
+        for y in range(0, 11):
+            c.px(x0 + (1 if (y // 2 + k) % 2 else 0), y, '#9ab04a')
+    c.save('stink', outline=False)
+def sink():
+    c = C(22, 22); c.shadow(11, 20.5, 9, 1.6)
+    c.r(3, 9, 18, 19, '#c0c6cc'); c.r(3, 9, 18, 10, '#e2e6ea'); c.r(5, 11, 16, 14, '#6fa8cc'); c.r(5, 11, 16, 11, '#a8d4ec')
+    c.r(10, 3, 11, 9, '#8a9098'); c.r(10, 3, 14, 4, '#8a9098'); c.r(5, 16, 6, 19, '#8a9098'); c.r(15, 16, 16, 19, '#8a9098')
+    c.save('sink')
+def treatbox():
+    c = C(16, 14); c.shadow(8, 12.5, 7, 1.4)
+    c.r(1, 3, 14, 11, '#d9534f'); c.r(1, 3, 14, 4, '#e8807c'); c.r(1, 1, 14, 3, '#b8403c')
+    c.r(4, 6, 11, 9, '#fbf4e2'); c.r(5, 7, 10, 7, '#d9534f'); c.r(5, 8, 7, 8, '#d9534f')
+    c.save('treatbox')
+def treats():
+    c = C(12, 8)
+    c.e(3, 4, 2.5, 2, '#c89462'); c.e(8, 3.5, 2.5, 2, '#b07c50'); c.e(6, 5.5, 2.4, 1.8, '#d8a874'); c.save('treats')
+def bridge():
+    c = C(28, 124)
+    c.r(3, 0, 24, 123, '#8a603a')
+    for y in range(0, 124, 6): c.r(3, y, 24, y + 4, '#b07c50'); c.r(3, y, 24, y, '#c89462')
+    c.r(1, 0, 2, 123, '#6e4a2a'); c.r(25, 0, 26, 123, '#6e4a2a')
+    for y in range(0, 124, 20): c.r(0, y, 3, y + 3, '#5a3a24'); c.r(24, y, 27, y + 3, '#5a3a24')
+    c.save('bridge')
+def dogbed():
+    c = C(36, 24); c.shadow(18, 21, 17, 3)
+    c.e(18, 12, 17, 10, '#7a5a8a'); c.e(18, 12, 13, 7, '#9a7aaa'); c.e(18, 13, 11, 5.5, '#efe4f4'); c.e(15, 11, 4, 2, '#ffffff')
+    c.save('dogbed')
+def bubble():
+    c = C(10, 10); c.e(5, 5, 4, 4, '#dff4ff'); c.e(4, 4, 1.5, 1.5, '#ffffff'); c.save('suds', outline=False)
+
+for f in (toy_rope, toy_duck, ball, poop, stink, sink, treatbox, treats, bridge, dogbed, bubble): f()
 for f in (rock, pot, mat, note, envelope, bottle, crate, dig, hole, shovel, treat, photo, star, leaves, sign, sparkle): f()
 for b in (False, True): chest(b); mailbox(b); lockbox(b); lever(b); plate(b); door(b)
 key('#ffd35a', 'key'); key('#c0c6cc', 'key-silver')

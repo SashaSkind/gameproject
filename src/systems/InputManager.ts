@@ -122,7 +122,12 @@ class InputManagerImpl {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.interactQueued = true;
+      this.keys.add('KeyE');
     });
+    const up = () => this.keys.delete('KeyE');
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
   }
 }
 

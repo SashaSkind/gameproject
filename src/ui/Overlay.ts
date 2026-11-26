@@ -27,6 +27,8 @@ class OverlayImpl {
   private bubbles = new Map<string, { el: HTMLElement; until: number }>();
   private menuOpen = false;
   private bagBtn!: HTMLButtonElement;
+  private powerEl!: HTMLElement;
+  private holdEl!: HTMLElement;
   private starEl!: HTMLElement;
   private objectiveEl!: HTMLElement;
   onReset: (() => void) | null = null;
@@ -45,6 +47,11 @@ class OverlayImpl {
     hud.appendChild(this.bagBtn);
     this.starEl = el('div', 'star-count hidden');
     root.appendChild(this.starEl);
+    this.powerEl = el('div', 'power hidden');
+    this.powerEl.appendChild(el('div', 'power-fill'));
+    root.appendChild(this.powerEl);
+    this.holdEl = el('div', 'holding hidden');
+    root.appendChild(this.holdEl);
     window.addEventListener('keydown', (e) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT') return;
@@ -258,6 +265,37 @@ class OverlayImpl {
   /** Icon URL for an object/item sprite. */
   icon(name: string): string {
     return `assets/obj/${name}.png`;
+  }
+
+  /** Throw power meter (0..1), or null to hide it. */
+  setPower(p: number | null): void {
+    if (p === null) {
+      this.powerEl.classList.add('hidden');
+      return;
+    }
+    this.powerEl.classList.remove('hidden');
+    const f = this.powerEl.firstElementChild as HTMLElement;
+    f.style.width = `${Math.round(p * 100)}%`;
+    f.style.background = p < 0.4 ? '#5aa66b' : p < 0.75 ? '#ffd35a' : '#e8705a';
+  }
+
+  /** What Elsie is holding (shown above the prompt), or null. */
+  private holdKey = '';
+
+  setHolding(icon: string | null, text = ''): void {
+    const key = `${icon}|${text}`;
+    if (key === this.holdKey) return;
+    this.holdKey = key;
+    if (!icon) {
+      this.holdEl.classList.add('hidden');
+      return;
+    }
+    this.holdEl.innerHTML = '';
+    const img = el('img');
+    img.src = this.icon(icon);
+    img.alt = '';
+    this.holdEl.append(img, document.createTextNode(text));
+    this.holdEl.classList.remove('hidden');
   }
 
   /** Golden-star counter in the corner (hidden until the first one). */

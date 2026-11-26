@@ -502,3 +502,10 @@ html, body {
 .bubble { border-radius: 6px; border-width: 3px; font-family: 'Pixelify Sans', sans-serif; font-weight: 500; }
 .bag-item, .combo .digit { border-radius: 4px; }
 .combo .digit { font-family: 'Pixelify Sans', sans-serif; }
+
+/* Throw power and what's in hand */
+.power { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); width: 220px; height: 18px; background: #2b2118; border: 3px solid #fff4dc; border-radius: 4px; overflow: hidden; pointer-events: none; }
+.power-fill { height: 100%; width: 0; background: #5aa66b; }
+.holding { position: absolute; left: 14px; bottom: 18px; background: rgba(255, 248, 234, .95); border: 3px solid #3b2a1e; border-radius: 4px; padding: 4px 10px 4px 6px; font: 500 15px 'Pixelify Sans', sans-serif; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.holding img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+@media (max-width: 600px) { .holding { left: 50%; transform: translateX(-50%); bottom: 150px; } .power { bottom: 190px; } }

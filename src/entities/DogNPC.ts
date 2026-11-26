@@ -1,7 +1,22 @@
 import Phaser from 'phaser';
 import type { DogName } from '../config/content';
 
-type Mode = 'wander' | 'idle' | 'sit' | 'sniff' | 'lie' | 'greet' | 'zoom' | 'follow' | 'stay';
+type Mode = 'wander' | 'idle' | 'sit' | 'sniff' | 'lie' | 'greet' | 'zoom' | 'follow' | 'stay' | 'scripted';
+export type DogPose = 'stand' | 'sit' | 'lie' | 'wag' | 'sniff';
+
+/** A move-then-pose order from a behavior system (fetch, treats, play...). */
+export interface DogScript {
+  x?: number;
+  y?: number;
+  speed?: number;
+  /** How close counts as arrived. */
+  near?: number;
+  pose?: DogPose;
+  /** Face this point once arrived. */
+  face?: { x: number; y: number };
+  done?: () => void;
+  arrived?: boolean;
+}
 
 /** A dog that wanders inside an area with little idle behaviors, and can follow a target. */
 export class DogNPC extends Phaser.Physics.Arcade.Sprite {
@@ -17,6 +32,9 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   private greetCooldown = 0;
   private zoomLeft = 0;
   speed = 38;
+  scripted: DogScript | null = null;
+  carried = false;
+  dirty = false;
   followTarget: { x: number; y: number } | null = null;
   followOffset = new Phaser.Math.Vector2(0, 18);
   /** Name tag above the dog. */
@@ -94,6 +112,57 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** @param player when given, the dog sometimes trots over to say hi. */
+  /** Hand control to a behavior system: walk somewhere, then hold a pose. */
+  command(s: DogScript): void {
+    this.scripted = { ...s, arrived: false };
+    this.mode = 'scripted';
+  }
+
+  /** Back to wandering on its own. */
+  release(): void {
+    this.scripted = null;
+    this.carried = false;
+    this.mode = 'idle';
+    this.modeTimer = Phaser.Math.Between(400, 1500);
+  }
+
+  isFree(): boolean {
+    return !this.scripted && !this.carried && this.mode !== 'follow' && this.mode !== 'stay';
+  }
+
+  private runScript(dtMs: number): void {
+    const sc = this.scripted!;
+    const key = this.dogName;
+    if (sc.x !== undefined && sc.y !== undefined && !sc.arrived) {
+      const dx = sc.x - this.x;
+      const dy = sc.y - this.y;
+      const d = Math.hypot(dx, dy);
+      if (d > (sc.near ?? 4)) {
+        const sp = sc.speed ?? 80;
+        this.setVelocity((dx / d) * sp, (dy / d) * sp);
+        if (Math.abs(dx) > 2) this.setFlipX(dx < 0);
+        this.stepTimer += dtMs;
+        if (this.stepTimer > (sp > 100 ? 55 : 95)) {
+          this.stepTimer = 0;
+          this.trot = (this.trot + 1) % 4;
+        }
+        this.setTexture(`dog-${key}-w${this.trot}`);
+        return;
+      }
+      sc.arrived = true;
+      this.setVelocity(0, 0);
+      if (sc.face) this.faceToward(sc.face.x);
+      const done = sc.done;
+      sc.done = undefined;
+      done?.();
+      if (this.scripted !== sc) return;
+    }
+    this.setVelocity(0, 0);
+    const pose = sc.pose ?? 'stand';
+    if (pose === 'wag') this.setTexture(`dog-${key}-${this.wagOn ? 'wag' : 'stand'}`);
+    else this.setTexture(`dog-${key}-${pose}`);
+  }
+
   update(dtMs: number, freeze = false, player?: { x: number; y: number; moving?: boolean }): void {
     this.label.setPosition(this.x, this.y - 22);
     this.label.setDepth(this.y + 1000);
@@ -103,6 +172,15 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
       this.wagTimer = 130;
       this.wagOn = !this.wagOn;
     }
+    if (this.carried) {
+      this.setVelocity(0, 0);
+      this.setTexture(`dog-${this.dogName}-stand`);
+      return;
+    }
+    if (this.scripted && !freeze) {
+      this.runScript(dtMs);
+      return;
+    }
     if (freeze || this.mode === 'stay') {
       this.setVelocity(0, 0);
       if (this.mode === 'stay') this.setTexture(`dog-${this.dogName}-${this.wagOn && freeze ? 'wag' : 'sit'}`);
@@ -110,7 +188,7 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
       return;
     }
 
-    if (player && this.mode !== 'follow') {
+    if (player && this.mode !== 'follow' && this.mode !== 'scripted') {
       this.greetCooldown -= dtMs;
       const d = Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y);
       if (this.greetCooldown <= 0 && d < 90 && d > 20 && this.mode !== 'greet') {

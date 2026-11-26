@@ -13,6 +13,7 @@ import { showTitle } from './BootScene';
 import { ObjectManager } from '../systems/ObjectManager';
 import { DOG_TREAT_LINES } from '../config/objects';
 import { InventoryManager } from '../systems/InventoryManager';
+import { YardDogs } from '../systems/YardDogs';
 
 /**
  * The hub: a corner lot drawn from the layout in the brief (north is up).
@@ -29,6 +30,7 @@ const DRIVE = { x: 700, y: 170, w: 214, h: 92 };
 const POOL = { x: 650, y: 500, w: 180, h: 110 };
 const WALL_Y = 650;
 const GATE_X = 762;
+const BRIDGE_X = 742;
 
 const PORTALS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 850, y: 340 },
@@ -67,6 +69,8 @@ export class BackyardScene extends Phaser.Scene {
   private ready = false;
   private bigTree!: Phaser.GameObjects.Image;
   private objects!: ObjectManager;
+  private yardDogs!: YardDogs;
+  private returning = false;
   private birds: Array<{ img: Phaser.GameObjects.Image; flying: boolean }> = [];
 
   constructor() {
@@ -75,6 +79,7 @@ export class BackyardScene extends Phaser.Scene {
 
   create(data: { title?: boolean; hasProgress?: boolean; from?: string }): void {
     this.ready = false;
+    this.returning = !!data.from;
     this.dogs = [];
     this.interactables = [];
     this.physics.world.setBounds(28, 60, 870, WALL_Y - 60 + 4);
@@ -97,6 +102,23 @@ export class BackyardScene extends Phaser.Scene {
 
     this.spawnDogs();
     this.addFlavor();
+    this.yardDogs = new YardDogs(this, this.dogs, this.player, {
+      playPoints: [
+        [120, 520], [260, 610], [420, 520], [560, 620], [640, 640], [700, 632], [790, 634], [858, 600], [858, 520],
+        [790, 488], [BRIDGE_X, 492], [BRIDGE_X, 625], [BRIDGE_X, 556], [640, 490], [500, 560],
+      ],
+      lawn: new Phaser.Geom.Rectangle(60, 480, 540, 150),
+      treatBox: { x: 612, y: 476 },
+      sink: { x: 668, y: 238 },
+      toys: [
+        { kind: 'ball', x: 300, y: 610 },
+        { kind: 'ball', x: 760, y: 352 },
+        { kind: 'toy-rope', x: 180, y: 612 },
+        { kind: 'toy-duck', x: 440, y: 604 },
+      ],
+      returning: this.returning,
+    });
+    this.interactables.push(...this.yardDogs.interactables());
     this.objects = new ObjectManager(this, 'Backyard', this.player, this.solids);
     this.interactables.push(...this.objects.interactables());
     this.addAmbientLife();
@@ -159,9 +181,12 @@ export class BackyardScene extends Phaser.Scene {
     this.solid(x, y, w, h + wall - 4);
   }
 
+  /** The pool, with a little wooden bridge across the middle that the dogs love to run over. */
   private drawPool(): void {
     const { x, y, w, h } = POOL;
-    this.solid(x - 2, y - 2, w + 4, h + 4);
+    this.add.image(BRIDGE_X, y + h / 2, 'obj-bridge').setDepth(-40);
+    this.solid(x - 2, y - 2, BRIDGE_X - 14 - (x - 2), h + 4);
+    this.solid(BRIDGE_X + 14, y - 2, x + w + 2 - (BRIDGE_X + 14), h + 4);
   }
 
   private placeProps(): void {
@@ -194,7 +219,6 @@ export class BackyardScene extends Phaser.Scene {
       this.add.image(px, py, 'obj-pot').setOrigin(0.5, 0.9).setDepth(py);
     });
     this.add.image(PATIO.x + 28, PATIO.y + 160, 'yard-bowl').setDepth(PATIO.y + 160);
-    this.add.image(300, 610, 'yard-ball').setDepth(610);
 
     // front yard bushes and trees
     [[690, 90], [760, 96], [830, 120], [870, 150], [140, 100], [600, 120]].forEach(([bx, by]) => {
@@ -243,8 +267,8 @@ export class BackyardScene extends Phaser.Scene {
         },
         radius: 24,
         penalty: 16,
-        label: () => `Talk to ${d.dogName}`,
-        action: () => this.talkToDog(d),
+        label: () => this.yardDogs?.dogLabel(d) ?? `Talk to ${d.dogName}`,
+        action: () => (this.yardDogs?.dogLabel(d) ? this.yardDogs.dogAction(d) : this.talkToDog(d)),
       };
       this.interactables.push(it);
     }
@@ -438,6 +462,7 @@ export class BackyardScene extends Phaser.Scene {
     }
     this.updateBirds();
     this.objects.update(dt);
+    this.yardDogs.update(dt);
 
     // See-through canopy when Elsie walks behind the big tree.
     const behind = this.bigTree.getBounds().contains(this.player.x, this.player.y - 10) && this.player.y < this.bigTree.y;
@@ -454,7 +479,8 @@ export class BackyardScene extends Phaser.Scene {
       Overlay.setPrompt(null);
       return;
     }
-    const near = nearestInteractable(this.interactables, this.player.x, this.player.y - 6);
+    const poop = this.yardDogs.poopInteractable(this.player.x, this.player.y);
+    const near = nearestInteractable(poop ? [poop, ...this.interactables] : this.interactables, this.player.x, this.player.y - 6);
     Overlay.setPrompt(near ? near.label() : null);
     if (near && InputManager.consumeInteract()) {
       this.player.setVelocity(0, 0);
