@@ -1,21 +1,26 @@
 import Phaser from 'phaser';
 import type { DogName } from '../config/content';
 
-type Mode = 'wander' | 'idle' | 'sit' | 'follow' | 'stay';
+type Mode = 'wander' | 'idle' | 'sit' | 'sniff' | 'lie' | 'greet' | 'zoom' | 'follow' | 'stay';
 
-/** A dog that wanders inside an area, idles, sits, and can follow a target. */
+/** A dog that wanders inside an area with little idle behaviors, and can follow a target. */
 export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   private mode: Mode = 'idle';
   private modeTimer = 0;
   private target = new Phaser.Math.Vector2();
   private stepTimer = 0;
   private step: 0 | 1 = 0;
+  private wagTimer = 0;
+  private wagOn = false;
   private hopTween: Phaser.Tweens.Tween | null = null;
+  private greetCooldown = 0;
+  private zoomLeft = 0;
   speed = 38;
   followTarget: { x: number; y: number } | null = null;
   followOffset = new Phaser.Math.Vector2(0, 18);
   /** Name tag above the dog. */
   label: Phaser.GameObjects.Text;
+  readonly puppy: boolean;
 
   constructor(scene: Phaser.Scene, x: number, y: number, readonly dogName: DogName, private area: Phaser.Geom.Rectangle) {
     super(scene, x, y, `dog-${dogName}-0`);
@@ -25,12 +30,14 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setSize(14, 6).setOffset(8, 14);
     body.setCollideWorldBounds(true);
+    this.puppy = dogName === 'Sonny';
     this.label = scene.add
       .text(x, y - 24, dogName, { fontFamily: 'Baloo 2', fontSize: '22px', color: '#ffffff', stroke: '#2b2118', strokeThickness: 5 })
       .setOrigin(0.5, 1)
-      .setScale(0.4)
+      .setScale(0.45)
       .setAlpha(0);
     this.modeTimer = Phaser.Math.Between(400, 2000);
+    this.greetCooldown = Phaser.Math.Between(2000, 8000);
   }
 
   showLabel(v: boolean): void {
@@ -41,6 +48,23 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   hop(): void {
     if (this.hopTween?.isPlaying()) return;
     this.hopTween = this.scene.tweens.add({ targets: this, y: this.y - 5, duration: 120, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
+  }
+
+  /** A few hearts float up. */
+  hearts(n = 3): void {
+    for (let i = 0; i < n; i++) {
+      const h = this.scene.add.image(this.x + Phaser.Math.Between(-6, 6), this.y - 18, 'heart').setDepth(this.y + 2000).setScale(0.8).setAlpha(0);
+      this.scene.tweens.add({
+        targets: h,
+        y: h.y - Phaser.Math.Between(14, 24),
+        x: h.x + Phaser.Math.Between(-6, 6),
+        alpha: { from: 1, to: 0 },
+        scale: 1.1,
+        delay: i * 160,
+        duration: 1000,
+        onComplete: () => h.destroy(),
+      });
+    }
   }
 
   startFollowing(target: { x: number; y: number }, offset: Phaser.Math.Vector2): void {
@@ -63,15 +87,34 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(x < this.x);
   }
 
-  update(dtMs: number, freeze = false): void {
+  /** @param player when given, the dog sometimes trots over to say hi. */
+  update(dtMs: number, freeze = false, player?: { x: number; y: number; moving?: boolean }): void {
     this.label.setPosition(this.x, this.y - 22);
     this.label.setDepth(this.y + 1000);
     this.setDepth(this.y);
+    this.wagTimer -= dtMs;
+    if (this.wagTimer <= 0) {
+      this.wagTimer = 130;
+      this.wagOn = !this.wagOn;
+    }
     if (freeze || this.mode === 'stay') {
       this.setVelocity(0, 0);
-      if (this.mode === 'stay') this.setTexture(`dog-${this.dogName}-sit`);
-      else this.setTexture(`dog-${this.dogName}-0`);
+      if (this.mode === 'stay') this.setTexture(`dog-${this.dogName}-${this.wagOn && freeze ? 'wag' : 'sit'}`);
+      else this.setTexture(`dog-${this.dogName}-${this.wagOn ? 'wag' : '0'}`);
       return;
+    }
+
+    if (player && this.mode !== 'follow') {
+      this.greetCooldown -= dtMs;
+      const d = Phaser.Math.Distance.Between(this.x, this.y, player.x, player.y);
+      if (this.greetCooldown <= 0 && d < 90 && d > 20 && this.mode !== 'greet') {
+        this.mode = 'greet';
+        this.modeTimer = 3500;
+        this.greetCooldown = Phaser.Math.Between(14000, 26000);
+      }
+      if (this.mode === 'greet') {
+        this.target.set(player.x + (this.x < player.x ? -16 : 16), player.y + 4);
+      }
     }
 
     let vx = 0;
@@ -90,45 +133,73 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
     } else {
       this.modeTimer -= dtMs;
       if (this.modeTimer <= 0) this.pickMode();
-      if (this.mode === 'wander') {
+      if (this.mode === 'wander' || this.mode === 'greet' || this.mode === 'zoom') {
         const dx = this.target.x - this.x;
         const dy = this.target.y - this.y;
         const d = Math.hypot(dx, dy);
-        if (d < 4) this.pickMode('idle');
-        else {
-          vx = (dx / d) * this.speed;
-          vy = (dy / d) * this.speed;
+        const sp = this.mode === 'zoom' ? 120 : this.mode === 'greet' ? 60 : this.speed;
+        if (d < 4) {
+          if (this.mode === 'zoom' && --this.zoomLeft > 0) {
+            const p = this.area.getRandomPoint();
+            this.target.set(p.x, p.y);
+          } else if (this.mode === 'greet') {
+            // arrived: wag at her for a moment
+            if (player) this.faceToward(player.x);
+          } else this.pickMode('idle');
+        } else {
+          vx = (dx / d) * sp;
+          vy = (dy / d) * sp;
         }
       }
     }
 
     this.setVelocity(vx, vy);
     const moving = Math.abs(vx) + Math.abs(vy) > 1;
+    const key = this.dogName;
     if (moving) {
       if (Math.abs(vx) > 2) this.setFlipX(vx < 0);
       this.stepTimer += dtMs;
-      if (this.stepTimer > 110) {
+      if (this.stepTimer > (this.mode === 'zoom' ? 60 : 110)) {
         this.stepTimer = 0;
         this.step = this.step ? 0 : 1;
       }
-      this.setTexture(`dog-${this.dogName}-${this.step}`);
+      this.setTexture(`dog-${key}-${this.step}`);
     } else if (this.mode === 'sit') {
-      this.setTexture(`dog-${this.dogName}-sit`);
+      this.setTexture(`dog-${key}-sit`);
+    } else if (this.mode === 'sniff') {
+      this.setTexture(`dog-${key}-sniff`);
+    } else if (this.mode === 'lie') {
+      this.setTexture(`dog-${key}-lie`);
+    } else if (this.mode === 'greet' || (this.mode === 'idle' && this.modeTimer % 2000 < 900)) {
+      this.setTexture(`dog-${key}-${this.wagOn ? 'wag' : '0'}`);
     } else {
-      this.setTexture(`dog-${this.dogName}-0`);
+      this.setTexture(`dog-${key}-0`);
     }
   }
 
   private pickMode(force?: Mode): void {
     const r = Math.random();
-    this.mode = force ?? (r < 0.5 ? 'wander' : r < 0.8 ? 'idle' : 'sit');
-    if (this.mode === 'wander') {
+    let m: Mode;
+    if (force) m = force;
+    else if (this.puppy && r < 0.18) m = 'zoom';
+    else if (r < 0.45) m = 'wander';
+    else if (r < 0.62) m = 'idle';
+    else if (r < 0.75) m = 'sniff';
+    else if (r < 0.88) m = 'sit';
+    else m = 'lie';
+    this.mode = m;
+    if (m === 'wander' || m === 'zoom') {
       const p = this.area.getRandomPoint();
       this.target.set(p.x, p.y);
-      this.modeTimer = 6000;
-    } else if (this.mode === 'idle') {
+      this.modeTimer = m === 'zoom' ? 7000 : 6000;
+      this.zoomLeft = 4;
+    } else if (m === 'idle') {
       this.modeTimer = Phaser.Math.Between(900, 2600);
       if (Math.random() < 0.4) this.hop();
+    } else if (m === 'sniff') {
+      this.modeTimer = Phaser.Math.Between(1200, 2600);
+    } else if (m === 'lie') {
+      this.modeTimer = Phaser.Math.Between(5000, 9000);
     } else {
       this.modeTimer = Phaser.Math.Between(2000, 4500);
     }

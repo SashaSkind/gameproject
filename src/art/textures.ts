@@ -132,55 +132,78 @@ export const DOG_STYLES: Record<string, DogStyle> = {
 const DW = 30;
 const DH = 22;
 
-function drawDog(g: G, d: DogStyle, step: 0 | 1, sitting = false): void {
-  const s = d.puppy ? 0.92 : 1;
-  const hx = d.puppy ? 22.5 : 23;
-  const hy = d.puppy ? 8 : 8.5;
-  const hr = d.puppy ? 5.4 : 5;
-  g.fillStyle(0x000000, 0.22).fillEllipse(15, 20, 22 * s, 5);
+type DogPose = 'stand' | 'sit' | 'wag' | 'sniff' | 'lie';
 
-  if (!sitting) {
+function drawDog(g: G, d: DogStyle, step: 0 | 1, pose: DogPose = 'stand'): void {
+  const sitting = pose === 'sit';
+  const lying = pose === 'lie';
+  const s = d.puppy ? 0.92 : 1;
+  let hx = d.puppy ? 22.5 : 23;
+  let hy = d.puppy ? 8 : 8.5;
+  const hr = d.puppy ? 5.4 : 5;
+  if (pose === 'sniff') {
+    hx += 1.5;
+    hy += 4;
+  }
+  if (lying) {
+    hx += 0.5;
+    hy += 5;
+  }
+  const bodyY = lying ? 15 : sitting ? 12 : 11;
+  g.fillStyle(0x000000, 0.22).fillEllipse(15, 20, (lying ? 26 : 22) * s, 5);
+
+  if (!sitting && !lying) {
     // legs
     const a = step === 1 ? 1 : 0;
     const b = step === 1 ? 0 : 1;
-    const legC = d.longCoat ? d.body : d.body;
-    g.fillStyle(legC);
+    g.fillStyle(d.body);
     g.fillRect(8 - a, 13, 3, 6).fillRect(11 + a, 13, 3, 6).fillRect(18 - b, 13, 3, 6).fillRect(21 + b, 13, 3, 6);
     if (d.paws) {
       g.fillStyle(d.paws);
       g.fillRect(8 - a, 17.5, 3, 1.8).fillRect(11 + a, 17.5, 3, 1.8).fillRect(18 - b, 17.5, 3, 1.8).fillRect(21 + b, 17.5, 3, 1.8);
     }
   }
+  if (lying) {
+    // front paws stretched out
+    g.fillStyle(d.paws ?? d.body).fillRoundedRect(22, 17.5, 6, 2.5, 1).fillRoundedRect(21, 19, 6, 2, 1);
+  }
 
-  // tail
+  // tail (wag pose swings it the other way)
   g.fillStyle(d.body);
-  if (d.curly) g.fillCircle(6, 7, 3).fillCircle(7.5, 5, 2.4);
-  else g.fillEllipse(5.5, 7, 6, 4).fillEllipse(4, 9, 4, 5);
+  const ty = lying ? 13 : 7;
+  if (pose === 'wag') {
+    if (d.curly) g.fillCircle(6, ty - 2, 3).fillCircle(5, ty - 5, 2.4);
+    else g.fillEllipse(5, ty - 3, 5, 6).fillEllipse(4.5, ty - 6, 3.5, 4);
+  } else if (d.curly) g.fillCircle(6, ty, 3).fillCircle(7.5, ty - 2, 2.4);
+  else g.fillEllipse(5.5, ty, 6, 4).fillEllipse(4, ty + 2, 4, 5);
 
   // body
   if (sitting) {
     g.fillStyle(d.body).fillEllipse(14, 12, 14, 12);
     g.fillRect(17, 13, 3, 6).fillRect(20, 13, 3, 6);
     if (d.paws) g.fillStyle(d.paws).fillRect(17, 17.5, 3, 1.8).fillRect(20, 17.5, 3, 1.8);
+  } else if (lying) {
+    g.fillStyle(d.body).fillEllipse(15, bodyY, 20 * s, 8);
   } else {
     g.fillStyle(d.body).fillEllipse(15, 11, 19 * s, 10);
   }
   if (d.longCoat && !sitting) {
-    g.fillStyle(d.body).fillRoundedRect(7, 11, 17, 6, 2);
+    const top = lying ? 14 : 11;
+    g.fillStyle(d.body).fillRoundedRect(7, top, 17, lying ? 5 : 6, 2);
     g.lineStyle(1, 0xd8d2c6, 0.8);
-    for (let x = 9; x < 23; x += 3) g.lineBetween(x, 12.5, x - 0.5, 16.5);
+    for (let x = 9; x < 23; x += 3) g.lineBetween(x, top + 1.5, x - 0.5, top + (lying ? 4.5 : 5.5));
   }
   if (d.curly) {
     g.fillStyle(d.body);
     for (let i = 0; i < 9; i++) {
       const ang = (i / 9) * Math.PI * 2;
-      g.fillCircle(15 + Math.cos(ang) * 8.4 * s, (sitting ? 12 : 11) + Math.sin(ang) * 4.6, 2.2);
+      g.fillCircle(15 + Math.cos(ang) * 8.4 * s, bodyY + Math.sin(ang) * (lying ? 3.4 : 4.6), 2.2);
     }
     g.fillStyle(0x000000, 0.08);
-    for (let i = 0; i < 7; i++) g.fillCircle(10 + i * 2, 9 + (i % 2), 1.1);
+    for (let i = 0; i < 7; i++) g.fillCircle(10 + i * 2, bodyY - 2 + (i % 2), 1.1);
   }
-  if (d.backPatch) g.fillStyle(d.backPatch).fillEllipse(13, 8.5, 7, 4);
-  if (d.chest) g.fillStyle(d.chest).fillEllipse(20.5, 12.5, 5, 6);
+  if (d.backPatch) g.fillStyle(d.backPatch).fillEllipse(13, bodyY - 2.5, 7, 4);
+  if (d.chest && !lying) g.fillStyle(d.chest).fillEllipse(20.5, 12.5, 5, 6);
 
   // head
   g.fillStyle(d.body).fillCircle(hx, hy, hr);
@@ -196,15 +219,19 @@ function drawDog(g: G, d: DogStyle, step: 0 | 1, sitting = false): void {
   // nose
   g.fillStyle(d.nose).fillCircle(hx + 6.4, hy + 0.9, 1.4);
   if (d.noseSpots) g.fillStyle(d.noseSpots).fillCircle(hx + 6.0, hy + 0.5, 0.55).fillCircle(hx + 6.9, hy + 1.3, 0.5);
-  // eye (hidden under the fringe for Nola)
+  // eye (hidden under the fringe for Nola); closed when lying down
   if (d.fringe) {
     g.fillStyle(d.fringe);
     g.fillTriangle(hx - 3, hy - 4, hx + 4.5, hy - 3.5, hx + 3, hy + 0.8);
     g.fillTriangle(hx - 1, hy - 4.5, hx + 3.5, hy - 4.5, hx + 1.2, hy + 1.2);
+  } else if (lying) {
+    g.lineStyle(1, 0x161210).lineBetween(hx + 0.8, hy - 0.4, hx + 2.8, hy - 0.4);
   } else {
     g.fillStyle(0x161210).fillCircle(hx + 1.8, hy - 0.6, 1.05);
     g.fillStyle(0xffffff, 0.9).fillCircle(hx + 2.2, hy - 1, 0.35);
   }
+  // tongue when wagging
+  if (pose === 'wag') g.fillStyle(0xe9778a).fillEllipse(hx + 4.6, hy + 3.6, 1.8, 2.4);
   // ear (drop ear)
   g.fillStyle(d.ears);
   if (d.curly) {
@@ -262,7 +289,10 @@ export function makeTextures(scene: Phaser.Scene): void {
   for (const [name, style] of Object.entries(DOG_STYLES)) {
     gen(scene, `dog-${name}-0`, DW, DH, (g) => drawDog(g, style, 0));
     gen(scene, `dog-${name}-1`, DW, DH, (g) => drawDog(g, style, 1));
-    gen(scene, `dog-${name}-sit`, DW, DH, (g) => drawDog(g, style, 0, true));
+    gen(scene, `dog-${name}-sit`, DW, DH, (g) => drawDog(g, style, 0, 'sit'));
+    gen(scene, `dog-${name}-wag`, DW, DH, (g) => drawDog(g, style, 0, 'wag'));
+    gen(scene, `dog-${name}-sniff`, DW, DH, (g) => drawDog(g, style, 0, 'sniff'));
+    gen(scene, `dog-${name}-lie`, DW, DH, (g) => drawDog(g, style, 0, 'lie'));
   }
 
   // Soft light brush for the darkness mask
@@ -431,6 +461,100 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.lineStyle(1.2, 0xc9a35d).strokeRect(1, 1, 20, 14);
     g.lineBetween(1, 1, 11, 9).lineBetween(21, 1, 11, 9);
     g.fillStyle(0xd9534f).fillCircle(11, 9, 2.2);
+  });
+
+  gen(scene, 'heart', 10, 9, (g) => {
+    g.fillStyle(0xff5a7a).fillCircle(3, 3, 2.6).fillCircle(7, 3, 2.6).fillTriangle(0.6, 4, 9.4, 4, 5, 8.6);
+    g.fillStyle(0xffffff, 0.7).fillCircle(2.4, 2.2, 0.8);
+  });
+  gen(scene, 'butterfly-0', 8, 6, (g) => {
+    g.fillStyle(0xffd34d).fillEllipse(2, 2.5, 4, 4.5).fillEllipse(6, 2.5, 4, 4.5);
+    g.fillStyle(0x3a2a1a).fillRect(3.6, 1, 0.8, 4.5);
+  });
+  gen(scene, 'butterfly-1', 8, 6, (g) => {
+    g.fillStyle(0xffd34d).fillEllipse(2.8, 2.5, 2, 4).fillEllipse(5.2, 2.5, 2, 4);
+    g.fillStyle(0x3a2a1a).fillRect(3.6, 1, 0.8, 4.5);
+  });
+  gen(scene, 'leaf', 5, 4, (g) => {
+    g.fillStyle(0x8fb35a).fillEllipse(2.5, 2, 5, 3);
+  });
+  gen(scene, 'bird', 9, 6, (g) => {
+    g.fillStyle(0x6b5a4a).fillEllipse(4, 3.5, 7, 4);
+    g.fillStyle(0x6b5a4a).fillCircle(7, 2.2, 1.8);
+    g.fillStyle(0xe8b04a).fillTriangle(8.4, 2, 9, 2.6, 8.4, 3);
+    g.fillStyle(0x111111).fillCircle(7.4, 1.8, 0.4);
+  });
+
+  // Chapter emblems for the portals (simple symbols)
+  gen(scene, 'emblem-ucsc', 16, 16, (g) => {
+    // a dorm door with a heart-shaped knocker
+    g.fillStyle(0x8b5e3c).fillRoundedRect(3, 1, 10, 15, 2);
+    g.fillStyle(0xa8754d).fillRect(5, 3, 6, 5).fillRect(5, 9, 6, 5);
+    g.fillStyle(0xffd34d).fillCircle(11, 9, 1);
+  });
+  gen(scene, 'emblem-pogonip', 16, 16, (g) => {
+    g.fillStyle(0xfff1a8);
+    g.fillTriangle(8, 0, 10, 6, 6, 6).fillTriangle(8, 12, 10, 6, 6, 6).fillTriangle(2, 6, 8, 4.5, 8, 7.5).fillTriangle(14, 6, 8, 4.5, 8, 7.5);
+    g.fillCircle(3, 13, 1).fillCircle(13, 12, 1.2);
+  });
+  gen(scene, 'emblem-river', 16, 16, (g) => {
+    g.fillStyle(0xffffff).fillRoundedRect(2, 6, 12, 4, 2);
+    g.fillStyle(0x4f7fd8).fillRect(3, 8, 10, 2);
+    g.fillStyle(0x222222).fillRect(7, 2, 1.5, 5).fillRect(7, 2, 5, 1.5);
+    g.lineStyle(1.5, 0x8fd3ff).beginPath();
+    g.moveTo(0, 13);
+    for (let x = 0; x <= 16; x += 2) g.lineTo(x, 13 + (x % 4 === 0 ? -1 : 1));
+    g.strokePath();
+  });
+  gen(scene, 'emblem-oregon', 16, 16, (g) => {
+    g.fillStyle(0x3d7a4c).fillTriangle(0, 15, 6, 4, 12, 15);
+    g.fillStyle(0x6f8fa8).fillTriangle(5, 15, 11, 2, 16, 15);
+    g.fillStyle(0xffffff).fillTriangle(9.3, 6, 11, 2, 12.7, 6);
+  });
+  gen(scene, 'emblem-boise', 16, 16, (g) => {
+    // a lightning bolt
+    g.fillStyle(0xffd34d).fillTriangle(9, 0, 3, 9, 8, 9).fillTriangle(7, 7, 13, 7, 6, 16);
+  });
+  gen(scene, 'emblem-sugarbowl', 16, 16, (g) => {
+    g.lineStyle(1.6, 0xe8f4ff);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI;
+      g.lineBetween(8 + Math.cos(a) * 7, 8 + Math.sin(a) * 7, 8 - Math.cos(a) * 7, 8 - Math.sin(a) * 7);
+    }
+    g.fillStyle(0xe8f4ff).fillCircle(8, 8, 1.6);
+  });
+  gen(scene, 'emblem-yosemite', 16, 16, (g) => {
+    // a dome with its sheer face
+    g.fillStyle(0xb8b0a4).slice(9, 15, 8, Math.PI, Math.PI * 1.5, false).fillPath();
+    g.fillRect(9, 7, 1.5, 8);
+    g.fillStyle(0x8a8276).fillRect(1, 14, 15, 2);
+  });
+  gen(scene, 'emblem-montenegro', 16, 16, (g) => {
+    g.fillStyle(0x7d7f86).fillTriangle(0, 15, 8, 1, 16, 15);
+    g.fillStyle(0xffffff).fillTriangle(5.6, 5.5, 8, 1, 10.4, 5.5);
+    g.fillStyle(0xd94a3a).fillRect(8, 0, 4, 2.4);
+    g.fillStyle(0x333333).fillRect(7.6, 0, 0.8, 4);
+  });
+  gen(scene, 'emblem-florida', 16, 16, (g) => {
+    g.fillStyle(0xffc44d).fillCircle(11, 4, 3);
+    g.fillStyle(0x8b5e3c).fillRect(5, 6, 1.6, 10);
+    g.fillStyle(0x3d9a4c).fillEllipse(3, 6, 6, 2.4).fillEllipse(8.5, 6, 6, 2.4).fillEllipse(5.8, 4.5, 2.4, 5);
+  });
+  gen(scene, 'bowl', 12, 7, (g) => {
+    g.fillStyle(0x000000, 0.18).fillEllipse(6.5, 5, 12, 4);
+    g.fillStyle(0x4a7fc0).fillEllipse(6, 4, 11, 5);
+    g.fillStyle(0x8fd3ff).fillEllipse(6, 3.4, 8, 2.6);
+  });
+  gen(scene, 'ball', 6, 6, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(3.5, 5, 5, 2);
+    g.fillStyle(0xd4e84a).fillCircle(3, 3, 2.6);
+    g.lineStyle(0.8, 0xffffff).beginPath().arc(3, 3, 2, 0.3, 2.6).strokePath();
+  });
+  gen(scene, 'pot', 14, 16, (g) => {
+    g.fillStyle(0x000000, 0.18).fillEllipse(7.5, 15, 12, 3);
+    g.fillStyle(0xc2643f).fillRect(3, 8, 8, 7);
+    g.fillStyle(0xd9774f).fillRect(2, 7, 10, 2);
+    leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
   });
 
   // Portal: stone ring (base) and swirl (rotated)

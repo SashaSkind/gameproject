@@ -5,7 +5,7 @@ export type PortalState = 'open' | 'locked' | 'soon';
 const COLORS: Record<PortalState, number> = {
   open: 0x8fe3ff,
   locked: 0xc9a6ff,
-  soon: 0x9a96a0,
+  soon: 0xb7b0c8,
 };
 
 /** A chapter portal: stone ring, swirling center, name plate. */
@@ -14,6 +14,7 @@ export class Portal extends Phaser.GameObjects.Container {
   private glow: Phaser.GameObjects.Image;
   private lock: Phaser.GameObjects.Image;
   private nameText: Phaser.GameObjects.Text;
+  private emblem: Phaser.GameObjects.Image | null = null;
   state: PortalState = 'soon';
 
   constructor(scene: Phaser.Scene, x: number, y: number, readonly chapterId: string, title: string) {
@@ -27,6 +28,11 @@ export class Portal extends Phaser.GameObjects.Container {
       .setOrigin(0.5, 0)
       .setScale(0.5);
     this.add([this.glow, ring, this.swirl, this.lock, this.nameText]);
+    if (scene.textures.exists(`emblem-${chapterId}`)) {
+      this.emblem = scene.add.image(0, -24, `emblem-${chapterId}`).setScale(0.9);
+      this.add(this.emblem);
+      scene.tweens.add({ targets: this.emblem, y: -28, duration: 1300 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
     scene.add.existing(this);
     this.addToUpdateList();
     this.setDepth(y);
@@ -38,9 +44,10 @@ export class Portal extends Phaser.GameObjects.Container {
     const c = COLORS[s];
     this.swirl.setTint(c);
     this.glow.setTint(c);
-    this.glow.setAlpha(s === 'open' ? 0.85 : s === 'locked' ? 0.55 : 0.18);
-    this.swirl.setAlpha(s === 'soon' ? 0.25 : 1);
+    this.glow.setAlpha(s === 'open' ? 0.85 : s === 'locked' ? 0.55 : 0.22);
+    this.swirl.setAlpha(s === 'soon' ? 0.35 : 1);
     this.lock.setVisible(s === 'locked');
+    this.emblem?.setVisible(s !== 'locked').setAlpha(s === 'soon' ? 0.85 : 1);
     this.nameText.setAlpha(s === 'soon' ? 0.75 : 1);
     return this;
   }

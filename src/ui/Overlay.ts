@@ -237,6 +237,11 @@ class OverlayImpl {
       card.appendChild(form);
       back.appendChild(card);
       this.root.appendChild(back);
+      // Don't let the E press that opened this screen type into the box.
+      const openedAt = performance.now();
+      input.addEventListener('input', () => {
+        if (performance.now() - openedAt < 400) input.value = '';
+      });
       setTimeout(() => input.focus(), 50);
 
       const finish = (v: boolean) => {

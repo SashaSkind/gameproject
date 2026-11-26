@@ -30,11 +30,11 @@ const GATE_X = 762;
 const PORTALS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 850, y: 340 },
   ucsc: { x: 690, y: 330 },
-  river: { x: 555, y: 600 },
+  river: { x: 555, y: 592 },
   oregon: { x: 470, y: 545 },
-  boise: { x: 385, y: 600 },
+  boise: { x: 385, y: 592 },
   sugarbowl: { x: 300, y: 545 },
-  yosemite: { x: 215, y: 600 },
+  yosemite: { x: 215, y: 592 },
   montenegro: { x: 130, y: 545 },
   florida: { x: 865, y: 450 },
 };
@@ -57,6 +57,7 @@ export class BackyardScene extends Phaser.Scene {
   private talkingTo: DogNPC | null = null;
   private ready = false;
   private bigTree!: Phaser.GameObjects.Image;
+  private birds: Array<{ img: Phaser.GameObjects.Image; flying: boolean }> = [];
 
   constructor() {
     super('Backyard');
@@ -86,6 +87,7 @@ export class BackyardScene extends Phaser.Scene {
 
     this.spawnDogs();
     this.addFlavor();
+    this.addAmbientLife();
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.fadeIn(600, 0, 0, 0);
@@ -125,6 +127,17 @@ export class BackyardScene extends Phaser.Scene {
     // mowing stripes
     g.fillStyle(0x88bb66, 0.6);
     for (let y = 60; y < WALL_Y; y += 24) g.fillRect(28, y, 870, 12);
+    // grass texture: tufts, darker patches and a few tiny flowers
+    const rnd = new Phaser.Math.RandomDataGenerator(['lawn']);
+    for (let i = 0; i < 90; i++) g.fillStyle(0x76a957, 0.5).fillEllipse(rnd.between(30, 890), rnd.between(60, WALL_Y), rnd.between(14, 40), rnd.between(8, 18));
+    for (let i = 0; i < 900; i++) {
+      const x = rnd.between(30, 895);
+      const y = rnd.between(60, WALL_Y);
+      g.fillStyle(rnd.frac() < 0.5 ? 0x6c9e4f : 0x98c977, 0.9).fillRect(x, y, 1, 3);
+    }
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle(rnd.pick([0xffffff, 0xfff1a8, 0xf6c1d9]), 1).fillCircle(rnd.between(30, 640), rnd.between(470, WALL_Y - 6), 1.1);
+    }
 
     // streets (north and east)
     g.fillStyle(0x4b4d52).fillRect(0, 0, WORLD_W, 46).fillRect(914, 0, 46, WORLD_H);
@@ -176,6 +189,13 @@ export class BackyardScene extends Phaser.Scene {
     // stepping stones from patio to the gate
     g.fillStyle(0xcfc2a8);
     for (let y = POOL.y + POOL.h + 22; y < WALL_Y; y += 12) g.fillEllipse(GATE_X + ((y / 12) % 2 ? -3 : 3), y, 14, 8);
+
+    // little details: potted plants on the patio, a water bowl and a ball for the dogs
+    [[PATIO.x + 8, PATIO.y + 10], [PATIO.x + PATIO.w - 10, PATIO.y + 12], [PATIO.x + 8, PATIO.y + 150]].forEach(([px, py]) => {
+      this.add.image(px, py, 'pot').setOrigin(0.5, 0.9).setDepth(py);
+    });
+    this.add.image(PATIO.x + 28, PATIO.y + 160, 'bowl').setDepth(PATIO.y + 160);
+    this.add.image(300, 610, 'ball').setDepth(610);
 
     // west hedge strip
     g.fillStyle(0x2f5f31).fillRect(0, 58, 28, WORLD_H - 58);
@@ -354,11 +374,16 @@ export class BackyardScene extends Phaser.Scene {
     s.fillRect(0, WORLD_H - 22, WORLD_W - 46, 3);
 
     const rnd = new Phaser.Math.RandomDataGenerator(['slope']);
-    for (let y = WALL_Y + 40; y < WORLD_H + 30; y += 26) {
+    // shrubs just below the wall, then the dense trees further down the slope
+    for (let x = 40; x < 890; x += 26) {
+      if (Math.abs(x - GATE_X) < 34) continue;
+      this.add.image(x + rnd.between(-6, 6), WALL_Y + 34 + rnd.between(-4, 6), 'bush').setOrigin(0.5, 0.85).setDepth(WALL_Y + 34).setScale(1.2);
+    }
+    for (let y = WALL_Y + 96; y < WORLD_H + 30; y += 26) {
       for (let x = 30; x < 900; x += 34) {
         const tx = x + rnd.between(-12, 12);
         const ty = y + rnd.between(-8, 8);
-        if (Math.abs(tx - GATE_X) < 30 && ty < WALL_Y + 80) continue;
+        if (Math.abs(tx - GATE_X) < 30 && ty < WALL_Y + 130) continue;
         const key = rnd.frac() < 0.5 ? 'pine-day' : 'tree-mid';
         this.add.image(tx, ty, key).setOrigin(0.5, 0.93).setDepth(ty);
       }
@@ -425,6 +450,97 @@ export class BackyardScene extends Phaser.Scene {
     });
   }
 
+  /** Butterflies, birds, falling leaves and drifting cloud shadows: a sunny morning. */
+  private addAmbientLife(): void {
+    // cloud shadows
+    for (let i = 0; i < 3; i++) {
+      const c = this.add.graphics().setDepth(4000).setAlpha(0.07);
+      c.fillStyle(0x1b2a3a);
+      c.fillEllipse(0, 0, 220, 90).fillEllipse(70, -20, 160, 80).fillEllipse(-80, 10, 140, 70);
+      c.setPosition(Phaser.Math.Between(-200, WORLD_W), Phaser.Math.Between(80, WORLD_H - 100));
+      this.tweens.add({
+        targets: c,
+        x: c.x + WORLD_W + 400,
+        duration: Phaser.Math.Between(70000, 110000),
+        repeat: -1,
+        onRepeat: () => c.setPosition(-300, Phaser.Math.Between(80, WORLD_H - 100)),
+      });
+    }
+
+    // butterflies around the flower beds and the lawn
+    const spots = [[200, 150], [520, 150], [400, 560], [150, 600], [700, 460]];
+    spots.forEach(([bx, by], i) => {
+      const b = this.add.sprite(bx, by, 'butterfly-0').setDepth(3000);
+      this.time.addEvent({ delay: 110 + i * 7, loop: true, callback: () => b.setTexture(b.texture.key === 'butterfly-0' ? 'butterfly-1' : 'butterfly-0') });
+      const wander = () => {
+        this.tweens.add({
+          targets: b,
+          x: bx + Phaser.Math.Between(-50, 50),
+          y: by + Phaser.Math.Between(-30, 30),
+          duration: Phaser.Math.Between(1800, 3200),
+          ease: 'Sine.easeInOut',
+          onComplete: wander,
+        });
+      };
+      wander();
+    });
+
+    // little birds hopping on the lawn, they fly off when Elsie gets close
+    this.birds = [];
+    for (let i = 0; i < 4; i++) {
+      const b = this.add.image(Phaser.Math.Between(80, 520), Phaser.Math.Between(490, 630), 'bird').setDepth(600);
+      this.birds.push({ img: b, flying: false });
+      this.time.addEvent({
+        delay: Phaser.Math.Between(700, 1400),
+        loop: true,
+        callback: () => {
+          const bd = this.birds.find((x) => x.img === b);
+          if (!bd || bd.flying) return;
+          if (Math.random() < 0.5) {
+            b.setFlipX(Math.random() < 0.5);
+            this.tweens.add({ targets: b, y: b.y - 2, x: b.x + (b.flipX ? -3 : 3), duration: 90, yoyo: true });
+          }
+        },
+      });
+    }
+
+    // leaves drifting down from the big tree
+    this.time.addEvent({
+      delay: 1600,
+      loop: true,
+      callback: () => {
+        const l = this.add.image(this.bigTree.x + Phaser.Math.Between(-36, 36), this.bigTree.y - Phaser.Math.Between(60, 90), 'leaf').setDepth(this.bigTree.y + 1);
+        this.tweens.add({ targets: l, y: l.y + Phaser.Math.Between(50, 80), x: l.x + Phaser.Math.Between(-20, 20), angle: Phaser.Math.Between(-180, 180), duration: 3200, ease: 'Sine.easeIn' });
+        this.tweens.add({ targets: l, alpha: 0, delay: 2600, duration: 1600, onComplete: () => l.destroy() });
+      },
+    });
+  }
+
+  private updateBirds(): void {
+    for (const b of this.birds) {
+      if (b.flying) continue;
+      if (Phaser.Math.Distance.Between(b.img.x, b.img.y, this.player.x, this.player.y) < 40) {
+        b.flying = true;
+        const dir = b.img.x < this.player.x ? -1 : 1;
+        b.img.setFlipX(dir < 0).setDepth(4500);
+        this.tweens.add({
+          targets: b.img,
+          x: b.img.x + dir * 260,
+          y: b.img.y - 220,
+          duration: 1600,
+          ease: 'Quad.easeIn',
+          onComplete: () => {
+            // land somewhere else on the lawn later
+            this.time.delayedCall(Phaser.Math.Between(3000, 8000), () => {
+              b.img.setPosition(Phaser.Math.Between(80, 520), Phaser.Math.Between(490, 630)).setDepth(600);
+              b.flying = false;
+            });
+          },
+        });
+      }
+    }
+  }
+
   private async useGate(): Promise<void> {
     if (QuestManager.has('code2')) {
       if (!QuestManager.has('finished')) await Overlay.dialogue(CONTENT.gate.open);
@@ -454,6 +570,7 @@ export class BackyardScene extends Phaser.Scene {
     this.talkingTo = d;
     d.faceToward(this.player.x);
     d.hop();
+    d.hearts();
     Sfx.bark();
     let lines: string[];
     if (d.dogName === 'Marchello') {
@@ -476,9 +593,11 @@ export class BackyardScene extends Phaser.Scene {
     this.player.drive(move, dt);
 
     for (const d of this.dogs) {
-      d.update(dt, d === this.talkingTo);
+      d.update(dt, d === this.talkingTo, this.player);
       d.showLabel(Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y) < 50);
     }
+    this.updateBirds();
+
     // See-through canopy when Elsie walks behind the big tree.
     const behind = this.bigTree.getBounds().contains(this.player.x, this.player.y - 10) && this.player.y < this.bigTree.y;
     this.bigTree.setAlpha(Phaser.Math.Linear(this.bigTree.alpha, behind ? 0.45 : 1, 0.15));
