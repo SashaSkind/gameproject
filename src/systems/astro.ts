@@ -55,6 +55,21 @@ export function moonPosition(jd: number): { ra: number; dec: number; illum: numb
   return { ra: (((ra / D2R) % 360) + 360) % 360, dec: dec / D2R, illum, waxing: elong < 180 };
 }
 
+/** Galactic (l, b) to equatorial J2000 RA/Dec, all in degrees. */
+export function galacticToEquatorial(l: number, b: number): { ra: number; dec: number } {
+  const aG = 192.85948 * D2R;
+  const dG = 27.12825 * D2R;
+  const lNCP = 122.93192 * D2R;
+  const lr = l * D2R;
+  const br = b * D2R;
+  const sinDec = Math.sin(dG) * Math.sin(br) + Math.cos(dG) * Math.cos(br) * Math.cos(lNCP - lr);
+  const dec = Math.asin(sinDec);
+  const y = Math.cos(br) * Math.sin(lNCP - lr);
+  const x = Math.cos(dG) * Math.sin(br) - Math.sin(dG) * Math.cos(br) * Math.cos(lNCP - lr);
+  const ra = aG + Math.atan2(y, x);
+  return { ra: (((ra / D2R) % 360) + 360) % 360, dec: dec / D2R };
+}
+
 /** B-V color index to an RGB tint. */
 export function bvToColor(bv: number): number {
   const stops: Array<[number, [number, number, number]]> = [

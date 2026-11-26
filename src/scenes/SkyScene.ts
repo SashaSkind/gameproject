@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CONTENT } from '../config/content';
 import { STARS } from '../data/stars';
-import { altAz, bvToColor, julianDate, localSiderealDeg, moonPosition } from '../systems/astro';
+import { altAz, bvToColor, galacticToEquatorial, julianDate, localSiderealDeg, moonPosition } from '../systems/astro';
 import { Overlay, type Line } from '../ui/Overlay';
 import { Sfx } from '../systems/Sfx';
 
@@ -146,6 +146,8 @@ export class SkyScene extends Phaser.Scene {
     const bg = this.add.image(w / 2, h / 2, 'skyglow').setDisplaySize(this.horizonR * 2.1, this.horizonR * 2.1).setDepth(0);
     this.extras.push(bg);
 
+    this.drawMilkyWay();
+
     for (const s of this.stars) {
       const size = Phaser.Math.Clamp(1.15 - s.mag * 0.2, 0.14, 1.4) * (this.targetHips.has(s.hip) ? 1.15 : 1);
       const img = this.add.image(s.x, s.y, 'star').setScale(size).setTint(s.color).setDepth(2);
@@ -217,6 +219,38 @@ export class SkyScene extends Phaser.Scene {
       const y = Phaser.Math.Clamp(p.y, 20, this.scale.height - 20);
       this.extras.push(this.add.text(x, y, t, { fontFamily: 'Baloo 2', fontSize: '16px', color: '#55648c' }).setOrigin(0.5).setDepth(10));
     }
+  }
+
+  /** The Milky Way: soft glow along the real galactic plane, brightest toward Cygnus and Sagittarius. */
+  private drawMilkyWay(): void {
+    const sky = CONTENT.sky;
+    const opt = sky.options[sky.active];
+    const jd = julianDate(new Date(opt.utc));
+    const lst = localSiderealDeg(jd, sky.location.lon);
+    const rnd = new Phaser.Math.RandomDataGenerator(['milkyway']);
+    const glow = this.add.container(0, 0).setDepth(1);
+    const brightness = (l: number) => {
+      const toCenter = Math.min(Math.abs(l), Math.abs(360 - l));
+      return 0.45 + 0.55 * Math.exp(-((toCenter / 55) ** 2)) + 0.25 * Math.exp(-(((l - 80) / 25) ** 2));
+    };
+    for (let i = 0; i < 1400; i++) {
+      const l = rnd.frac() * 360;
+      const width = 6 + 10 * Math.exp(-((Math.min(l, 360 - l) / 50) ** 2));
+      const b = (rnd.frac() + rnd.frac() + rnd.frac() - 1.5) * width;
+      const { ra, dec } = galacticToEquatorial(l, b);
+      const { alt, az } = altAz(ra, dec, sky.location.lat, lst);
+      if (alt < sky.treeLineAltitude - 2) continue;
+      const p = this.projectOne(alt, az);
+      const img = this.add.image(p.x, p.y, 'star').setTint(0xc8d4ff).setScale(rnd.realInRange(1.6, 3.4));
+      img.setAlpha(0.035 * brightness(l) * (1 - Math.abs(b) / (width * 1.6)));
+      glow.add(img);
+      // The Great Rift: a dark lane from Cygnus toward Sagittarius
+      if (l > 15 && l < 85 && Math.abs(b - 1.5) < 2.5 && rnd.frac() < 0.6) {
+        const d = this.add.image(p.x, p.y, 'star').setTint(0x000000).setScale(rnd.realInRange(1.2, 2)).setAlpha(0.05);
+        glow.add(d);
+      }
+    }
+    this.extras.push(glow);
   }
 
   private projectOne(alt: number, az: number): { x: number; y: number } {
