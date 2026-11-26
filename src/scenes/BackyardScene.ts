@@ -100,7 +100,7 @@ export class BackyardScene extends Phaser.Scene {
   private sweaterTimer = 0;
   /** Little papers falling out of Elsie's pockets (a hint for her REAL pockets). */
   private papers: Phaser.GameObjects.Image[] = [];
-  private paperTimer = 4000;
+  private paperTimer = 1800;
   private paperToast = false;
   private napTimer = NAP_EVERY_MS;
   private garageSign!: Phaser.GameObjects.Text;
@@ -303,6 +303,28 @@ export class BackyardScene extends Phaser.Scene {
     await new Promise((r) => this.time.delayedCall(720, r));
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.ready = true;
+  }
+
+  /** A little paper flutters out of her pocket and lands behind her. */
+  private dropPaper(): void {
+    const pl = this.player;
+    const side = pl.flipX ? 1 : -1;
+    const tx = pl.x + side * Phaser.Math.Between(14, 22);
+    const ty = pl.y + Phaser.Math.Between(2, 8);
+    const p = this.add.image(pl.x + side * 6, pl.y - 14, 'yard-hint-note').setScale(1.15).setDepth(9000);
+    this.tweens.add({ targets: p, x: tx, duration: 650, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: p, y: pl.y - 26, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => {
+      this.tweens.add({ targets: p, y: ty, angle: Phaser.Math.Between(-40, 40), duration: 430, ease: 'Bounce.easeOut', onComplete: () => p.setDepth(ty) });
+    } });
+    const glint = this.add.image(tx, ty - 2, 'glow').setTint(0xfff0a0).setScale(0.8).setDepth(ty - 1).setAlpha(0);
+    this.tweens.add({ targets: glint, alpha: 0.9, scale: 1.6, duration: 500, delay: 600, yoyo: true, onComplete: () => glint.destroy() });
+    Sfx.rustle(0, 0.25);
+    this.papers.push(p);
+    if (!this.paperToast) {
+      this.paperToast = true;
+      Overlay.bubble('elsie', '*hm?*', 'thought', 1800);
+      Overlay.toast(CONTENT.clueStone.paperDrop, 3000);
+    }
   }
 
   /** The dirty-dogs hint: once every listed dog is washed, the sink glows. */
@@ -953,6 +975,8 @@ export class BackyardScene extends Phaser.Scene {
     this.updateBirds();
     this.objects.update(dt);
     this.yardDogs.update(dt);
+    const eb = WorldManager.toScreen(this, this.player.x, this.player.y - 30);
+    Overlay.placeBubble('elsie', eb.x, eb.y);
 
     // Marchello's sweater: on him (dirty or clean), or in her hands on the way to the washing machine
     const sw = QuestManager.currentStep();
@@ -971,20 +995,12 @@ export class BackyardScene extends Phaser.Scene {
       this.sweater.setVisible(true);
     } else this.sweater.setVisible(false);
 
-    // papers fall out of her pockets as she walks
+    // papers fall out of her pockets as she walks (the first one soon after she's back)
     if (sw && sw.ready && sw.step.hint?.kind === 'papers' && this.ready && !Overlay.isOpen()) {
-      if (this.player.moving) this.paperTimer -= dt;
+      this.paperTimer -= this.player.moving ? dt : this.papers.length === 0 ? dt * 0.6 : 0;
       if (this.paperTimer <= 0) {
-        this.paperTimer = 7000;
-        if (this.papers.length < 6) {
-          const p = this.add.image(this.player.x - 6, this.player.y - 12, 'yard-hint-note').setScale(0.7).setDepth(this.player.y - 1).setAngle(Phaser.Math.Between(-30, 30));
-          this.tweens.add({ targets: p, y: this.player.y + 2, angle: p.angle + Phaser.Math.Between(-90, 90), duration: 600, ease: 'Bounce.easeOut' });
-          this.papers.push(p);
-          if (!this.paperToast) {
-            this.paperToast = true;
-            Overlay.toast(CONTENT.clueStone.paperDrop, 3000);
-          }
-        }
+        this.paperTimer = 5000;
+        if (this.papers.length < 8) this.dropPaper();
       }
     } else if (this.papers.length && !(sw && sw.ready && sw.step.hint?.kind === 'papers')) {
       this.papers.forEach((p) => p.destroy());

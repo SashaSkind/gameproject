@@ -656,3 +656,13 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .polaroid { display: table; margin: 0 auto; }
 .polaroid .polaroid-caption { display: table-caption; caption-side: bottom; background: #fff; padding: 8px 14px 12px; text-align: center; }
 .update-btn { position: fixed !important; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 300; background: #5aa66b !important; color: #fff !important; }
+/* Everglades closing-time clock */
+.closing-clock {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40;
+  font-family: 'Pixelify Sans', monospace; font-size: 24px; font-weight: 700; color: #2b2118;
+  background: #fff4d8; border: 4px solid #3b2a1e; border-radius: 6px; padding: 4px 16px; box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+.closing-clock.late { background: #ffd0c0; color: #b9492f; animation: clockpulse 1s ease-in-out infinite; }
+@keyframes clockpulse { 50% { transform: translateX(-50%) scale(1.06); } }
+@media (max-width: 600px) { .closing-clock { top: 150px; font-size: 18px; } }
+.polaroid img { max-width: min(500px, 74vw); max-height: 58vh; }

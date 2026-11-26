@@ -48,6 +48,8 @@ export const PHOTOS: Record<string, TripPhoto[]> = {
   'boise:behind': [P('bo-perrine', 'Jun 22 · Perrine Coulee Falls', 'Behind the waterfall.'), P('bo-cave-selfie', 'Jun 22 · Perrine Coulee Falls', 'In the cave behind it.')],
   'boise:blueheart': [P('bo-kayak', 'Jun 22 · Thousand Springs', 'Kayaking past the springs.'), P('bo-blueheart', 'Jun 22 · Blue Heart Springs', 'Clear turquoise water.')],
 
+  // ---- Florida (Aug 2025): no photos in the folder yet. Put the real alligator photo here when there is one, e.g.
+  // 'florida:gator': [P('fl-gator', 'Aug 2025 · The Everglades', 'The real alligator.')],
   // ---- Montenegro (Jul 25 to Aug 6, 2025) ----
   'mne:dog': [P('mn-dog', 'Jul 31 · Bobotov Kuk', 'The dog.')],
   'mne:fog': [P('mn-fog', 'Jul 31 · Bobotov Kuk', 'The foggy start.')],

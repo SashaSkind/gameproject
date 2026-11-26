@@ -325,7 +325,7 @@ export const CONTENT = {
     },
     gateWave: '*waves you in*',
     gateLabel: 'the man at the gate',
-    howTo: 'Walk the path and look closer at anything in the water (E). Find one whole alligator before closing.',
+    howTo: 'Walk the path and look closer at anything in the water (E). Find one whole alligator and take a selfie with it before the park closes.',
     eyes: 'Eyes! Just eyes.',
     tail: 'A tail! Just a tail.',
     heron: 'A heron. Not an alligator.',
@@ -334,6 +334,10 @@ export const CONTENT = {
     himExcited: ['*SO excited*', 'alligators!!', '*points at everything*'],
     elsieExcited: '*excited too (a bit less)*',
     full: 'A whole alligator, right there in the water!',
+    selfieGoal: 'Now the real goal: a selfie with it. Get close (but not too close) and take the picture before the park closes!',
+    selfieLabel: 'Take a selfie with the alligator',
+    selfieTitle: 'Selfie with an alligator',
+    selfieCaption: 'The two of them, and one whole alligator.',
     turnBack: 'Turn back to the gate.',
     closing: 'Closing time!',
     endCard: 'Eyes, a couple of tails, and one whole alligator. Then back to the gate.',
@@ -411,7 +415,7 @@ export const CONTENT = {
    * The Half Dome cables were scary. Lines below are written for the game (PLACEHOLDER tone).
    */
   yosemite: {
-    introCard: { title: 'Yosemite', text: 'August 2025, Upper Pines Campground. The goal of the whole trip: see a bear.' },
+    introCard: { title: 'Yosemite', text: 'August 2025, Upper Pines Campground, in the F-150 with the pop-up camper. The goal of the whole trip: see a bear.' },
     truckBear: 'Bear spotted! (In the back of a ranger\'s truck. It counts. Technically.)',
     /** Game-written: something rustling in the trees after the warning. Nobody actually sees a bear. */
     rustle: 'Something rustles in the trees over there...',
@@ -422,7 +426,7 @@ export const CONTENT = {
     heyBear: 'HEY BEAR!',
     campers: ['hey bear!', 'HEY BEAR!', 'hey beeeear!', 'hey bear! (lol)'],
     bearCounter: 'Bears seen',
-    sleep: 'Crawl into the tent',
+    sleep: 'Climb into the pop-up camper',
     morning: 'August 22. Half Dome day.',
     cablesIntro: 'The cables. Alternate A and D (or tap left and right) to pull yourself up. Rest on the wooden boards. Don\'t look down.',
     lookDown: "don't look down. don't look down.",

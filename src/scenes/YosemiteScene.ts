@@ -209,7 +209,9 @@ export class YosemiteScene extends Phaser.Scene {
     this.add.text(W / 2, 22, 'Upper Pines Campground', { fontFamily: 'Baloo 2', fontSize: '24px', color: '#d8c8a0', stroke: '#111', strokeThickness: 4 }).setOrigin(0.5).setScale(0.45).setDepth(50);
 
     // our site: tent, table, bear box, campfire
-    this.add.image(SITE.x + 60, SITE.y - 30, 'tent').setOrigin(0.5, 0.9).setDepth(SITE.y - 30);
+    // their white F-150 with the pop-up camper (not a tent), and a warm light inside
+    this.add.image(SITE.x + 62, SITE.y - 36, 'truck-popup').setOrigin(0.5, 0.6).setDepth(SITE.y - 30).setScale(1.25);
+    this.campLights.push({ x: SITE.x + 62, y: SITE.y - 36, r: 34 });
     this.add.image(SITE.x - 45, SITE.y - 34, 'table-picnic').setDepth(SITE.y - 34);
     this.add.image(SITE.x + 20, SITE.y + 38, 'bearbox').setDepth(SITE.y + 38);
     this.fire = this.add.image(SITE.x, SITE.y, 'campfire').setDepth(SITE.y);

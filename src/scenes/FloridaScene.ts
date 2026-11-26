@@ -8,6 +8,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { InventoryManager } from '../systems/InventoryManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { showPhotos } from '../systems/Photos';
 
 /**
  * Bonus chapter: the Everglades, right before closing. The man at the gate lets them in; they hurry up the asphalt
@@ -21,7 +22,8 @@ const H = 1400;
 const PATH = { x: 186, y: 96, w: 28, h: 1290 };
 const LOT = { x: 20, y: 1328, w: 360, h: 62 };
 const GATE_Y = 1290;
-const CLOSING_MS = 120000;
+/** A little under two minutes until closing. */
+const CLOSING_MS = 105000;
 
 type Kind = 'eyes' | 'tail' | 'heron' | 'turtle' | 'gator';
 interface Spot {
@@ -46,7 +48,7 @@ const SPOTS: Array<{ kind: Kind; x: number; y: number }> = [
   { kind: 'gator', x: 140, y: 200 },
 ];
 
-type Phase = 'gate' | 'walk' | 'back' | 'done';
+type Phase = 'gate' | 'walk' | 'selfie' | 'back' | 'done';
 
 export class FloridaScene extends Phaser.Scene {
   private player!: Player;
@@ -59,6 +61,10 @@ export class FloridaScene extends Phaser.Scene {
   private clock = CLOSING_MS;
   private partials = 0;
   private closedToast = false;
+  private clockEl: HTMLElement | null = null;
+  private gator: Spot | null = null;
+  /** Standing still for the selfie (he stays where he is put). */
+  private posing = false;
 
   constructor() {
     super('Florida');
@@ -123,6 +129,14 @@ export class FloridaScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.fadeIn(800, 0, 0, 0);
+    // a big closing-time clock at the top
+    this.clockEl = document.createElement('div');
+    this.clockEl.className = 'closing-clock hidden';
+    Overlay.root.appendChild(this.clockEl);
+    this.events.once('shutdown', () => {
+      this.clockEl?.remove();
+      this.clockEl = null;
+    });
     Sfx.loop('creek', 0.25);
     Sfx.music('day');
     void this.intro();
@@ -187,12 +201,63 @@ export class FloridaScene extends Phaser.Scene {
     this.cameras.main.pan(s.x + 30, s.y, 900, 'Sine.easeInOut');
     this.himExcited();
     this.time.delayedCall(900, () => Overlay.bubble('elsie', f.elsieExcited, 'thought', 2600));
-    this.tweens.add({ targets: s.img, x: s.x - 30, duration: 6000, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: s.img, x: s.x - 18, duration: 9000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
     await new Promise((r) => this.time.delayedCall(2600, r));
-    await Overlay.card({ title: 'A whole alligator!', text: f.full, button: 'Turn back' });
-    InventoryManager.add('everglades-gator');
+    await Overlay.card({ title: 'A whole alligator!', text: f.full, after: f.selfieGoal, button: 'Get the selfie' });
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.gator = s;
+    this.phase = 'selfie';
+    this.interactables.push({
+      x: s.x + 30,
+      y: s.y,
+      radius: 110,
+      label: () => (this.phase === 'selfie' ? f.selfieLabel : null),
+      action: () => this.selfie(),
+    });
+    this.ready = true;
+  }
+
+  /** The selfie with the alligator: the two of them, the gator behind, a flash, and the picture. */
+  private async selfie(): Promise<void> {
+    if (this.phase !== 'selfie' || !this.gator) return;
+    this.ready = false;
     this.phase = 'back';
+    this.player.setVelocity(0, 0);
+    const f = CONTENT.florida;
+    // pose: side by side on the path, facing the camera, the gator in the water behind them
+    this.posing = true;
+    this.player.setPosition(194, this.gator.y + 26);
+    this.him.warp(210, this.gator.y + 26);
+    this.player.animate(0, 0, 16);
+    this.player.setTexture('elsie-down-0');
+    this.him.setTexture('him-down-0');
+    this.cameras.main.stopFollow();
+    this.cameras.main.pan(this.gator.x + 50, this.gator.y + 10, 500, 'Sine.easeInOut');
+    Overlay.bubble('him', '*so excited*', 'say', 1500);
+    await new Promise((r) => this.time.delayedCall(1100, r));
+    Overlay.clearBubbles();
+    await new Promise((r) => this.time.delayedCall(60, r));
+    // take the picture of the game screen
+    const shot = await new Promise<string | null>((resolve) => {
+      try {
+        // the middle of the screen, a little wider than tall, like a phone photo
+        const cw = this.scale.width;
+        const ch = this.scale.height;
+        const h = Math.round(ch * 0.8);
+        const w = Math.min(cw, Math.round(h * 1.25));
+        this.game.renderer.snapshotArea(Math.round((cw - w) / 2), Math.round((ch - h) / 2), w, h, (img) => resolve(img instanceof HTMLImageElement ? img.src : null));
+      } catch {
+        resolve(null);
+      }
+    });
+    Sfx.pop();
+    this.cameras.main.flash(300, 255, 255, 255);
+    await new Promise((r) => this.time.delayedCall(450, r));
+    InventoryManager.add('everglades-gator');
+    if (shot) await Overlay.reader({ title: f.selfieTitle, text: '', style: 'photo', image: shot, caption: f.selfieCaption });
+    await showPhotos('florida:gator');
+    this.posing = false;
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     Overlay.toast(f.turnBack, 2600);
     this.ready = true;
   }
@@ -215,6 +280,8 @@ export class FloridaScene extends Phaser.Scene {
       this.player.setPosition(200, next.y + 10);
       this.him.warp(196, next.y + 26);
       void this.look(next);
+    } else if (this.phase === 'selfie') {
+      void this.selfie();
     } else if (this.phase === 'back') {
       this.player.setPosition(200, GATE_Y + 50);
       this.him.warp(196, GATE_Y + 40);
@@ -231,7 +298,7 @@ export class FloridaScene extends Phaser.Scene {
       if (this.walkable(x, this.player.y)) this.player.setX(x);
       else this.player.setPosition(prev.x, prev.y);
     }
-    this.him.follow(this.player, dt);
+    if (!this.posing) this.him.follow(this.player, dt);
     this.gateMan.setDepth(this.gateMan.y);
 
     // the whole alligator only shows up near the end of the path
@@ -241,7 +308,7 @@ export class FloridaScene extends Phaser.Scene {
       this.tweens.add({ targets: gator.img, alpha: 1, duration: 1200 });
     }
 
-    if (this.phase === 'walk' && this.ready && !Overlay.isOpen()) {
+    if ((this.phase === 'walk' || this.phase === 'selfie') && this.ready && !Overlay.isOpen()) {
       this.clock = Math.max(0, this.clock - dt);
       if (this.clock === 0 && !this.closedToast) {
         this.closedToast = true;
@@ -260,12 +327,24 @@ export class FloridaScene extends Phaser.Scene {
     place('gate', this.gateMan.x, this.gateMan.y - 30);
 
     const secs = Math.ceil(this.clock / 1000);
+    if (this.clockEl) {
+      const counting = this.phase === 'walk' || this.phase === 'selfie';
+      this.clockEl.classList.toggle('hidden', !counting);
+      this.clockEl.classList.toggle('late', secs <= 30);
+      const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+      if (this.clockEl.dataset.t !== t) {
+        this.clockEl.dataset.t = t;
+        this.clockEl.textContent = secs > 0 ? `⏰ Park closes in ${t}` : '⏰ Closing time!';
+      }
+    }
     Overlay.setObjective(
       this.phase === 'walk'
-        ? `Find a whole alligator. Closing in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · seen: ${this.partials} eyes and tails`
-        : this.phase === 'back'
-          ? 'Back to the gate.'
-          : null,
+        ? `Find a whole alligator and take a selfie with it. Seen so far: ${this.partials} eyes and tails`
+        : this.phase === 'selfie'
+          ? 'Get close and take a selfie with the alligator!'
+          : this.phase === 'back'
+            ? 'Back to the gate.'
+            : null,
     );
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
       Overlay.setPrompt(null);

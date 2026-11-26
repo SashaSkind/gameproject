@@ -658,6 +658,21 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x222222).fillRect(0, 10, 2, 8).fillRect(26, 10, 2, 8).fillRect(0, 38, 2, 8).fillRect(26, 38, 2, 8);
     g.fillStyle(0xfff4c2).fillRect(4, 1, 5, 2).fillRect(19, 1, 5, 2);
   });
+  // Yosemite: the white F-150 with its pop-up camper popped up for the night (top-down, facing up)
+  gen(scene, 'truck-popup', 40, 64, (g) => {
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(6, 6, 32, 56, 6);
+    g.fillStyle(0xe8e8e4).fillRoundedRect(5, 2, 28, 56, 6);
+    g.fillStyle(0x2f3a46).fillRoundedRect(8, 9, 22, 8, 2);
+    g.fillStyle(0xfff4c2).fillRect(8, 2, 5, 2).fillRect(25, 2, 5, 2);
+    g.fillStyle(0x222222).fillRect(3, 11, 2, 9).fillRect(33, 11, 2, 9).fillRect(3, 42, 2, 9).fillRect(33, 42, 2, 9);
+    // the popped-up canvas sides, a bit wider than the bed, under the black roof
+    g.fillStyle(0xc8b890).fillRoundedRect(2, 19, 34, 42, 3);
+    g.fillStyle(0xb0a078);
+    for (let y = 23; y < 60; y += 6) g.fillRect(2, y, 34, 1);
+    g.fillStyle(0x2a2a2e).fillRoundedRect(5, 21, 28, 38, 3);
+    g.fillStyle(0x3a3a40).fillRect(7, 23, 24, 2);
+    g.fillStyle(0xffd88a).fillRect(3, 32, 2, 8).fillRect(33, 32, 2, 8);
+  });
   gen(scene, 'pin', 14, 20, (g) => {
     g.fillStyle(0x000000, 0.25).fillEllipse(7, 19, 8, 3);
     g.fillStyle(0xe0503a).fillCircle(7, 6, 6).fillTriangle(2, 8, 12, 8, 7, 18);
