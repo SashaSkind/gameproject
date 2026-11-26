@@ -29,6 +29,14 @@ class OverlayImpl {
   /** Set by Ctrl+Shift+K outside a code screen: the next menu opens with the hidden override row showing. */
   private revealStuck = false;
   private bagBtn!: HTMLButtonElement;
+  private starBtn!: HTMLButtonElement;
+  /** What the star shop can do in the scene that's running (set by main.ts). */
+  shopHooks: {
+    hint: () => Promise<boolean> | boolean;
+    treats: (() => boolean) | null;
+    skip: (() => boolean) | null;
+    inYard: () => boolean;
+  } | null = null;
   private powerEl!: HTMLElement;
   private holdEl!: HTMLElement;
   private starEl!: HTMLElement;
@@ -65,6 +73,10 @@ class OverlayImpl {
     root.appendChild(this.objectiveEl);
 
     const hud = el('div', 'hud');
+    this.starBtn = el('button', 'btn small secondary star-btn hidden');
+    this.starBtn.title = 'Star shop';
+    this.starBtn.addEventListener('click', () => void this.starShop());
+    hud.appendChild(this.starBtn);
     this.bagBtn = el('button', 'btn small secondary', 'Bag');
     this.bagBtn.addEventListener('click', () => void this.bag());
     hud.appendChild(this.bagBtn);
@@ -372,18 +384,102 @@ class OverlayImpl {
     this.holdEl.classList.remove('hidden');
   }
 
-  /** Golden-star counter in the corner (hidden until the first one). */
-  setStars(n: number, total: number): void {
-    if (n <= 0) {
-      this.starEl.classList.add('hidden');
-      return;
-    }
-    this.starEl.innerHTML = '';
+  /** Golden-star counter (it opens the star shop). Hidden until she has had a star. */
+  refreshStars(): void {
+    const n = InventoryManager.count('star');
+    const ever = n > 0 || InventoryManager.count('starFound') > 0 || InventoryManager.count('starEarned') > 0;
+    this.starBtn.classList.toggle('hidden', !ever);
+    this.starBtn.innerHTML = '';
     const img = el('img');
     img.src = this.icon('star');
     img.alt = '';
-    this.starEl.append(img, document.createTextNode(` ${n} / ${total}`));
-    this.starEl.classList.remove('hidden');
+    this.starBtn.append(img, document.createTextNode(` ${n}`));
+    this.starEl.classList.add('hidden');
+  }
+
+  /** Kept for older callers. */
+  setStars(_n: number, _total: number): void {
+    this.refreshStars();
+  }
+
+  /** Spend golden stars on hints, treats or a skip. */
+  async starShop(): Promise<void> {
+    if (this.isOpen()) return;
+    const S = CONTENT.starShop;
+    const hooks = this.shopHooks;
+    const inYard = hooks?.inYard() ?? true;
+    const cur = QuestManager.currentStep();
+    const sashaText = cur && cur.ready && cur.step.code ? cur.step.sashaHint : QuestManager.has('code2') && !QuestManager.has('code3') && QuestManager.has('halfwaySeen') ? CONTENT.finale.sashaHint : null;
+    type Item = { id: string; name: string; cost: number; desc: string; ok: boolean };
+    const items: Item[] = [
+      { id: 'hint', name: S.hint.name, cost: S.hint.cost, desc: inYard ? 'Shows you what to do next.' : 'A tip (or a little help) for this game.', ok: true },
+      { id: 'sasha', name: S.sasha.name, cost: S.sasha.cost, desc: sashaText ? S.sasha.desc : S.noSasha, ok: !!sashaText },
+    ];
+    if (inYard && hooks?.treats) items.push({ id: 'treats', name: S.treats.name, cost: S.treats.cost, desc: S.treats.desc, ok: true });
+    if (!inYard && hooks?.skip) items.push({ id: 'skip', name: S.skip.name, cost: S.skip.cost, desc: S.skip.desc, ok: true });
+
+    this.begin();
+    const pick = await new Promise<Item | null>((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card shop');
+      card.appendChild(el('h2', '', S.title));
+      const bal = el('p', 'shop-balance');
+      const star = el('img');
+      star.src = this.icon('star');
+      star.alt = '';
+      bal.append(star, document.createTextNode(` You have ${InventoryManager.count('star')}`));
+      card.append(bal, el('p', 'shop-intro', S.intro));
+      const list = el('div', 'shop-list');
+      for (const it of items) {
+        const b = el('button', 'btn secondary shop-item');
+        b.type = 'button';
+        const afford = InventoryManager.count('star') >= it.cost;
+        b.disabled = !it.ok || !afford;
+        const cost = el('span', 'shop-cost', `${it.cost} ⭐`);
+        const txt = el('span', 'shop-text');
+        txt.append(el('b', '', it.name), el('small', '', !afford && it.ok ? S.notEnough : it.desc));
+        b.append(cost, txt);
+        b.addEventListener('click', () => done(it));
+        list.appendChild(b);
+      }
+      card.appendChild(list);
+      const row = el('div', 'row');
+      const close = el('button', 'btn', 'Close');
+      close.addEventListener('click', () => done(null));
+      row.appendChild(close);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'Escape') done(null);
+      };
+      const done = (v: Item | null) => {
+        window.removeEventListener('keydown', onKey);
+        unskip();
+        back.remove();
+        resolve(v);
+      };
+      const unskip = this.pushSkip(() => done(null));
+      setTimeout(() => window.addEventListener('keydown', onKey), 100);
+    });
+    this.end();
+    if (!pick) return;
+    if (InventoryManager.count('star') < pick.cost) return;
+    let used = true;
+    if (pick.id === 'sasha' && sashaText) {
+      await this.card({ title: `${S.sashaName}'s hint`, riddle: sashaText, button: 'Thanks!' });
+    } else if (pick.id === 'hint') {
+      used = !!(await (hooks?.hint() ?? false));
+    } else if (pick.id === 'treats') {
+      used = hooks?.treats?.() ?? false;
+    } else if (pick.id === 'skip') {
+      used = hooks?.skip?.() ?? false;
+    }
+    if (used) {
+      InventoryManager.addCount('star', -pick.cost);
+      Sfx.twinkle(1.2);
+      this.refreshStars();
+    }
   }
 
   /** Full-screen reader for notes, letters and photos. */

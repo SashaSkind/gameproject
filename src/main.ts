@@ -20,6 +20,7 @@ import { Overlay } from './ui/Overlay';
 import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
 import { Sfx } from './systems/Sfx';
+import { CONTENT } from './config/content';
 
 const ui = document.getElementById('ui')!;
 // Open the game with ?reset to wipe progress (handy for test runs).
@@ -81,6 +82,32 @@ Overlay.onGoHome = () => {
   Sfx.stopAll();
   running.forEach((s) => game.scene.stop(s.scene.key));
   game.scene.start('Backyard', { from: 'stuck' });
+};
+
+// The star shop asks the running scene for its hint / treats / skip.
+type ShopScene = Phaser.Scene & { starHint?: () => Promise<boolean> | boolean; starTreats?: () => boolean; qaSkip?: () => void };
+const topScene = (): ShopScene | null => {
+  const scenes = game.scene.getScenes(true) as ShopScene[];
+  return scenes[scenes.length - 1] ?? null;
+};
+Overlay.shopHooks = {
+  inYard: () => topScene()?.scene.key === 'Backyard',
+  hint: async () => {
+    const s = topScene();
+    if (!s) return false;
+    if (s.starHint) return s.starHint();
+    const tip = CONTENT.starShop.tips[s.scene.key];
+    if (!tip) return false;
+    await Overlay.card({ title: CONTENT.starShop.hint.name, text: tip, button: 'OK' });
+    return true;
+  },
+  treats: () => topScene()?.starTreats?.() ?? false,
+  skip: () => {
+    const s = topScene();
+    if (!s?.qaSkip) return false;
+    s.qaSkip();
+    return true;
+  },
 };
 
 // Handy for testing in the browser console.

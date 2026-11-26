@@ -620,3 +620,17 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .range-board ol { display: inline-block; text-align: left; }
 .bear-hud.pop { animation: bearpop .6s ease-out; }
 @keyframes bearpop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Star shop */
+.star-btn { display: inline-flex; align-items: center; gap: 4px; }
+.star-btn img { width: 16px; height: 16px; image-rendering: pixelated; }
+.card.shop { max-width: 460px; }
+.shop-balance { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; margin: 0; }
+.shop-balance img { width: 22px; height: 22px; image-rendering: pixelated; }
+.shop-intro { font-size: 14px; opacity: .75; margin-top: 4px; }
+.shop-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.shop-item { display: flex; align-items: center; gap: 12px; text-align: left; }
+.shop-item[disabled] { opacity: .5; cursor: default; }
+.shop-cost { flex: none; font-weight: 700; min-width: 48px; }
+.shop-text { display: flex; flex-direction: column; }
+.shop-text small { font-size: 13px; opacity: .8; font-family: 'Nunito', sans-serif; letter-spacing: 0; }

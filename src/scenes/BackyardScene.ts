@@ -159,6 +159,17 @@ export class BackyardScene extends Phaser.Scene {
     } else if (data.title) {
       Overlay.toast(QuestManager.objective(), 5000);
     }
+    // a golden star for every chapter won
+    for (const st of CONTENT.hunt) {
+      if (st.id === 'gate' || !QuestManager.isDone(st.id) || QuestManager.has(`starWon-${st.id}`)) continue;
+      QuestManager.set(`starWon-${st.id}`);
+      InventoryManager.addCount('star');
+      InventoryManager.addCount('starEarned');
+      Overlay.refreshStars();
+      Sfx.twinkle(1.3);
+      Overlay.toast(CONTENT.starShop.reward(QuestManager.chapterTitle(st.id)), 4200);
+      await new Promise((r) => this.time.delayedCall(1400, r));
+    }
     // a chapter that needs no envelope opens the next portal by itself
     for (const step of QuestManager.autoOpen()) await this.showUnlock(step);
     // just won a chapter: the next hint is waiting by the clue stone
@@ -521,6 +532,46 @@ export class BackyardScene extends Phaser.Scene {
       return;
     }
     await Overlay.dialogue(CONTENT.gate.lockedEarly);
+  }
+
+  /** Star shop: "a hint for this game" in the yard shows what to do next (the camera goes to look). */
+  async starHint(): Promise<boolean> {
+    const cur = QuestManager.currentStep();
+    const playing = QuestManager.playing();
+    let at: { x: number; y: number } | null = null;
+    if (cur && cur.index === 0 && !QuestManager.has('talkedMarchello')) {
+      const m = this.dogs.find((d) => d.dogName === 'Marchello');
+      if (m) at = { x: m.x, y: m.y };
+    } else if (playing) {
+      const p = this.portals.get(playing.id);
+      if (p) at = { x: p.x, y: p.y };
+    } else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
+    else at = { x: GATE_X, y: WALL_Y };
+    Overlay.toast(QuestManager.objective(), 4200);
+    if (!at) return true;
+    this.ready = false;
+    this.cameras.main.stopFollow();
+    this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
+    await new Promise((r) => this.time.delayedCall(950, r));
+    const ring = this.add.image(at.x, at.y - 10, 'glow').setTint(0xffe08a).setDepth(6000).setScale(1);
+    this.tweens.add({ targets: ring, scale: 4, alpha: 0, duration: 900, repeat: 1, onComplete: () => ring.destroy() });
+    await new Promise((r) => this.time.delayedCall(1700, r));
+    this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut');
+    await new Promise((r) => this.time.delayedCall(720, r));
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.ready = true;
+    return true;
+  }
+
+  /** Star shop: a handful of treats. */
+  starTreats(): boolean {
+    if (this.yardDogs.hand?.kind === 'toy') {
+      Overlay.toast('Put the toy down first (Q).', 2200);
+      return false;
+    }
+    this.yardDogs.hand = { kind: 'treats', n: 5 };
+    Overlay.toast('You have treats! The dogs can smell them...', 2600);
+    return true;
   }
 
   /** TEMP QA skip (and the hidden "I'm stuck" override): do the next story step from the yard. */

@@ -73,7 +73,7 @@ export class ObjectManager {
       if (def.kind === 'pickup' && this.isDone(def)) img.setVisible(false);
     }
     this.refreshVisibility(false);
-    Overlay.setStars(InventoryManager.count('star'), STAR_TOTAL);
+    Overlay.refreshStars();
   }
 
   private state(id: string): string | undefined {
@@ -249,8 +249,10 @@ export class ObjectManager {
       const it = ITEMS[g];
       if (!it) continue;
       if (it.collectible) {
-        const n = InventoryManager.addCount(g);
-        Overlay.setStars(InventoryManager.count('star'), STAR_TOTAL);
+        InventoryManager.addCount(g);
+        // stars: the balance can be spent in the star shop; `starFound` counts the hidden ones found
+        const n = g === 'star' ? InventoryManager.addCount('starFound') : InventoryManager.count(g);
+        Overlay.refreshStars();
         await Overlay.itemGet(g, n);
         if (g === 'star' && n === STAR_TOTAL && LETTERS[STAR_LETTER]) {
           Overlay.confetti(90);

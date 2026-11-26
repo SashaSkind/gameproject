@@ -13,7 +13,8 @@ export type Flag =
   | 'code3'
   | 'finished'
   | `open-${string}`
-  | `hintSeen-${string}`;
+  | `hintSeen-${string}`
+  | `starWon-${string}`;
 
 export type CodeId = 'code3';
 export type HuntStep = (typeof CONTENT.hunt)[number];

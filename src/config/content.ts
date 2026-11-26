@@ -18,20 +18,21 @@ export const CONTENT = {
    *  - then the step's portal appears in the yard (the last step opens the gate down to the creek instead).
    * Step 1's envelope is on the real Marchello's collar. Set `code: ''` for a step with no envelope:
    * its portal then just appears when the previous chapter is won.
+   * `sashaHint` is a bigger hint she can buy for 2 stars in the star shop.
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
   hunt: [
-    { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar." },
-    { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.' },
-    { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.' },
-    { id: 'river', code: 'MALIBU', clue: 'PLACEHOLDER CLUE 4: where envelope 4 is hidden.' },
-    { id: 'boise', code: 'BUSTER', clue: 'PLACEHOLDER CLUE 5: where envelope 5 is hidden.' },
-    { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.' },
-    { id: 'florida', code: 'GATOR', clue: 'PLACEHOLDER CLUE 7: where envelope 7 is hidden.' },
-    { id: 'yosemite', code: 'HEYBEAR', clue: 'PLACEHOLDER CLUE 8: where envelope 8 is hidden.' },
-    { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.' },
-    { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.' },
-  ] as Array<{ id: string; code: string; clue: string }>,
+    { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar.", sashaHint: "It's on the real Marchello's collar. Go find the dog!" },
+    { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 2.' },
+    { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 3.' },
+    { id: 'river', code: 'MALIBU', clue: 'PLACEHOLDER CLUE 4: where envelope 4 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 4.' },
+    { id: 'boise', code: 'BUSTER', clue: 'PLACEHOLDER CLUE 5: where envelope 5 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 5.' },
+    { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 6.' },
+    { id: 'florida', code: 'GATOR', clue: 'PLACEHOLDER CLUE 7: where envelope 7 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 7.' },
+    { id: 'yosemite', code: 'HEYBEAR', clue: 'PLACEHOLDER CLUE 8: where envelope 8 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 8.' },
+    { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
+    { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {
@@ -400,6 +401,41 @@ export const CONTENT = {
   },
 
   /** The clue stone on the patio, where she enters each envelope's code. */
+  /**
+   * The star shop: tap the star counter (top right). Stars come from hidden golden stars and from winning chapters.
+   */
+  starShop: {
+    title: 'Star shop',
+    intro: 'Golden stars come from hidden spots in the yard and from winning each chapter.',
+    sashaName: 'Sasha',
+    hint: { name: 'A hint for this game', cost: 1 },
+    sasha: { name: 'A hint from Sasha', cost: 2, desc: 'A bigger hint about where the next real envelope is.' },
+    treats: { name: 'Treats for the dogs', cost: 1, desc: 'A handful of treats. The dogs will notice.' },
+    skip: { name: 'Skip this challenge', cost: 3, desc: 'Jump ahead one step in this chapter.' },
+    notEnough: 'Not enough stars yet. Find more golden stars, or win a chapter!',
+    noSasha: 'There is no envelope to look for right now.',
+    reward: (title: string) => `+1 golden star for winning ${title}! Spend stars in the star shop (tap the star counter).`,
+    /** The "hint for this game" when the game has no special one: a tip for each place. */
+    tips: {
+      Backyard: 'Follow the camera: it shows what to do next.',
+      Pogonip: 'Stay right next to him: the light grows and the eyes back off. The meadow is to the east, past the forest.',
+      Sky: 'One constellation, drawn for you.',
+      CreekFinale: 'Walk down the steps through the openings in each wall. The dogs are hiding near the path.',
+      Ucsc: 'Unpack everything in the box first. Then someone knocks.',
+      River: 'Talk to him on the dock first. Then climb aboard the boat at the end of the dock.',
+      Wakesurf: 'Small taps beat big ones. Keep the white arrow in the green, and hold W (or up) to stay in the pocket.',
+      Oregon: 'Drive to the highlighted pin. Only the next stop shows on the map.',
+      Boise: 'The phone is on the coffee table. Buster wants out now and then: the door is on the left.',
+      Range: 'Wait for the target to slow down at the end of its swing, then shoot.',
+      Montenegro: 'Follow the dog: he knows the way. At the ropes, press E at the rope.',
+      Florida: 'Eyes and tails are good, but keep walking: the whole alligator is near the end of the path.',
+      Manatees: 'Paddle slowly toward the gray shapes under the water.',
+      Yosemite: 'Talk to the ranger, then shout "hey bear" three times (H or the button), then the tent.',
+      Cables: 'Alternate A and D. When the grip gets low, rest on a wooden board.',
+      SugarBowl: 'Slow down (W) near him when he is stuck and press E. Tuck (S) on open snow, and go through the gates.',
+    } as Record<string, string>,
+  },
+
   /** Shown at the start of the hiking chapters once she has the boots from UCSC. */
   bootsOn: 'Hiking boots from UCSC: on.',
 
@@ -502,6 +538,8 @@ export const CONTENT = {
     },
     bottom: 'The fence by the creek. The dogs all sit down and look at you.',
     /** PLACEHOLDER: he will write the final message himself. */
+    /** Bigger hint for the halfway envelope (2 stars in the star shop). */
+    sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for the last envelope.',
     finalTitle: 'You made it.',
     finalMessage: 'PLACEHOLDER: the final letter goes here.\nEach new line in this text\nappears on the letter one after another.\n\nWrite it in src/config/content.ts (finale.finalMessage).',
     finalCall: 'Now go to the REAL fence by the creek.',

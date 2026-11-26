@@ -37,6 +37,10 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Pixel characters (Elsie from her photo) and dogs with 4-frame walk cycles and head bob.
 - Pixel UI, music box, sound effects, mute toggle, loading screen, title screen, objective tracker, phone layout with a joystick.
 
+### Star shop
+- Golden stars now buy things. Tap the star counter (top right, next to Bag): 1 star = a hint for the game you're in (in stargazing it draws a whole constellation; in the yard the camera shows what to do next; elsewhere a tip), 2 stars = a hint from Sasha about the next real envelope, 1 star = treats for the dogs (yard), 3 stars = skip the current challenge (inside chapters).
+- Stars come from the hidden golden stars in the yard and +1 for every chapter won.
+
 ### Boise, Montenegro, Florida
 - **Boise FaceTime** now matches what happened: he calls Elsie from next to his brother; Elsie answers with Buster and an AI voice; his brother asks how Buster learned to talk and "Buster" says he was struck by lightning. His brother's question is narration, not a made-up quote.
 - **Montenegro (Bobotov Kuk)**, new: Paw Patrol joke the night before; 5:30 am at the parking lot with the black and tan shepherd mix waiting (one floppy ear, no name); he leads the way, chases off goats and hops across the rope section while you climb rope by rope; fog at the top, a sticker on the summit box (keepsake), the fog opens onto a sea of clouds; about halfway down he leaves with another group.
@@ -76,6 +80,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 | Clue 10 and code → opens the gate down to the creek | `hunt[9]` | placeholder, `GATE` |
 | Halfway-down hint and the last code | `finale.halfway.text`, `codes.code3` | placeholder, `CREEK` |
 | The final letter (each new line appears one after another) | `finale.finalMessage` (title: `finale.finalTitle`) | placeholder |
+| "A hint from Sasha" for each envelope (bought for 2 stars in the star shop) | `hunt[1..9].sashaHint`, `finale.sashaHint` | placeholders (envelope 1's is filled) |
 
 Fewer envelopes? Set a step's `code: ''` and that portal just appears when the previous chapter is won (no clue, no envelope).
 After changing codes, print the cards again: https://gameproj.vercel.app/print-envelopes.html (one card per code).

@@ -24,6 +24,7 @@ Everything Elsie reads lives in [`src/config/content.ts`](src/config/content.ts)
 | Dog lines | `dogs`, `marchello`, `dogHints` |
 | Chapter list and dates | `chapters` |
 | Sky date (confirmed Oct 12, 2023) | `sky.night` |
+| Star shop (items, costs, per-game tips) | `starShop`; Sasha's hints: `hunt[].sashaHint`, `finale.sashaHint` |
 | TEMP QA skip button | `qaSkip` (set to `false` before she plays) |
 
 Anything marked `PLACEHOLDER` still needs real text. STATUS.md has the full list.

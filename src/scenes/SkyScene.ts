@@ -489,6 +489,17 @@ export class SkyScene extends Phaser.Scene {
     void this.solveAll();
   }
 
+  /** Star shop: draw one whole constellation. */
+  async starHint(): Promise<boolean> {
+    if (this.finished || this.busy) return false;
+    const c = CONTENT.sky.constellations.find((k) => !this.done.has(k.id));
+    if (!c) return false;
+    for (const [p, q] of c.lines) this.drawn.add(this.edgeKey(p, q));
+    this.redrawLines();
+    void this.complete(c);
+    return true;
+  }
+
   private hint(): void {
     this.hintsUsed++;
     if (this.hintsUsed === 6) this.updatePanel();
