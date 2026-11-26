@@ -58,19 +58,42 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 
 ## Still needed
 
-### From you
-- [ ] The real **envelope codes** (placeholders now: WOOF, STARS, CREEK). After that, reprint the envelopes.
-- [ ] **Riddle 2**, the **halfway clue**, and the **final letter** text (still PLACEHOLDER).
-- [ ] The **companion's name** (shows as "Him" now).
-- [ ] **Letters, notes and photos** for the explore objects (`src/config/objects.ts`, 20 placeholders).
-- [ ] Optional: your own lines for the dogs, family and each bonus chapter (`src/config/content.ts`, 19 placeholders).
-- [ ] Decide whether the GitHub repo should be **private**: the codes and the letter are readable in the source.
+### From you: placeholders to fill (all in `src/config/content.ts` unless noted)
+
+**Must fill before she plays** (otherwise she sees the word PLACEHOLDER):
+
+| What | Where (key) | Now |
+| --- | --- | --- |
+| Envelope 1 code (on Marchello's collar) → opens UCSC | `hunt[0].code` | `WOOF` |
+| Clue 2 (where envelope 2 is hidden) and its code → opens Pogonip | `hunt[1].clue`, `hunt[1].code` | placeholder, `STARS` |
+| Clue 3 and code → opens Oregon | `hunt[2]` | placeholder, `TRUCK` |
+| Clue 4 and code → opens Sacramento River | `hunt[3]` | placeholder, `MALIBU` |
+| Clue 5 and code → opens Boise | `hunt[4]` | placeholder, `BUSTER` |
+| Clue 6 and code → opens Montenegro | `hunt[5]` | placeholder, `GOATS` |
+| Clue 7 and code → opens Florida | `hunt[6]` | placeholder, `GATOR` |
+| Clue 8 and code → opens Yosemite | `hunt[7]` | placeholder, `HEYBEAR` |
+| Clue 9 and code → opens Sugar Bowl | `hunt[8]` | placeholder, `POWDER` |
+| Clue 10 and code → opens the gate down to the creek | `hunt[9]` | placeholder, `GATE` |
+| Halfway-down hint and the last code | `finale.halfway.text`, `codes.code3` | placeholder, `CREEK` |
+| The final letter (each new line appears one after another) | `finale.finalMessage` (title: `finale.finalTitle`) | placeholder |
+
+Fewer envelopes? Set a step's `code: ''` and that portal just appears when the previous chapter is won (no clue, no envelope).
+After changing codes, print the cards again: https://gameproj.vercel.app/print-envelopes.html (one card per code).
+
+**Nice to fill** (fine as is if there's no time):
+- The companion's name: `companionName` (shows as "Him").
+- Dog voice lines: `dogs`, `marchello`, `dogHints`; treat lines in `src/config/objects.ts` (`DOG_TREAT_LINES`).
+- Game-written chapter lines you may want to reword (UCSC chat, Pogonip chatter, River, Boise/Buster, Yosemite, Sugar Bowl, Montenegro, Florida): each chapter's section, with confirmed facts listed in the comment above it.
+- Yard notes are filled with neutral game text now (the three you asked for: "March is a good boy.", "You stink!", "Give March treats!"); edit `LETTERS` in `src/config/objects.ts` if you like.
+
+**Decide:** keep the GitHub repo private? The codes and the letter are readable in the source. (The brief .md is kept out of git.)
 
 ### Before she plays
 - [x] **Deployed to Vercel**: https://gameproj.vercel.app. Redeploy after changes with `npx vercel deploy --prod` (or connect the GitHub repo in Vercel so every push deploys).
 - [ ] After your test run: set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button) and redeploy.
 - [ ] Play it through once on the device she'll use.
-- [ ] Hide envelopes 1 to 3 in the real places.
+- [ ] Hide every envelope in the real places (envelope 1 on Marchello's collar), plus the present by the creek fence.
+- [ ] If something breaks during the hunt: Menu → tap "Paused" 5 times (or Ctrl+Shift+K) → "Skip ahead one step" or "Back to the yard".
 
 ### Nice to have
 - [ ] Florida: a short manatee kayak scene (same trip also had a concert, Miami Beach and the beach in Nokomis).

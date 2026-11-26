@@ -470,10 +470,10 @@ export const CONTENT = {
       June: 'Those eyes? Just June!',
     } as Record<string, string>,
     elsieThoughts: ['eyes again...', 'wait a second...', 'those eyes look familiar', 'hehe'],
-    /** PLACEHOLDER: hint for envelope 3 in the real yard. */
+    /** PLACEHOLDER: hint for the last envelope (halfway down the steps), hidden in the real yard. */
     halfway: {
       title: 'Halfway down',
-      text: 'PLACEHOLDER HINT\n(where envelope 3 is hidden)\nWrite it in src/config/content.ts',
+      text: 'PLACEHOLDER HINT\n(where the last envelope is hidden)\nWrite it in src/config/content.ts',
     },
     bottom: 'The fence by the creek. The dogs all sit down and look at you.',
     /** PLACEHOLDER: he will write the final message himself. */
