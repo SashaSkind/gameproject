@@ -32,7 +32,7 @@ Anything marked `PLACEHOLDER` still needs real text. STATUS.md has the full list
 ## Story flow
 
 The yard starts with no portals. Each chapter's portal appears only when its code goes in at the **clue stone** on the
-patio, in date order (UCSC, Pogonip, Oregon, Sacramento River, Boise, Montenegro, Florida, Yosemite, Sugar Bowl):
+patio, in date order (UCSC, Pogonip, Oregon, Delta, Boise, Montenegro, Florida, Yosemite, Sugar Bowl):
 
 1. Talk to Marchello → envelope 1 on the real Marchello's collar → its code at the clue stone → the UCSC portal rises.
 2. Win the chapter → back in the yard a hint note appears by the clue stone → it says where the next real envelope
@@ -98,7 +98,7 @@ if she plays on the phone she scans with.
 In date order (the lawn portals read left to right, top row then bottom, with dates where confirmed). They all unlock after the finale. Set the matching `bonus.*` entry in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
 
 - **UCSC (move-in week):** decorate her dorm room, answer the knock, get the hiking boots.
-- **Sacramento River:** golden hour at the river house on Georgiana Slough. He jumps off the dock, then wake surfing
+- **Delta:** golden hour at the river house on Georgiana Slough. He jumps off the dock, then wake surfing
   behind the Malibu (everyone falls at least once), then burgers on the deck with Nola and Marchello begging.
 - **Sugar Bowl:** Elsie the expert skis down (tissue box on her status bar: she was sick), he keeps getting stuck in powder
   so she stops and waits, Arkhip cruises along, and the tree run at the bottom gets a scream.

@@ -5,6 +5,7 @@ import { type Interactable, nearestInteractable } from '../entities/Interactable
 import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos } from '../systems/Photos';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
 import { ThrowControl, facingVector, flyArc, landingSpot, throwDistance } from '../systems/Throwing';
@@ -188,6 +189,7 @@ export class BoiseScene extends Phaser.Scene {
     InputManager.enabled = true;
     this.phase = 'drive';
     await Overlay.card({ title: CONTENT.boise.driveCard.title, text: CONTENT.boise.driveCard.text, button: 'Drive' });
+    await showPhotos('boise:kia');
     this.drive();
   }
 

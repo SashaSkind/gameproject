@@ -7,6 +7,7 @@ import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { InventoryManager } from '../systems/InventoryManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos } from '../systems/Photos';
 import { Overlay } from '../ui/Overlay';
 import { MomentRunner } from './oregon/moments';
 
@@ -165,6 +166,7 @@ export class MontenegroScene extends Phaser.Scene {
     const m = CONTENT.montenegro;
     await Overlay.card({ title: m.nightCard.title, text: m.nightCard.text, button: 'Next', night: true });
     await Overlay.card({ title: m.dawnCard.title, text: m.dawnCard.text, button: 'Start hiking' });
+    await showPhotos('mne:fog');
     Overlay.toast(InventoryManager.has('hiking-boots') ? `${m.dogHint} ${CONTENT.bootsOn}` : m.dogHint, 3600);
     this.ready = true;
   }
@@ -230,6 +232,7 @@ export class MontenegroScene extends Phaser.Scene {
     Sfx.bark();
     this.hearts(this.dog.x, this.dog.y - 20);
     await Overlay.dialogue(CONTENT.montenegro.meetDog);
+    await showPhotos('mne:dog');
     Overlay.toast(CONTENT.montenegro.pawPatrol, 3200);
     this.phase = 'up';
     this.dogMode = 'lead';
@@ -309,6 +312,7 @@ export class MontenegroScene extends Phaser.Scene {
     this.time.delayedCall(1200, () => Overlay.toast(m.fogParts, 3500));
     this.cameras.main.pan(BOX.x, BOX.y + 40, 1500, 'Sine.easeInOut');
     await new Promise((r) => this.time.delayedCall(4200, r));
+    await showPhotos('mne:summit');
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.phase = 'down';
     this.dogS = this.nearest(this.dog.x, this.dog.y).s;
@@ -366,10 +370,12 @@ export class MontenegroScene extends Phaser.Scene {
     this.player.setVelocity(0, 0);
     Sfx.chime();
     await Overlay.card({ title: 'Bobotov Kuk', text: CONTENT.montenegro.endCard, button: CONTENT.montenegro.tripTitle });
+    await showPhotos('mne:sign');
     // a bit of everything else from the trip
     Overlay.clearBubbles();
     for (const m of CONTENT.montenegro.trip) {
       await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+      await showPhotos(m.photos);
     }
     WorldManager.go(this, 'Backyard', { from: 'montenegro' }, 900);
   }

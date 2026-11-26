@@ -15,7 +15,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 
 ### Bonus chapters (open after the finale)
 - **UCSC move-in week**: decorate the room, the knock on the door, the hiking boots.
-- **Sacramento River**: river house laid out like the real one (slough to the north, covered slip on the floating dock, ramp, rounded deck, long house, street with palms). The dock jump, the wakesurf mini-game, burgers.
+- **Delta**: river house laid out like the real one (slough to the north, covered slip on the floating dock, ramp, rounded deck, long house, street with palms). The dock jump, the wakesurf mini-game, burgers.
 - **Sugar Bowl**: ski down, wait when he's stuck in the powder, the tree-run scream.
 - **Yosemite**: the "hey bear" night at Upper Pines and the Half Dome cables climb.
 - **Boise**: the talking-Buster FaceTime prank, the blue Kia drive, the paper-target range, burgers.
@@ -47,6 +47,11 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Florida: after the Everglades, a short paddle with manatees (the confirmed kayaking with manatees).
 - Boise: Buster's red-and-black Santa chicken toy, a fireplace.
 
+### Real photos
+- 49 trip photos (Oregon, Boise, Montenegro) show as photo cards right after the moment they belong to (e.g. the rattlesnake photo after the Smith Rock adventure, the mountain dog after meeting him, the summit after the fog parts), and stay in the bag to look at again.
+- Copies only, about 1100 px, every bit of metadata stripped (no GPS). The originals stay in ~/Downloads/photos and are never committed. List and captions: `src/config/photos.ts`.
+- If the GitHub repo is public, these photos become public when you push. The game site is public too.
+
 ### Star shop
 - Golden stars now buy things. Tap the star counter (top right, next to Bag): 1 star = a hint for the game you're in (in stargazing it draws a whole constellation; in the yard the camera shows what to do next; elsewhere a tip), 2 stars = a hint from Sasha about the next real envelope, 1 star = treats for the dogs (yard), 3 stars = skip the current challenge (inside chapters).
 - Stars come from the hidden golden stars in the yard and +1 for every chapter won.
@@ -58,7 +63,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - In `content.ts`, each chapter's comment separates CONFIRMED facts from GAME-WRITTEN parts.
 
 ### Chapter order and sky
-- Chapters in date order: UCSC (Sep 2023), Pogonip (Oct 2023), Sacramento River, Oregon (Aug 2024), Boise, Yosemite (Aug 2025), Sugar Bowl (Dec 2025), Montenegro (July 31), Florida. The lawn portals read left to right, top row then bottom, with dates under the names where confirmed.
+- Chapters in date order: UCSC (Sep 2023), Pogonip (Oct 2023), Delta, Oregon (Aug 2024), Boise, Yosemite (Aug 2025), Sugar Bowl (Dec 2025), Montenegro (July 31), Florida. The lawn portals read left to right, top row then bottom, with dates under the names where confirmed.
 - Pogonip sky: Oct 12, 2023 only. The 2024 option (moon, comet) is removed.
 
 ### Earlier round
@@ -81,7 +86,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 | 1. Envelope on the real Marchello's collar (he sits and tilts his head toward his collar) → opens **UCSC** | `hunt[0]` | `WOOF` |
 | 2. After UCSC, Nola jumps on a sunbed and breaks it ("Fix it!" → the workbench). Hint on the REAL workbench; answer `10/12/2023` in date boxes → opens **Pogonip** | `hunt[1]` | `10122023` |
 | 3. After Pogonip, the dogs pile all their toys in one spot. Hint in the REAL dog toy box; answer `TUNNEL FALLS` → opens **Oregon** | `hunt[2]` | `TUNNELFALLS` |
-| 4. After Oregon, Sonny and June race across the bridge. Note on the REAL pool bridge; answer `ATV` → opens **Sacramento River** | `hunt[3]` | `ATV` |
+| 4. After Oregon, Sonny and June race across the bridge. Note on the REAL pool bridge; answer `ATV` → opens **Delta** | `hunt[3]` | `ATV` |
 | 5. After the River, the treat box glows. Note under the REAL treat box ("Make fluffy friend happy") → give treats to March and Nola → opens **Boise** | `hunt[4]` | (no code) |
 | 6. After Boise, Marchello's sweater is dirty: take it off, wash it in the garage washing machine (it gets dirty again every minute). Note under the REAL washing machine; answer `TARA` → opens **Montenegro** | `hunt[5]` | `TARA` |
 | 7. After Montenegro, Marchello naps on the lounger closest to the house (more dogs pile on every 40 s). Note under the REAL sun lounger; answer `MANATEE` → opens **Florida** | `hunt[6]` | `MANATEE` |

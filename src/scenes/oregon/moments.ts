@@ -440,7 +440,7 @@ const PAINTERS: Record<string, Painter> = {
     d.who(c, 'elsie', 72, y - 4, s, false, 'side');
     for (let i = 0; i < 4; i++) d.disc(c, 56 - i * 5, y + 2 - i, 2 + i, 'rgba(232,200,138,0.7)');
   },
-  acai: (c, s, d) => {
+  oatmeal: (c, s, d) => {
     d.rect(c, 0, 0, PW, PH, '#2a2a2e');
     d.rect(c, 10, 6, 140, 40, '#7ab0d0');
     d.rect(c, 10, 30, 140, 16, '#3d6a8a');
@@ -453,11 +453,12 @@ const PAINTERS: Record<string, Painter> = {
     d.disc(c, 80, 70, 18, '#f4f2ec');
     const left = 1 - s.p;
     if (left > 0) {
-      d.disc(c, 80, 68, 14 * left + 2, '#5a2a5a');
+      d.disc(c, 80, 68, 14 * left + 2, '#d8c098');
       if (left > 0.3) {
-        d.disc(c, 74, 64, 3, '#e8c84a');
-        d.disc(c, 86, 66, 3, '#c8304a');
-        d.disc(c, 80, 72, 3, '#3a7ab8');
+        d.disc(c, 74, 64, 3, '#f2e6a6');
+        d.disc(c, 86, 66, 3, '#f2e6a6');
+        d.disc(c, 80, 72, 2, '#3a4a8a');
+        d.disc(c, 84, 62, 2, '#3a4a8a');
       }
     }
   },

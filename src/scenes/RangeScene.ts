@@ -3,6 +3,7 @@ import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos } from '../systems/Photos';
 import { Overlay } from '../ui/Overlay';
 import { MomentRunner } from './oregon/moments';
 import { InventoryManager } from '../systems/InventoryManager';
@@ -517,13 +518,16 @@ export class RangeScene extends Phaser.Scene {
     Overlay.setObjective(null);
     Overlay.toast(CONTENT.boise.rangeDone, 2500);
     await new Promise((r) => this.time.delayedCall(900, r));
+    await showPhotos('boise:range');
     await Overlay.card({ title: 'Burgers!', text: CONTENT.boise.burgers, button: 'Yum' });
+    await showPhotos('boise:burgers');
     InventoryManager.add('lightning-bolt');
     await Overlay.card({ title: 'Boise', text: CONTENT.boise.endCard, button: CONTENT.boise.tripTitle });
     // a bit more from the trip
     this.moments = new MomentRunner(this);
     for (const m of CONTENT.boise.trip) {
       await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+      await showPhotos(m.photos);
     }
     this.moments = null;
     WorldManager.go(this, 'Backyard', { from: 'boise' }, 900);

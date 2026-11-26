@@ -448,7 +448,8 @@ html, body {
 .reader-letter .reader-text { font-family: 'Caveat', cursive; font-size: 27px; line-height: 1.35; }
 .reader-photo { background: #2b2118; box-shadow: none; border: 0; text-align: center; }
 .polaroid { background: #fff; padding: 14px 14px 10px; display: inline-block; transform: rotate(-1.5deg); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.polaroid img, .polaroid-empty { width: min(420px, 70vw); aspect-ratio: 1; object-fit: cover; display: block; }
+.polaroid-empty { width: min(420px, 70vw); aspect-ratio: 1; display: block; }
+.polaroid img { display: block; width: auto; height: auto; max-width: min(560px, 82vw); max-height: 62vh; }
 .polaroid-empty { background: repeating-linear-gradient(45deg, #e9e4da 0 12px, #f3efe8 12px 24px); display: flex; align-items: center; justify-content: center; color: #8a7a62; font-weight: 700; }
 .polaroid-caption { font-family: 'Caveat', cursive; font-size: 26px; color: #2b2118; padding-top: 8px; }
 .reader-photo .row { justify-content: center; }
@@ -651,3 +652,6 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .slots.tiny { gap: 3px; }
 .slots.tiny .slot { width: 26px; height: 40px; font-size: 20px; border-width: 2px; }
 .slot-sep:empty, .slot-sep { min-width: 10px; text-align: center; }
+/* real photos: the frame hugs the picture, and the caption wraps to its width */
+.polaroid { display: table; margin: 0 auto; }
+.polaroid .polaroid-caption { display: table-caption; caption-side: bottom; background: #fff; padding: 8px 14px 12px; text-align: center; }

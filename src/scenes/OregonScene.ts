@@ -5,6 +5,7 @@ import { InputManager } from '../systems/InputManager';
 import { InventoryManager } from '../systems/InventoryManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos } from '../systems/Photos';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
 import { pointInPoly } from '../systems/geom';
@@ -244,6 +245,9 @@ export class OregonScene extends Phaser.Scene {
       special: !!st.special,
       labels: CONTENT.oregon.moment,
     });
+    if (!this.sys.isActive()) return;
+    // the real photos from this stop
+    await showPhotos(`oregon:${st.id}`);
     if (!this.sys.isActive()) return;
     this.next++;
     if (this.next >= this.stops.length) {

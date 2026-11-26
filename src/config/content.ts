@@ -141,7 +141,7 @@ export const CONTENT = {
     { id: 'ucsc', title: 'UCSC', subtitle: 'Where they met', when: 'Sep 2023' },
     { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk', when: 'Oct 12, 2023' },
     { id: 'oregon', title: 'Oregon', subtitle: 'Road trip', when: 'Aug 2024' },
-    { id: 'river', title: 'Sacramento River', subtitle: 'Boating', when: 'Aug 31, 2024' },
+    { id: 'river', title: 'Delta', subtitle: 'Boating', when: 'Aug 31, 2024' },
     { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster', when: 'Jun 2025' },
     { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk', when: 'Jul 31, 2025' },
     { id: 'florida', title: 'Florida', subtitle: 'The Everglades', when: 'Aug 2025' },
@@ -211,8 +211,8 @@ export const CONTENT = {
         m: { pic: 'tidepool', steps: [{ act: 'find', n: 3, say: 'Find the sea stars in the tide pools (3).' }] } },
       { id: 'dunes', day: 7, date: 'Aug 8', name: 'Oregon Dunes', lat: 43.75, lon: -124.15, text: 'ATV riding on the dunes.',
         m: { pic: 'atv', steps: [{ act: 'tap', n: 8, say: 'Ride the ATV over the dunes (tap E).' }] } },
-      { id: 'brookings', day: 8, date: 'Aug 9', name: 'Natural Bridges · Brookings', lat: 42.19, lon: -124.36, text: 'The coast drive past Natural Bridges, and an acai bowl in the truck.',
-        m: { pic: 'acai', steps: [{ act: 'tap', n: 4, say: 'Acai bowl in the truck (tap E).' }] } },
+      { id: 'brookings', day: 8, date: 'Aug 9', name: 'Natural Bridges · Brookings', lat: 42.19, lon: -124.36, text: 'The coast drive past Natural Bridges, and oatmeal in the truck.',
+        m: { pic: 'oatmeal', steps: [{ act: 'tap', n: 4, say: 'Oatmeal in the truck (tap E).' }] } },
       { id: 'redwoods', day: 8, date: 'Aug 9', name: 'The redwoods', lat: 41.36, lon: -124.02, text: 'Elsie crouched under a fallen redwood.',
         m: { pic: 'redwood', steps: [{ act: 'hold', say: 'Crouch under the fallen redwood (hold E).' }, { act: 'tap', n: 1, say: 'Photo! (press E)' }] } },
       { id: 'confusion', day: 8, date: 'Aug 9', name: 'Confusion Hill', lat: 39.98, lon: -123.77, text: 'The tilted house, and the Shoe House.',
@@ -297,15 +297,15 @@ export const CONTENT = {
      */
     tripTitle: 'More from Montenegro',
     trip: [
-      { title: 'Jul 30 · Rafting the Tara', caption: 'Rafting on the Tara River (Elsie in a yellow helmet and life vest). He went swimming in the cold river.',
+      { photos: 'mne:raft', title: 'Jul 30 · Rafting the Tara', caption: 'Rafting on the Tara River (Elsie in a yellow helmet and life vest). He went swimming in the cold river.',
         spec: { pic: 'raft', steps: [{ act: 'hold', say: 'Paddle down the river (hold E).' }, { act: 'next', say: 'He jumps into the cold river. Brr!' }] } },
-      { title: 'Jul 31 · The Tara canyon zipline', caption: 'That evening: a zipline across the Tara canyon, by the bridge.',
+      { photos: 'mne:zipline', title: 'Jul 31 · The Tara canyon zipline', caption: 'That evening: a zipline across the Tara canyon, by the bridge.',
         spec: { pic: 'zipline', steps: [{ act: 'hold', say: 'Zip across the canyon (hold E).' }] } },
-      { title: 'Aug 2 · The Blue Cave', caption: 'A boat trip around the Bay of Kotor and into the Blue Cave.',
+      { photos: 'mne:bluecave', title: 'Aug 2 · The Blue Cave', caption: 'A boat trip around the Bay of Kotor and into the Blue Cave.',
         spec: { pic: 'bluecave', steps: [{ act: 'hold', say: 'Steer the boat into the cave (hold E).' }] } },
-      { title: 'Aug 3 · The cable car', caption: 'A sunset ride on the cable car above Kotor, then the city lights at night.',
+      { photos: 'mne:cablecar', title: 'Aug 3 · The cable car', caption: 'A sunset ride on the cable car above Kotor, then the city lights at night.',
         spec: { pic: 'cablecar', steps: [{ act: 'hold', say: 'Ride up at sunset (hold E).' }, { act: 'next', say: 'City lights over the bay.' }] } },
-    ] as Array<{ title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
+    ] as Array<{ photos: string; title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   /**
@@ -393,15 +393,15 @@ export const CONTENT = {
      */
     tripTitle: 'More from Idaho',
     trip: [
-      { title: 'Jun 21 · The Roastere', caption: 'A gourmet coffee shop in west Boise. He got Elsie an espresso.',
+      { photos: 'boise:roastere', title: 'Jun 21 · The Roastere', caption: 'A gourmet coffee shop in west Boise. He got Elsie an espresso.',
         spec: { pic: 'table', steps: [{ act: 'hold', say: 'Coffee time (hold E).' }] } },
-      { title: 'Jun 22 · Shoshone Falls', caption: 'Huge falls in the Snake River canyon at Twin Falls.',
+      { photos: 'boise:shoshone', title: 'Jun 22 · Shoshone Falls', caption: 'Huge falls in the Snake River canyon at Twin Falls.',
         spec: { pic: 'falls', steps: [{ act: 'hold', say: 'Walk up to the overlook (hold E).' }] } },
-      { title: 'Jun 22 · Behind a waterfall', caption: 'Walking behind a waterfall (Perrine Coulee), and a selfie in the cave behind it.',
+      { photos: 'boise:behind', title: 'Jun 22 · Behind a waterfall', caption: 'Walking behind a waterfall (Perrine Coulee), and a selfie in the cave behind it.',
         spec: { pic: 'behind', steps: [{ act: 'hold', say: 'Walk behind the falls (hold E).' }] } },
-      { title: 'Jun 22 · Blue Heart Springs', caption: 'Kayaking past springs pouring out of the cliffs, then swimming in clear turquoise water.',
+      { photos: 'boise:blueheart', title: 'Jun 22 · Blue Heart Springs', caption: 'Kayaking past springs pouring out of the cliffs, then swimming in clear turquoise water.',
         spec: { pic: 'pool', steps: [{ act: 'hold', say: 'Jump in (hold E).' }] } },
-    ] as Array<{ title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
+    ] as Array<{ photos: string; title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   /**
@@ -460,14 +460,14 @@ export const CONTENT = {
   },
 
   /**
-   * Sacramento River. Confirmed: the river house belongs to Elsie's parents, on Georgiana Slough in Isleton;
+   * The Delta (Sacramento River). Confirmed: the river house belongs to Elsie's parents, on Georgiana Slough in Isleton;
    * wood deck with a cable railing, a ramp down to a floating dock, reeds and trees on the far bank.
    * Elsie's parents, her sister Ruby, and Nola and Marchello were there. Malibu wake boat: white with sparkly
    * blue sides and a black tower. He jumped off the dock into the river, then they went wake surfing,
    * both fell, then ate burgers. Lines below are written for the game (PLACEHOLDER tone).
    */
   river: {
-    introCard: { title: 'Sacramento River', text: 'August 31, 2024. Golden hour at the river house on Georgiana Slough, with her parents, Ruby, Nola and Marchello.' },
+    introCard: { title: 'The Delta', text: 'August 31, 2024. Golden hour at the river house on Georgiana Slough, with her parents, Ruby, Nola and Marchello.' },
     family: { mom: 'Mom', dad: 'Dad', ruby: 'Ruby' } as Record<string, string>,
     familyLines: {
       mom: ['*Mom waves from the deck.*'],
