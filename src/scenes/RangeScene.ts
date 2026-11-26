@@ -4,6 +4,7 @@ import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { InventoryManager } from '../systems/InventoryManager';
 
 /** Boise, part 2: target practice with paper targets only. Then burgers. */
 
@@ -93,6 +94,7 @@ export class RangeScene extends Phaser.Scene {
     Overlay.toast(CONTENT.boise.rangeDone, 2500);
     await new Promise((r) => this.time.delayedCall(1500, r));
     await Overlay.card({ title: 'Burgers!', text: CONTENT.boise.burgers, button: 'Yum' });
+    InventoryManager.add('lightning-bolt');
     await Overlay.card({ title: 'Boise', text: CONTENT.boise.endCard, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'boise' }, 900);
   }

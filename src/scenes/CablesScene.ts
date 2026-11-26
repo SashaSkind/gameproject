@@ -5,6 +5,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
+import { InventoryManager } from '../systems/InventoryManager';
 
 /**
  * Bonus chapter, part 2: the Half Dome cables. Alternate left and right to pull up the cables,
@@ -200,6 +201,7 @@ export class CablesScene extends Phaser.Scene {
     Overlay.confetti(80);
     this.tweens.add({ targets: this.cameras.main, zoom: this.cameras.main.zoom * 0.7, duration: 1500 });
     await new Promise((r) => this.time.delayedCall(1500, r));
+    InventoryManager.add('bear-technically');
     await Overlay.card({ title: CONTENT.yosemite.summit, text: CONTENT.yosemite.endCard, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'yosemite' }, 900);
   }

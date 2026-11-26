@@ -8,6 +8,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay, type Line } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
+import { InventoryManager } from '../systems/InventoryManager';
 
 /**
  * Bonus chapter: the river house on Georgiana Slough. Deck with a cable railing, a ramp down to a
@@ -317,6 +318,7 @@ export class RiverScene extends Phaser.Scene {
     });
     await Overlay.dialogue([CONTENT.river.burgersIntro, CONTENT.river.burgersBeg]);
     this.burgers.forEach((b, i) => this.time.delayedCall(i * 200, () => b.setVisible(false)));
+    InventoryManager.add('river-burger');
     await Overlay.card({ title: 'Sacramento River', text: CONTENT.river.endCard, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'river' }, 900);
   }

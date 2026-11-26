@@ -7,6 +7,7 @@ import { DarkOverlay } from '../lighting/DarkOverlay';
 import { EyePair } from '../lighting/Eyes';
 import { InputManager } from '../systems/InputManager';
 import { QuestManager } from '../systems/QuestManager';
+import { InventoryManager } from '../systems/InventoryManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
@@ -316,6 +317,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     await new Promise((r) => this.time.delayedCall(1200, r));
     await Overlay.dialogue([CONTENT.finale.bottom]);
     QuestManager.set('finished');
+    InventoryManager.add('creek-heart');
     Sfx.chime();
     Sfx.music('end');
     Overlay.confetti(120);

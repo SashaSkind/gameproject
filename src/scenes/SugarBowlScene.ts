@@ -5,6 +5,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
+import { InventoryManager } from '../systems/InventoryManager';
 
 /**
  * Bonus chapter: Sugar Bowl. Elsie (the expert) skis down; he keeps getting stuck in powder and she waits;
@@ -276,6 +277,7 @@ export class SugarBowlScene extends Phaser.Scene {
     Overlay.clearBubbles();
     Sfx.chime();
     await new Promise((r) => this.time.delayedCall(1500, r));
+    InventoryManager.add('sick-day-tissues');
     await Overlay.card({ title: 'Sugar Bowl', text: CONTENT.sugarbowl.endCard, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'sugarbowl' }, 900);
   }

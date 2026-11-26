@@ -429,7 +429,15 @@ class OverlayImpl {
         ? 'Joystick to walk, E button to talk and use things.'
         : 'WASD or arrow keys to walk · E to talk and use things · Esc for this menu';
       card.appendChild(controls);
-      const names: Record<string, string> = { 'pogonip-star': '⭐ A star from Pogonip', 'hiking-boots': '🥾 Hiking boots' };
+      const names: Record<string, string> = {
+        'pogonip-star': '⭐ A star from Pogonip',
+        'hiking-boots': '🥾 Hiking boots',
+        'river-burger': '🍔 A river burger',
+        'sick-day-tissues': '🤧 Sick-day tissues',
+        'bear-technically': '🐻 One bear (technically)',
+        'lightning-bolt': '⚡ Buster\'s lightning bolt',
+        'creek-heart': '💛 The creek fence',
+      };
       const inv = InventoryManager.list();
       if (inv.length) {
         const k = el('p');
