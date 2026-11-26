@@ -1,0 +1,72 @@
+import Phaser from 'phaser';
+import { CONTENT } from '../config/content';
+import { Portal } from '../entities/Portal';
+import type { Interactable } from '../entities/Interactable';
+import { QuestManager } from './QuestManager';
+import { Overlay } from '../ui/Overlay';
+import { Sfx } from './Sfx';
+import { WorldManager } from './WorldManager';
+
+/** Builds the chapter portals in the hub and handles using them. */
+export class PortalManager {
+  portals: Portal[] = [];
+
+  constructor(private scene: Phaser.Scene, positions: Record<string, { x: number; y: number }>) {
+    for (const ch of CONTENT.chapters) {
+      const p = positions[ch.id];
+      if (!p) continue;
+      const portal = new Portal(scene, p.x, p.y, ch.id, ch.title);
+      this.portals.push(portal);
+    }
+    this.refresh();
+  }
+
+  get(id: string): Portal | undefined {
+    return this.portals.find((p) => p.chapterId === id);
+  }
+
+  refresh(): void {
+    for (const p of this.portals) {
+      if (p.chapterId === 'pogonip') p.setState(QuestManager.has('code1') ? 'open' : 'locked');
+      else p.setState('soon');
+    }
+  }
+
+  interactables(): Interactable[] {
+    return this.portals.map((p) => ({
+      x: p.x,
+      y: p.y,
+      radius: 26,
+      label: () => {
+        const ch = CONTENT.chapters.find((c) => c.id === p.chapterId)!;
+        if (p.state === 'open') return `Enter ${ch.title}`;
+        if (p.state === 'locked') return `${ch.title} portal (locked)`;
+        return `${ch.title}: coming soon`;
+      },
+      action: () => this.use(p),
+    }));
+  }
+
+  private async use(p: Portal): Promise<void> {
+    const ch = CONTENT.chapters.find((c) => c.id === p.chapterId)!;
+    if (p.state === 'soon') {
+      Overlay.toast(`${ch.title} · ${ch.subtitle} · coming soon`);
+      return;
+    }
+    if (p.state === 'locked') {
+      const ok = await Overlay.codeEntry({
+        title: CONTENT.code1Screen.title,
+        prompt: CONTENT.code1Screen.prompt,
+        check: (c) => QuestManager.checkCode('code1', c),
+      });
+      if (!ok) return;
+      QuestManager.set('code1');
+      Sfx.chime();
+      this.refresh();
+      this.scene.cameras.main.flash(400, 180, 240, 255);
+      Overlay.toast('The Pogonip portal is open!');
+      return;
+    }
+    WorldManager.go(this.scene, 'Pogonip', {}, 900);
+  }
+}

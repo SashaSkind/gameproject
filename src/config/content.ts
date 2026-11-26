@@ -1,0 +1,279 @@
+/**
+ * ALL editable game content lives here: codes, riddles, dog lines, chapter list, sky settings.
+ * Change this file to update the game without touching game code.
+ *
+ * Lines marked "PLACEHOLDER" are waiting for real content.
+ * Dialogue in this file is written for the game. It is not a quote of anything anyone actually said.
+ */
+
+export const CONTENT = {
+  playerName: 'Elsie',
+  /** PLACEHOLDER: what the companion character is called in the game (open item in the brief). */
+  companionName: 'Him',
+
+  /**
+   * Codes from the three physical envelopes. Matching ignores case, spaces and dashes.
+   * PLACEHOLDER values: replace with the real codes tonight.
+   */
+  codes: {
+    code1: 'WOOF',
+    code2: 'STARS',
+    code3: 'CREEK',
+  },
+
+  /**
+   * Hidden skip if an envelope goes missing. On any code screen:
+   *  - laptop: press Ctrl + Shift + K
+   *  - phone: tap the card title 5 times quickly
+   */
+  skip: { key: 'K' },
+
+  title: {
+    heading: "Elsie's Hunt",
+    subtitle: 'A little adventure, one clue at a time.',
+    start: 'Start',
+    continue: 'Continue',
+  },
+
+  intro: [
+    'Good morning, Elsie!',
+    'This game has real clues hidden in the real world. When the game asks for a code, go find it.',
+    'Walk with WASD or the arrow keys. Press E to talk or use things. Esc opens the menu.',
+    'The dogs are out in the yard. Maybe one of them knows where to start...',
+  ],
+
+  /** Marchello gives the first hint and wears envelope 1 on his collar. */
+  marchello: {
+    first: [
+      "*Marchello sits down and looks at you very seriously.*",
+      "*He tilts his head toward... his own collar?*",
+      'Go check the REAL Marchello. Something is tied to his collar.',
+      'The code inside opens the glowing portal by the patio.',
+    ],
+    afterCode1: ['*Marchello wags.* The portal is open. Go on, the stars are waiting.'],
+    afterPogonip: ['*Marchello sniffs toward the pool.* The gate to the steps is still locked...'],
+    done: ['*Marchello does a happy spin.*'],
+  },
+
+  /** PLACEHOLDER: dog personalities and voice lines are coming later. */
+  dogs: {
+    Marchello: ['*Marchello wags his tail.*'],
+    Sonny: [
+      '*Sonny bounces in a circle.*',
+      'PLACEHOLDER: Sonny line. Hint: talk to Marchello first!',
+    ],
+    Nola: [
+      '*Nola peeks at you through her fringe.*',
+      'PLACEHOLDER: Nola line. Hint: the glowing portals are by the patio and pool.',
+    ],
+    June: [
+      '*June flops over for a belly rub.*',
+      'PLACEHOLDER: June line. Hint: the gate by the pool leads down toward the creek.',
+    ],
+  },
+
+  /** Order follows the brief. Only Pogonip is playable in v1. */
+  chapters: [
+    { id: 'ucsc', title: 'UCSC', subtitle: 'Where they met' },
+    { id: 'pogonip', title: 'Pogonip', subtitle: 'The night walk' },
+    { id: 'river', title: 'Sacramento River', subtitle: 'Boating' },
+    { id: 'oregon', title: 'Oregon', subtitle: 'Road trip' },
+    { id: 'boise', title: 'Boise', subtitle: 'Dog-sitting Buster' },
+    { id: 'sugarbowl', title: 'Sugar Bowl', subtitle: 'Skiing' },
+    { id: 'yosemite', title: 'Yosemite', subtitle: 'Half Dome cables' },
+    { id: 'montenegro', title: 'Montenegro', subtitle: 'Bobotov Kuk' },
+    { id: 'florida', title: 'Florida', subtitle: 'Coming soon' },
+  ],
+
+  code1Screen: {
+    title: 'The Pogonip portal',
+    prompt: 'The portal hums but stays shut. Enter the code from envelope 1.',
+  },
+  code2Screen: {
+    title: 'The garden gate',
+    prompt: 'A gate blocks the steps down toward the creek. Enter the code from envelope 2.',
+  },
+  code3Screen: {
+    title: 'Halfway down',
+    prompt: 'Enter the code from envelope 3 to keep going.',
+  },
+
+  gate: {
+    lockedEarly: ['A gate blocks the steps down into the trees. It is locked tight.', 'Maybe the stars know something about it.'],
+    open: ['The gate creaks open. The steps go down into the dark trees.'],
+    done: ['The steps lead down to the creek fence.'],
+  },
+
+  pogonip: {
+    /** Brief: Oct 12, likely 2023 (still to confirm). */
+    dateLabel: 'October, the first date',
+    introCard: {
+      title: 'Pogonip',
+      text: 'A dark October night. Two people walk from the dorms to the Pogonip meadow to look at the stars.',
+    },
+    waypoints: {
+      start: 'The dorms by Cowell College',
+      merrill: 'Looping north toward Merrill',
+      forest: 'The trail down into the forest',
+      deep: 'Dense trees',
+      meadow: 'The Pogonip meadow',
+    },
+    tip: 'Stay close to him. The light grows when you walk together.',
+    /** Elsie's thought bubbles in the dark (game-written). */
+    elsieThoughts: [
+      'was that a coyote?',
+      "it's SO dark...",
+      'what was that rustling?',
+      "don't let go of his arm",
+      'eyes. those are definitely eyes.',
+      'okay. breathe.',
+      'how far is this meadow??',
+    ],
+    /** His happy chatter on the way there (game-written, PLACEHOLDER tone). */
+    companionChatter: [
+      'The stars are going to be amazing tonight.',
+      "There's no moon at all. Perfect.",
+      "Isn't this nice?",
+      'I think the meadow is just past these trees.',
+      'You can see so many more stars out here.',
+    ],
+    /** Way back: sketchier. */
+    backThoughts: [
+      'the way back is worse.',
+      'why is the light flickering?!',
+      'more eyes. MORE EYES.',
+      'almost there... almost there...',
+      'was the path this long before?',
+    ],
+    backChatter: [
+      'That was so fun.',
+      'We should do this again.',
+      'I love how quiet it is.',
+    ],
+    meadowArrive: 'The trees open up. There is a hay bale in the middle of the meadow.',
+    backHome: 'Back at the dorms. Safe!',
+    /** He only found out much later that she had been scared (confirmed memory). */
+    endCard: 'She held his arm the whole way. He had no idea she was scared.',
+  },
+
+  /**
+   * PLACEHOLDER: riddle that points to envelope 2 in the real yard.
+   * Location still to be decided. Replace the text below.
+   */
+  riddle2: {
+    title: 'A riddle',
+    text: 'PLACEHOLDER RIDDLE\n(where envelope 2 is hidden)\nWrite the real riddle in src/config/content.ts',
+    after: 'Find envelope 2 in the real yard, then come back and open the gate by the pool.',
+  },
+
+  finale: {
+    intro: 'The steps go down into the dark trees. It feels like a certain October night...',
+    dogFound: {
+      Marchello: 'Those eyes? Just Marchello!',
+      Sonny: 'Those eyes? Just Sonny!',
+      Nola: 'Those eyes? Just Nola!',
+      June: 'Those eyes? Just June!',
+    } as Record<string, string>,
+    elsieThoughts: ['eyes again...', 'wait a second...', 'those eyes look familiar', 'hehe'],
+    /** PLACEHOLDER: hint for envelope 3 in the real yard. */
+    halfway: {
+      title: 'Halfway down',
+      text: 'PLACEHOLDER HINT\n(where envelope 3 is hidden)\nWrite it in src/config/content.ts',
+    },
+    bottom: 'The fence by the creek. The dogs all sit down and look at you.',
+    /** PLACEHOLDER: he will write the final message himself. */
+    finalTitle: 'You made it.',
+    finalMessage: 'PLACEHOLDER: final message goes here.',
+    finalCall: 'Now go to the REAL fence by the creek.',
+  },
+
+  /** Constellation puzzle chat (game-written, PLACEHOLDER: edit freely). */
+  meadow: {
+    intro: 'Lying on the hay. Pitch dark, and the whole sky is out.',
+    instructions: 'Click a star, then click the next one to draw a line. Connect each constellation.',
+    allDone: 'They lay there for a long time, looking up and talking about each other.',
+  },
+
+  /**
+   * The real sky for the meadow scene. Brief: switch once the date is confirmed.
+   * Star positions come from a real catalog (src/data/stars.ts) and are computed for the time and place below.
+   */
+  sky: {
+    active: '2023' as '2023' | '2024',
+    location: { lat: 36.985, lon: -122.032, name: 'Pogonip meadow, Santa Cruz' },
+    /** Stars below this altitude are hidden behind the tree line around the meadow. */
+    treeLineAltitude: 12,
+    options: {
+      '2023': {
+        label: 'Oct 12, 2023 · 8:30 pm',
+        /** 8:30 pm PDT = 03:30 UTC the next day. */
+        utc: '2023-10-13T03:30:00Z',
+        /** 4% waning crescent, below the horizon all evening (moongiant.com). */
+        moon: false,
+        comet: null as null | { ra: number; dec: number; label: string },
+      },
+      '2024': {
+        label: 'Oct 12, 2024 · 8:30 pm',
+        utc: '2024-10-13T03:30:00Z',
+        /** Waxing gibbous, about 69% lit. Position computed. */
+        moon: true,
+        /** Comet Tsuchinshan-ATLAS, low in the west after dusk. Position approximate: check before using. */
+        comet: { ra: 222.0, dec: -2.0, label: 'Comet Tsuchinshan-ATLAS' } as null | { ra: number; dec: number; label: string },
+      },
+    },
+    /** HIP catalog numbers. Each pair is one line to draw. */
+    constellations: [
+      {
+        id: 'triangle',
+        name: 'Summer Triangle',
+        hint: 'The three brightest stars right overhead.',
+        stars: { 91262: 'Vega', 102098: 'Deneb', 97649: 'Altair' } as Record<number, string>,
+        lines: [[91262, 102098], [102098, 97649], [97649, 91262]],
+        chat: [
+          { who: 'him', text: 'Okay, your turn. Tell me something nobody knows about you.' },
+          { who: 'elsie', text: 'Hmm. You first.' },
+        ],
+      },
+      {
+        id: 'cygnus',
+        name: 'Northern Cross',
+        hint: 'A swan flying straight overhead, from Deneb.',
+        stars: { 102098: 'Deneb', 100453: 'Sadr', 98110: 'η Cyg', 95947: 'Albireo', 97165: 'δ Cyg', 102488: 'Aljanah' } as Record<number, string>,
+        lines: [[102098, 100453], [100453, 98110], [98110, 95947], [97165, 100453], [100453, 102488]],
+        chat: [
+          { who: 'elsie', text: 'What made you knock on our door that first week?' },
+          { who: 'him', text: 'Just wanted to meet the neighbors. Lucky me.' },
+        ],
+      },
+      {
+        id: 'cassiopeia',
+        name: 'Cassiopeia',
+        hint: 'A big W in the north-east.',
+        stars: { 8886: 'Segin', 6686: 'Ruchbah', 4427: 'Navi', 3179: 'Schedar', 746: 'Caph' } as Record<number, string>,
+        lines: [[8886, 6686], [6686, 4427], [4427, 3179], [3179, 746]],
+        chat: [
+          { who: 'him', text: 'You said you like hiking, right?' },
+          { who: 'elsie', text: 'I do. This counts.' },
+        ],
+      },
+      {
+        id: 'pegasus',
+        name: 'Great Square',
+        hint: 'A huge square of four stars rising in the east.',
+        stars: { 113963: 'Markab', 113881: 'Scheat', 677: 'Alpheratz', 1067: 'Algenib' } as Record<number, string>,
+        lines: [[113963, 113881], [113881, 677], [677, 1067], [1067, 113963]],
+        chat: [
+          { who: 'elsie', text: 'I could stay out here all night.' },
+          { who: 'him', text: 'Me too.' },
+        ],
+      },
+    ],
+  },
+};
+
+export type DogName = 'Marchello' | 'Sonny' | 'Nola' | 'June';
+
+/** Normalize a typed code for comparison. */
+export function normalizeCode(s: string): string {
+  return s.toUpperCase().replace(/[\s\-_.]/g, '');
+}

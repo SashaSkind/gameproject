@@ -1,0 +1,33 @@
+import Phaser from 'phaser';
+import { BootScene } from './scenes/BootScene';
+import { BackyardScene } from './scenes/BackyardScene';
+import { PogonipScene } from './scenes/PogonipScene';
+import { SkyScene } from './scenes/SkyScene';
+import { CreekFinaleScene } from './scenes/CreekFinaleScene';
+import { Overlay } from './ui/Overlay';
+import { InputManager } from './systems/InputManager';
+import { SaveManager } from './systems/SaveManager';
+
+const ui = document.getElementById('ui')!;
+SaveManager.load();
+InputManager.init(ui);
+Overlay.init(ui);
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#1b2a1f',
+  pixelArt: true,
+  roundPixels: false,
+  scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+  physics: { default: 'arcade', arcade: { debug: false } },
+  scene: [BootScene, BackyardScene, PogonipScene, SkyScene, CreekFinaleScene],
+});
+
+Overlay.onReset = () => {
+  SaveManager.reset();
+  window.location.reload();
+};
+
+// Handy for testing in the browser console.
+(window as unknown as { game: Phaser.Game }).game = game;

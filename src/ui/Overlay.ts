@@ -1,0 +1,387 @@
+import { CONTENT } from '../config/content';
+import { InputManager } from '../systems/InputManager';
+import { QuestManager } from '../systems/QuestManager';
+
+export interface Line {
+  speaker?: string;
+  text: string;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/** HTML overlay for dialogue, code entry, cards, menus, toasts and speech bubbles. */
+class OverlayImpl {
+  root!: HTMLElement;
+  private open = 0;
+  private promptEl!: HTMLElement;
+  private toastEl: HTMLElement | null = null;
+  private toastTimer = 0;
+  private bubbles = new Map<string, { el: HTMLElement; until: number }>();
+  private menuOpen = false;
+  onReset: (() => void) | null = null;
+
+  init(root: HTMLElement): void {
+    this.root = root;
+    this.promptEl = el('div', 'prompt hidden');
+    root.appendChild(this.promptEl);
+
+    const hud = el('div', 'hud');
+    const menuBtn = el('button', 'btn small secondary', 'Menu');
+    menuBtn.addEventListener('click', () => this.menu());
+    hud.appendChild(menuBtn);
+    root.appendChild(hud);
+
+    InputManager.onEscape(() => {
+      if (!this.isOpen()) this.menu();
+    });
+  }
+
+  isOpen(): boolean {
+    return this.open > 0;
+  }
+
+  private begin(): void {
+    this.open++;
+    InputManager.enabled = false;
+    InputManager.setTouchVisible(false);
+    this.setPrompt(null);
+  }
+
+  private end(): void {
+    this.open = Math.max(0, this.open - 1);
+    if (this.open === 0) {
+      // Defer so the key press that closed the dialog doesn't also trigger the game.
+      setTimeout(() => {
+        if (this.open === 0) {
+          InputManager.clearInteract();
+          InputManager.enabled = true;
+          InputManager.setTouchVisible(true);
+        }
+      }, 60);
+    }
+  }
+
+  /** Bottom-of-screen interact hint. */
+  setPrompt(text: string | null): void {
+    if (!text || this.isOpen()) {
+      this.promptEl.classList.add('hidden');
+      return;
+    }
+    const key = InputManager.touch ? 'E' : 'E';
+    this.promptEl.innerHTML = '';
+    this.promptEl.append(el('span', 'key', key), document.createTextNode(text));
+    this.promptEl.classList.remove('hidden');
+  }
+
+  toast(text: string, ms = 2600): void {
+    this.toastEl?.remove();
+    clearTimeout(this.toastTimer);
+    const t = el('div', 'toast', text);
+    this.root.appendChild(t);
+    this.toastEl = t;
+    this.toastTimer = window.setTimeout(() => t.remove(), ms);
+  }
+
+  /** Step through dialogue lines. Advance with E / Enter / Space / click. */
+  dialogue(lines: Array<Line | string>, speaker?: string): Promise<void> {
+    const list: Line[] = lines.map((l) => (typeof l === 'string' ? { speaker, text: l } : l));
+    if (list.length === 0) return Promise.resolve();
+    this.begin();
+    return new Promise((resolve) => {
+      const box = el('div', 'dialogue');
+      const sp = el('div', 'speaker');
+      const tx = el('div', 'text');
+      const more = el('div', 'more');
+      box.append(sp, tx, more);
+      this.root.appendChild(box);
+      let i = 0;
+      let typing = 0;
+      let full = '';
+      const show = () => {
+        const l = list[i];
+        sp.textContent = l.speaker ?? '';
+        sp.classList.toggle('hidden', !l.speaker);
+        full = l.text;
+        tx.textContent = '';
+        more.textContent = i < list.length - 1 ? '▶ next' : '▶ close';
+        let n = 0;
+        clearInterval(typing);
+        typing = window.setInterval(() => {
+          n += 2;
+          tx.textContent = full.slice(0, n);
+          if (n >= full.length) clearInterval(typing);
+        }, 18);
+      };
+      const advance = () => {
+        if (tx.textContent !== full) {
+          clearInterval(typing);
+          tx.textContent = full;
+          return;
+        }
+        i++;
+        if (i >= list.length) {
+          cleanup();
+          resolve();
+        } else show();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.repeat) return;
+        if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) {
+          e.preventDefault();
+          advance();
+        }
+      };
+      const cleanup = () => {
+        clearInterval(typing);
+        window.removeEventListener('keydown', onKey);
+        box.remove();
+        this.end();
+      };
+      box.addEventListener('click', advance);
+      // Attach after this tick so the key press that opened the dialog doesn't skip a line.
+      setTimeout(() => window.addEventListener('keydown', onKey), 80);
+      show();
+    });
+  }
+
+  /** Simple card with a title, text, optional riddle block and a button. */
+  card(opts: { title: string; text?: string; riddle?: string; button?: string; night?: boolean; after?: string }): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card' + (opts.night ? ' night' : ''));
+      card.appendChild(el('h2', '', opts.title));
+      if (opts.text) card.appendChild(el('p', '', opts.text));
+      if (opts.riddle) card.appendChild(el('div', 'riddle', opts.riddle));
+      if (opts.after) card.appendChild(el('p', '', opts.after));
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', opts.button ?? 'OK');
+      row.appendChild(ok);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space' || e.code === 'Escape') {
+          e.preventDefault();
+          done();
+        }
+      };
+      const done = () => {
+        window.removeEventListener('keydown', onKey);
+        back.remove();
+        this.end();
+        resolve();
+      };
+      ok.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 250);
+    });
+  }
+
+  /**
+   * Code entry with a manual text box. Resolves true when the right code is entered
+   * (or the hidden skip is used), false when cancelled.
+   */
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean }): Promise<boolean> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card' + (opts.night ? ' night' : ''));
+      const h = el('h2', '', opts.title);
+      card.appendChild(h);
+      card.appendChild(el('p', '', opts.prompt));
+      const form = el('form');
+      const input = el('input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('autocapitalize', 'characters');
+      input.placeholder = 'CODE';
+      const err = el('div', 'error');
+      const row = el('div', 'row');
+      const cancel = el('button', 'btn secondary', 'Back');
+      cancel.type = 'button';
+      const ok = el('button', 'btn', 'Unlock');
+      ok.type = 'submit';
+      row.append(cancel, ok);
+      form.append(input, err, row);
+      card.appendChild(form);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      setTimeout(() => input.focus(), 50);
+
+      const finish = (v: boolean) => {
+        window.removeEventListener('keydown', onKey, true);
+        back.remove();
+        this.end();
+        resolve(v);
+      };
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (opts.check(input.value)) {
+          err.textContent = '';
+          ok.textContent = 'Yes!';
+          card.style.borderColor = 'var(--ok)';
+          setTimeout(() => finish(true), 500);
+        } else {
+          err.textContent = input.value.trim() ? "Hmm, that's not it. Try again!" : 'Type the code from the envelope.';
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+          input.select();
+        }
+      });
+      cancel.addEventListener('click', () => finish(false));
+      // Hidden skip: Ctrl+Shift+K (laptop) or 5 quick taps on the title (phone).
+      const onKey = (e: KeyboardEvent) => {
+        if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}`) {
+          e.preventDefault();
+          finish(true);
+        } else if (e.code === 'Escape') {
+          e.preventDefault();
+          finish(false);
+        }
+      };
+      window.addEventListener('keydown', onKey, true);
+      let taps: number[] = [];
+      h.addEventListener('pointerdown', () => {
+        const now = performance.now();
+        taps = taps.filter((t) => now - t < 1500);
+        taps.push(now);
+        if (taps.length >= 5) finish(true);
+      });
+    });
+  }
+
+  confirm(title: string, text: string, yes = 'Yes', no = 'Cancel'): Promise<boolean> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card');
+      card.append(el('h2', '', title), el('p', '', text));
+      const row = el('div', 'row');
+      const n = el('button', 'btn secondary', no);
+      const y = el('button', 'btn', yes);
+      row.append(n, y);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const done = (v: boolean) => {
+        back.remove();
+        this.end();
+        resolve(v);
+      };
+      n.addEventListener('click', () => done(false));
+      y.addEventListener('click', () => done(true));
+    });
+  }
+
+  async menu(): Promise<void> {
+    if (this.menuOpen) return;
+    this.menuOpen = true;
+    this.begin();
+    const choice = await new Promise<'resume' | 'reset'>((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card');
+      card.appendChild(el('h2', '', 'Paused'));
+      const obj = el('p');
+      obj.innerHTML = '<b>Next:</b> ';
+      obj.appendChild(document.createTextNode(QuestManager.objective()));
+      card.appendChild(obj);
+      const controls = el('p');
+      controls.style.fontSize = '15px';
+      controls.style.opacity = '.75';
+      controls.textContent = InputManager.touch
+        ? 'Joystick to walk, E button to talk and use things.'
+        : 'WASD or arrow keys to walk · E to talk and use things · Esc for this menu';
+      card.appendChild(controls);
+      const row = el('div', 'row');
+      const reset = el('button', 'btn secondary small', 'Restart game');
+      const resume = el('button', 'btn', 'Resume');
+      row.append(reset, resume);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'Escape') done('resume');
+      };
+      const done = (v: 'resume' | 'reset') => {
+        window.removeEventListener('keydown', onKey);
+        back.remove();
+        resolve(v);
+      };
+      setTimeout(() => window.addEventListener('keydown', onKey), 50);
+      resume.addEventListener('click', () => done('resume'));
+      reset.addEventListener('click', () => done('reset'));
+    });
+    this.end();
+    this.menuOpen = false;
+    if (choice === 'reset') {
+      const sure = await this.confirm('Restart?', 'This erases all progress and starts from the very beginning.', 'Restart', 'Keep playing');
+      if (sure) this.onReset?.();
+    }
+  }
+
+  /** Title screen. Resolves when the player presses start. */
+  title(hasProgress: boolean): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const wrap = el('div', 'title');
+      wrap.append(el('h1', '', CONTENT.title.heading), el('p', '', CONTENT.title.subtitle));
+      const b = el('button', 'btn', hasProgress ? CONTENT.title.continue : CONTENT.title.start);
+      b.style.fontSize = '26px';
+      b.style.padding = '10px 34px';
+      b.style.marginTop = '10px';
+      wrap.appendChild(b);
+      this.root.appendChild(wrap);
+      const go = () => {
+        window.removeEventListener('keydown', onKey);
+        wrap.remove();
+        this.end();
+        resolve();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') go();
+      };
+      window.addEventListener('keydown', onKey);
+      b.addEventListener('click', go);
+    });
+  }
+
+  /** Speech / thought bubbles that the scene positions each frame. */
+  bubble(key: string, text: string, kind: 'say' | 'thought' = 'say', ms = 3200): void {
+    this.bubbles.get(key)?.el.remove();
+    const b = el('div', 'bubble' + (kind === 'thought' ? ' thought' : ''), text);
+    b.style.left = '-999px';
+    this.root.appendChild(b);
+    this.bubbles.set(key, { el: b, until: performance.now() + ms });
+  }
+
+  hasBubble(key: string): boolean {
+    return this.bubbles.has(key);
+  }
+
+  placeBubble(key: string, x: number, y: number): void {
+    const b = this.bubbles.get(key);
+    if (!b) return;
+    if (performance.now() > b.until) {
+      b.el.remove();
+      this.bubbles.delete(key);
+      return;
+    }
+    b.el.style.left = `${x}px`;
+    b.el.style.top = `${y}px`;
+    b.el.style.visibility = this.isOpen() ? 'hidden' : 'visible';
+  }
+
+  clearBubbles(): void {
+    this.bubbles.forEach((b) => b.el.remove());
+    this.bubbles.clear();
+  }
+}
+
+export const Overlay = new OverlayImpl();

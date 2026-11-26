@@ -1,0 +1,469 @@
+import Phaser from 'phaser';
+
+/**
+ * All sprites are drawn in code (original art, no external assets).
+ * Called once from the Boot scene.
+ */
+
+type G = Phaser.GameObjects.Graphics;
+
+interface PersonStyle {
+  skin: number;
+  hair: number;
+  hairLong: boolean;
+  shirt: number;
+  shirtDark: number;
+  pants: number;
+  shoes: number;
+}
+
+const ELSIE: PersonStyle = {
+  skin: 0xf5d2b8,
+  hair: 0x6b4128,
+  hairLong: true,
+  shirt: 0xe8826a,
+  shirtDark: 0xc9654f,
+  pants: 0x3e4a6b,
+  shoes: 0xf4f0e6,
+};
+
+const HIM: PersonStyle = {
+  skin: 0xf0cdb0,
+  hair: 0x3b2a20,
+  hairLong: false,
+  shirt: 0x4f7fb0,
+  shirtDark: 0x3c6390,
+  pants: 0x55504a,
+  shoes: 0x2b2b2b,
+};
+
+const W = 20;
+const H = 32;
+
+function drawPerson(g: G, s: PersonStyle, dir: 'down' | 'up' | 'side', step: 0 | 1 | 2): void {
+  const legA = step === 1 ? -2 : 0;
+  const legB = step === 2 ? -2 : 0;
+  const armA = step === 1 ? 1 : step === 2 ? -1 : 0;
+  g.fillStyle(0x000000, 0.22).fillEllipse(10, 30, 14, 5);
+
+  if (dir === 'side') {
+    // legs
+    g.fillStyle(s.pants).fillRect(8, 22, 3, 7 + legA).fillRect(10, 22, 3, 7 + legB);
+    g.fillStyle(s.shoes).fillRect(8, 28 + legA, 4, 2).fillRect(10, 28 + legB, 4, 2);
+    // body
+    g.fillStyle(s.shirt).fillRoundedRect(6, 13, 9, 11, 3);
+    // arm
+    g.fillStyle(s.shirtDark).fillRoundedRect(9 + armA, 14, 3, 8, 1.5);
+    g.fillStyle(s.skin).fillCircle(10.5 + armA, 22.5, 1.5);
+    // head
+    g.fillStyle(s.skin).fillCircle(11, 8, 6);
+    g.fillStyle(s.hair);
+    if (s.hairLong) {
+      g.fillRoundedRect(4, 4, 7, 15, 3);
+      g.slice(11, 7, 6.4, Math.PI, Math.PI * 1.95, false).fillPath();
+      g.fillCircle(8, 6, 5);
+    } else {
+      g.slice(11, 7, 6.4, Math.PI * 0.95, Math.PI * 1.9, false).fillPath();
+      g.fillCircle(8, 6, 4.5);
+    }
+    g.fillStyle(0x2b2118).fillCircle(14.2, 8.6, 0.9);
+    g.fillStyle(0xf0a090, 0.6).fillCircle(13.6, 10.6, 1.1);
+    return;
+  }
+
+  // legs
+  g.fillStyle(s.pants).fillRect(6, 22, 3.5, 7 + legA).fillRect(10.5, 22, 3.5, 7 + legB);
+  g.fillStyle(s.shoes).fillRect(5.5, 28 + legA, 4.5, 2).fillRect(10, 28 + legB, 4.5, 2);
+  // arms
+  g.fillStyle(s.shirtDark).fillRoundedRect(2.5, 14 + armA, 3, 8, 1.5).fillRoundedRect(14.5, 14 - armA, 3, 8, 1.5);
+  g.fillStyle(s.skin).fillCircle(4, 22.5 + armA, 1.5).fillCircle(16, 22.5 - armA, 1.5);
+  // body
+  g.fillStyle(s.shirt).fillRoundedRect(4.5, 13, 11, 11, 3);
+
+  if (dir === 'up') {
+    if (s.hairLong) g.fillStyle(s.hair).fillRoundedRect(4, 6, 12, 13, 4);
+    g.fillStyle(s.skin).fillCircle(10, 8, 6);
+    g.fillStyle(s.hair).fillCircle(10, 7.5, 6.4);
+    return;
+  }
+
+  // down
+  if (s.hairLong) g.fillStyle(s.hair).fillRoundedRect(3.3, 6, 13.4, 12, 4);
+  g.fillStyle(s.skin).fillCircle(10, 8, 6);
+  g.fillStyle(s.hair);
+  g.slice(10, 7.4, 6.5, Math.PI, Math.PI * 2, false).fillPath();
+  if (s.hairLong) {
+    g.fillTriangle(3.5, 6, 7, 6, 4, 11);
+    g.fillTriangle(16.5, 6, 13, 6, 16, 11);
+  }
+  g.fillStyle(0x2b2118).fillCircle(7.8, 9, 0.9).fillCircle(12.2, 9, 0.9);
+  g.fillStyle(0xf0a090, 0.6).fillCircle(6.6, 11, 1.1).fillCircle(13.4, 11, 1.1);
+}
+
+export interface DogStyle {
+  body: number;
+  ears: number;
+  nose: number;
+  muzzle: number;
+  curly: boolean;
+  longCoat?: boolean;
+  eyePatch?: number;
+  backPatch?: number;
+  blaze?: number;
+  chest?: number;
+  paws?: number;
+  noseSpots?: number;
+  fringe?: number;
+  beard?: number;
+  puppy?: boolean;
+}
+
+export const DOG_STYLES: Record<string, DogStyle> = {
+  // Small adult, long silky coat, white with black ears and black patches around the eyes, black nose.
+  Marchello: { body: 0xf7f4ee, ears: 0x1f1d1d, nose: 0x111111, muzzle: 0xf7f4ee, curly: false, longCoat: true, eyePatch: 0x1f1d1d },
+  // Fluffy black puppy, white blaze down the face, white chest and paws, pink-and-black spotted nose.
+  Sonny: { body: 0x1e1c1f, ears: 0x1e1c1f, nose: 0xe9a3b0, noseSpots: 0x1a1a1a, muzzle: 0xf4f1ec, curly: true, blaze: 0xf4f1ec, chest: 0xf4f1ec, paws: 0xf4f1ec, puppy: true },
+  // Tan curly coat, grayish ears and beard, shaggy fringe over the eyes.
+  Nola: { body: 0xcfa36f, ears: 0x9a9690, nose: 0x2a2220, muzzle: 0xa8a49e, curly: true, beard: 0xa8a49e, fringe: 0xbf9361 },
+  // White curly coat, chestnut ears and eye patches, one brown patch on the back.
+  June: { body: 0xfbf7f0, ears: 0xa0522d, nose: 0x3a2a22, muzzle: 0xfbf7f0, curly: true, eyePatch: 0xa0522d, backPatch: 0x9a5a34 },
+};
+
+const DW = 30;
+const DH = 22;
+
+function drawDog(g: G, d: DogStyle, step: 0 | 1, sitting = false): void {
+  const s = d.puppy ? 0.92 : 1;
+  const hx = d.puppy ? 22.5 : 23;
+  const hy = d.puppy ? 8 : 8.5;
+  const hr = d.puppy ? 5.4 : 5;
+  g.fillStyle(0x000000, 0.22).fillEllipse(15, 20, 22 * s, 5);
+
+  if (!sitting) {
+    // legs
+    const a = step === 1 ? 1 : 0;
+    const b = step === 1 ? 0 : 1;
+    const legC = d.longCoat ? d.body : d.body;
+    g.fillStyle(legC);
+    g.fillRect(8 - a, 13, 3, 6).fillRect(11 + a, 13, 3, 6).fillRect(18 - b, 13, 3, 6).fillRect(21 + b, 13, 3, 6);
+    if (d.paws) {
+      g.fillStyle(d.paws);
+      g.fillRect(8 - a, 17.5, 3, 1.8).fillRect(11 + a, 17.5, 3, 1.8).fillRect(18 - b, 17.5, 3, 1.8).fillRect(21 + b, 17.5, 3, 1.8);
+    }
+  }
+
+  // tail
+  g.fillStyle(d.body);
+  if (d.curly) g.fillCircle(6, 7, 3).fillCircle(7.5, 5, 2.4);
+  else g.fillEllipse(5.5, 7, 6, 4).fillEllipse(4, 9, 4, 5);
+
+  // body
+  if (sitting) {
+    g.fillStyle(d.body).fillEllipse(14, 12, 14, 12);
+    g.fillRect(17, 13, 3, 6).fillRect(20, 13, 3, 6);
+    if (d.paws) g.fillStyle(d.paws).fillRect(17, 17.5, 3, 1.8).fillRect(20, 17.5, 3, 1.8);
+  } else {
+    g.fillStyle(d.body).fillEllipse(15, 11, 19 * s, 10);
+  }
+  if (d.longCoat && !sitting) {
+    g.fillStyle(d.body).fillRoundedRect(7, 11, 17, 6, 2);
+    g.lineStyle(1, 0xd8d2c6, 0.8);
+    for (let x = 9; x < 23; x += 3) g.lineBetween(x, 12.5, x - 0.5, 16.5);
+  }
+  if (d.curly) {
+    g.fillStyle(d.body);
+    for (let i = 0; i < 9; i++) {
+      const ang = (i / 9) * Math.PI * 2;
+      g.fillCircle(15 + Math.cos(ang) * 8.4 * s, (sitting ? 12 : 11) + Math.sin(ang) * 4.6, 2.2);
+    }
+    g.fillStyle(0x000000, 0.08);
+    for (let i = 0; i < 7; i++) g.fillCircle(10 + i * 2, 9 + (i % 2), 1.1);
+  }
+  if (d.backPatch) g.fillStyle(d.backPatch).fillEllipse(13, 8.5, 7, 4);
+  if (d.chest) g.fillStyle(d.chest).fillEllipse(20.5, 12.5, 5, 6);
+
+  // head
+  g.fillStyle(d.body).fillCircle(hx, hy, hr);
+  if (d.curly) {
+    g.fillCircle(hx - 2, hy - 4, 2.4).fillCircle(hx + 2, hy - 4, 2.4);
+  }
+  if (d.blaze) g.fillStyle(d.blaze).fillRect(hx + 0.4, hy - hr + 0.6, 2.2, hr + 2);
+  // eye patch
+  if (d.eyePatch) g.fillStyle(d.eyePatch).fillCircle(hx + 1.6, hy - 0.6, 2.3);
+  // muzzle
+  g.fillStyle(d.muzzle).fillEllipse(hx + 4.2, hy + 1.6, 5.4, 4);
+  if (d.beard) g.fillStyle(d.beard).fillEllipse(hx + 3.4, hy + 3.4, 5, 4);
+  // nose
+  g.fillStyle(d.nose).fillCircle(hx + 6.4, hy + 0.9, 1.4);
+  if (d.noseSpots) g.fillStyle(d.noseSpots).fillCircle(hx + 6.0, hy + 0.5, 0.55).fillCircle(hx + 6.9, hy + 1.3, 0.5);
+  // eye (hidden under the fringe for Nola)
+  if (d.fringe) {
+    g.fillStyle(d.fringe);
+    g.fillTriangle(hx - 3, hy - 4, hx + 4.5, hy - 3.5, hx + 3, hy + 0.8);
+    g.fillTriangle(hx - 1, hy - 4.5, hx + 3.5, hy - 4.5, hx + 1.2, hy + 1.2);
+  } else {
+    g.fillStyle(0x161210).fillCircle(hx + 1.8, hy - 0.6, 1.05);
+    g.fillStyle(0xffffff, 0.9).fillCircle(hx + 2.2, hy - 1, 0.35);
+  }
+  // ear (drop ear)
+  g.fillStyle(d.ears);
+  if (d.curly) {
+    g.fillEllipse(hx - 2.6, hy + 1.6, 4.4, 7.6);
+    g.fillCircle(hx - 3.4, hy + 4.6, 2);
+  } else {
+    g.fillEllipse(hx - 2.4, hy + 2.6, 4, 9);
+  }
+}
+
+function circleTex(scene: Phaser.Scene, key: string, size: number, draw: (ctx: CanvasRenderingContext2D, size: number) => void): void {
+  const tex = scene.textures.createCanvas(key, size, size);
+  if (!tex) return;
+  draw(tex.getContext(), size);
+  tex.refresh();
+}
+
+function gen(scene: Phaser.Scene, key: string, w: number, h: number, draw: (g: G) => void): void {
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  draw(g);
+  g.generateTexture(key, w, h);
+  g.destroy();
+}
+
+function leafyCanopy(g: G, cx: number, cy: number, r: number, dark: number, mid: number, light: number, seed: number): void {
+  const rnd = new Phaser.Math.RandomDataGenerator([String(seed)]);
+  g.fillStyle(dark);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    g.fillCircle(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.45, r * 0.5);
+  }
+  g.fillCircle(cx, cy, r * 0.7);
+  g.fillStyle(mid);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.3;
+    g.fillCircle(cx + Math.cos(a) * r * 0.42 - r * 0.08, cy + Math.sin(a) * r * 0.34 - r * 0.12, r * 0.38);
+  }
+  g.fillStyle(light);
+  for (let i = 0; i < 6; i++) {
+    g.fillCircle(cx - r * 0.25 + rnd.between(-r * 0.3, r * 0.3), cy - r * 0.3 + rnd.between(-r * 0.2, r * 0.2), r * rnd.realInRange(0.12, 0.22));
+  }
+}
+
+export function makeTextures(scene: Phaser.Scene): void {
+  // People: 3 directions x 3 steps
+  for (const [name, style] of [['elsie', ELSIE], ['him', HIM]] as const) {
+    for (const dir of ['down', 'up', 'side'] as const) {
+      for (const step of [0, 1, 2] as const) {
+        gen(scene, `${name}-${dir}-${step}`, W, H, (g) => drawPerson(g, style, dir, step));
+      }
+    }
+  }
+
+  // Dogs: walk frames + sitting
+  for (const [name, style] of Object.entries(DOG_STYLES)) {
+    gen(scene, `dog-${name}-0`, DW, DH, (g) => drawDog(g, style, 0));
+    gen(scene, `dog-${name}-1`, DW, DH, (g) => drawDog(g, style, 1));
+    gen(scene, `dog-${name}-sit`, DW, DH, (g) => drawDog(g, style, 0, true));
+  }
+
+  // Soft light brush for the darkness mask
+  circleTex(scene, 'light', 256, (ctx, s) => {
+    const grd = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.55, 'rgba(255,255,255,0.95)');
+    grd.addColorStop(0.8, 'rgba(255,255,255,0.45)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // Warm tint that sits on top of the lit circle
+  circleTex(scene, 'warm', 256, (ctx, s) => {
+    const grd = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, 'rgba(255,214,140,0.22)');
+    grd.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // Glowing eyes
+  circleTex(scene, 'glow', 32, (ctx, s) => {
+    const grd = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, 'rgba(255,255,220,1)');
+    grd.addColorStop(0.25, 'rgba(255,240,140,0.95)');
+    grd.addColorStop(0.6, 'rgba(255,200,60,0.25)');
+    grd.addColorStop(1, 'rgba(255,200,60,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // Star
+  circleTex(scene, 'star', 32, (ctx, s) => {
+    const grd = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.18, 'rgba(255,255,255,0.9)');
+    grd.addColorStop(0.45, 'rgba(255,255,255,0.18)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // Big leafy tree (backyard)
+  gen(scene, 'tree-big', 96, 104, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(50, 96, 70, 16);
+    g.fillStyle(0x6b4a33).fillRect(44, 60, 10, 38);
+    leafyCanopy(g, 48, 44, 42, 0x3f7a3a, 0x559447, 0x79b45d, 1);
+  });
+  gen(scene, 'tree-mid', 64, 72, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(33, 66, 46, 11);
+    g.fillStyle(0x6b4a33).fillRect(29, 42, 7, 26);
+    leafyCanopy(g, 32, 30, 28, 0x356e3a, 0x4c8a46, 0x6fa95a, 2);
+  });
+  gen(scene, 'bush', 30, 24, (g) => {
+    g.fillStyle(0x000000, 0.18).fillEllipse(15, 20, 26, 6);
+    leafyCanopy(g, 15, 12, 12, 0x3c7a3c, 0x55964b, 0x7ab65e, 3);
+  });
+  gen(scene, 'flowerbed', 40, 18, (g) => {
+    leafyCanopy(g, 20, 9, 9, 0x3c7a3c, 0x55964b, 0x7ab65e, 4);
+    const cols = [0xf4a3c0, 0xfff1a8, 0xe86a5a, 0xc6a0f0, 0xffffff];
+    for (let i = 0; i < 9; i++) g.fillStyle(cols[i % cols.length]).fillCircle(6 + i * 3.6, 6 + ((i * 7) % 7), 1.6);
+  });
+
+  // Night forest trees (oak and redwood shapes, cool and dark)
+  gen(scene, 'oak-night', 80, 86, (g) => {
+    g.fillStyle(0x2c2219).fillRect(36, 50, 9, 34);
+    leafyCanopy(g, 40, 36, 34, 0x1d3324, 0x274331, 0x34583f, 5);
+  });
+  gen(scene, 'pine-night', 56, 96, (g) => {
+    g.fillStyle(0x2a1d16).fillRect(25, 74, 7, 20);
+    const tiers = [[28, 6, 10, 26], [28, 18, 16, 40], [28, 32, 22, 56], [28, 48, 27, 76]];
+    tiers.forEach(([cx, top, half, bottom], i) => {
+      g.fillStyle(i % 2 ? 0x1e3a2a : 0x183223).fillTriangle(cx, top, cx - half, bottom, cx + half, bottom);
+    });
+    g.fillStyle(0x2b4d37, 0.8).fillTriangle(28, 20, 22, 38, 28, 36);
+  });
+  gen(scene, 'bush-night', 34, 26, (g) => {
+    leafyCanopy(g, 17, 13, 13, 0x1a2e20, 0x223b2a, 0x2d4c36, 6);
+  });
+  // Daytime versions of the forest trees for the creek slope
+  gen(scene, 'pine-day', 56, 96, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(28, 92, 40, 9);
+    g.fillStyle(0x5b3e2b).fillRect(25, 74, 7, 20);
+    const tiers = [[28, 6, 10, 26], [28, 18, 16, 40], [28, 32, 22, 56], [28, 48, 27, 76]];
+    tiers.forEach(([cx, top, half, bottom], i) => {
+      g.fillStyle(i % 2 ? 0x3d7a4c : 0x326a41).fillTriangle(cx, top, cx - half, bottom, cx + half, bottom);
+    });
+  });
+
+  // Patio umbrella (white), seen from above at an angle
+  gen(scene, 'umbrella', 60, 64, (g) => {
+    g.fillStyle(0x000000, 0.16).fillEllipse(34, 58, 46, 12);
+    g.fillStyle(0x8a8a8a).fillRect(29, 26, 2.5, 34);
+    g.fillStyle(0xf7f7f2);
+    g.fillPoints([
+      { x: 30, y: 4 }, { x: 54, y: 16 }, { x: 56, y: 30 }, { x: 30, y: 36 }, { x: 4, y: 30 }, { x: 6, y: 16 },
+    ], true);
+    g.fillStyle(0xe2e2da);
+    g.fillTriangle(30, 4, 54, 16, 56, 30);
+    g.fillTriangle(30, 4, 4, 30, 6, 16);
+    g.lineStyle(1, 0xcfcfc6).lineBetween(30, 4, 30, 36);
+    g.fillStyle(0xbdbdb5).fillCircle(30, 5, 2);
+  });
+  gen(scene, 'lounger', 22, 44, (g) => {
+    g.fillStyle(0x000000, 0.15).fillRoundedRect(3, 5, 18, 39, 4);
+    g.fillStyle(0xb9b2a6).fillRoundedRect(1, 1, 18, 40, 4);
+    g.fillStyle(0xfafaf6).fillRoundedRect(2.5, 2.5, 15, 37, 3);
+    g.fillStyle(0xe9e7e0).fillRoundedRect(2.5, 2.5, 15, 11, 3);
+  });
+  gen(scene, 'patio-set', 60, 52, (g) => {
+    g.fillStyle(0x000000, 0.15).fillEllipse(31, 30, 40, 22);
+    const chair = (x: number, y: number) => {
+      g.fillStyle(0x6d6258).fillRoundedRect(x - 7, y - 7, 14, 14, 3);
+      g.fillStyle(0xd9d1c3).fillRoundedRect(x - 5.5, y - 5.5, 11, 11, 2);
+    };
+    chair(30, 8); chair(30, 44); chair(8, 26); chair(52, 26);
+    g.fillStyle(0x7b6a58).fillCircle(30, 26, 14);
+    g.fillStyle(0x93806b).fillCircle(30, 25, 12);
+    g.fillStyle(0x6ea85c).fillCircle(30, 25, 3);
+  });
+  gen(scene, 'car', 40, 66, (g) => {
+    g.fillStyle(0x000000, 0.22).fillRoundedRect(4, 6, 36, 60, 10);
+    g.fillStyle(0x9aa3ad).fillRoundedRect(2, 2, 34, 60, 10);
+    g.fillStyle(0x2f3a46).fillRoundedRect(6, 12, 26, 10, 3);
+    g.fillStyle(0x2f3a46).fillRoundedRect(6, 42, 26, 8, 3);
+    g.fillStyle(0xb7c0c9).fillRoundedRect(6, 23, 26, 18, 3);
+    g.fillStyle(0xfff4c2).fillRect(6, 3, 6, 3).fillRect(26, 3, 6, 3);
+    g.fillStyle(0xd65a4a).fillRect(6, 58, 6, 3).fillRect(26, 58, 6, 3);
+  });
+  gen(scene, 'shed', 44, 44, (g) => {
+    g.fillStyle(0x000000, 0.2).fillRect(6, 10, 38, 34);
+    g.fillStyle(0x8b6a4c).fillRect(2, 18, 36, 22);
+    g.fillStyle(0x6e5038).fillRect(16, 26, 9, 14);
+    g.fillStyle(0x5f6b74).fillRect(0, 4, 40, 16);
+    g.fillStyle(0x76838d).fillRect(0, 4, 40, 6);
+  });
+  gen(scene, 'gate', 40, 30, (g) => {
+    g.fillStyle(0x000000, 0.2).fillRect(2, 24, 38, 5);
+    g.fillStyle(0x6b4a33).fillRect(0, 2, 5, 26).fillRect(35, 2, 5, 26);
+    g.fillStyle(0x8f6a48);
+    for (let x = 6; x < 34; x += 5) g.fillRect(x, 6, 3.5, 20);
+    g.fillRect(5, 9, 30, 3).fillRect(5, 19, 30, 3);
+    g.fillStyle(0xd8b04a).fillCircle(31, 15, 2);
+  });
+  gen(scene, 'gate-open', 40, 30, (g) => {
+    g.fillStyle(0x6b4a33).fillRect(0, 2, 5, 26).fillRect(35, 2, 5, 26);
+    g.fillStyle(0x8f6a48).fillRect(5, 4, 5, 24);
+  });
+  gen(scene, 'hay', 54, 34, (g) => {
+    g.fillStyle(0x000000, 0.25).fillEllipse(27, 30, 50, 8);
+    g.fillStyle(0xb79a4a).fillRoundedRect(2, 6, 50, 24, 5);
+    g.fillStyle(0xd8bd63).fillRoundedRect(2, 4, 50, 14, 5);
+    g.lineStyle(1, 0x8f7838);
+    for (let x = 6; x < 50; x += 4) g.lineBetween(x, 6, x + 2, 28);
+    g.lineStyle(2, 0x6d5a2a).lineBetween(16, 4, 16, 30).lineBetween(38, 4, 38, 30);
+  });
+  gen(scene, 'sign', 36, 34, (g) => {
+    g.fillStyle(0x5a3f2c).fillRect(16, 14, 4, 20);
+    g.fillStyle(0x8c6a4a).fillRoundedRect(1, 2, 34, 14, 3);
+    g.fillStyle(0x6b4f37).fillRect(5, 7, 24, 2).fillRect(5, 11, 18, 2);
+  });
+  gen(scene, 'envelope', 22, 16, (g) => {
+    g.fillStyle(0xfff3d6).fillRect(1, 1, 20, 14);
+    g.lineStyle(1.2, 0xc9a35d).strokeRect(1, 1, 20, 14);
+    g.lineBetween(1, 1, 11, 9).lineBetween(21, 1, 11, 9);
+    g.fillStyle(0xd9534f).fillCircle(11, 9, 2.2);
+  });
+
+  // Portal: stone ring (base) and swirl (rotated)
+  gen(scene, 'portal-ring', 56, 40, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(28, 26, 54, 24);
+    g.fillStyle(0x8e8a86).fillEllipse(28, 20, 54, 32);
+    g.fillStyle(0xb2ada7).fillEllipse(28, 18, 50, 28);
+    g.fillStyle(0x45434a).fillEllipse(28, 19, 38, 20);
+  });
+  circleTex(scene, 'portal-swirl', 64, (ctx, s) => {
+    ctx.translate(s / 2, s / 2);
+    for (let i = 0; i < 5; i++) {
+      ctx.rotate((Math.PI * 2) / 5);
+      const grd = ctx.createLinearGradient(0, 0, s / 2, 0);
+      grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(s / 8, 0, s / 3, Math.PI * 0.9, Math.PI * 1.9);
+      ctx.stroke();
+    }
+    const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,0.8)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  gen(scene, 'lock', 14, 16, (g) => {
+    g.lineStyle(2.5, 0xd8d0c0).strokeCircle(7, 6, 4);
+    g.fillStyle(0xd8b04a).fillRoundedRect(1, 6, 12, 9, 2);
+    g.fillStyle(0x5a4a2a).fillCircle(7, 10, 1.5);
+  });
+}
