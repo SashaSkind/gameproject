@@ -40,6 +40,8 @@ PEOPLE = {
     'ruby': dict(skin='#f5d2b8', skin2='#e0b090', hair='#7a4a2a', hair2='#9a6440', hair3='#5a3420', top='#8f7fd8', top2='#ab9ee6', top3='#7264b8', pants='#3e4a6b', pants2='#2c3550', shoe='#ffffff', long=True),
     'arkhip': dict(skin='#f0cdb0', skin2='#d8ac8c', hair='#b08a50', hair2='#c9a468', hair3='#8a6a3a', top='#3a8a6a', top2='#56a886', top3='#2c6e54', pants='#2b2b33', pants2='#1d1d24', shoe='#222222', long=False),
     'ranger': dict(skin='#e8c4a4', skin2='#d0a484', hair='#5a4a3a', hair2='#74624e', hair3='#40342a', top='#8a8a5a', top2='#a4a470', top3='#6e6e46', pants='#4a5a3a', pants2='#36422a', shoe='#3a2a1a', long=False),
+    # His brother Maksim: 9 years old, lighter hair (drawn at full size; the game shows him smaller).
+    'maksim': dict(skin='#f3d0b2', skin2='#ddb092', hair='#c4a060', hair2='#dcbc7c', hair3='#9a7a44', top='#d8604a', top2='#ec806a', top3='#b44a38', pants='#4a5a7a', pants2='#36425a', shoe='#e8e8e8', long=False),
     'him': dict(skin='#f0cbab', skin2='#d9a888', hair='#3b2a20', hair2='#5a4030', hair3='#2a1d16', top='#4f7fb0', top2='#74a0cf', top3='#3c6390', pants='#55504a', pants2='#3e3a36', shoe='#2b2b2b', long=False),
 }
 

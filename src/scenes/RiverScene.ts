@@ -278,7 +278,7 @@ export class RiverScene extends Phaser.Scene {
     this.lastSafe.set(this.player.x, this.player.y);
     this.him.setPosition(TABLE.x + 76, TABLE.y + 14);
     // the dogs wait under the table
-    this.dogs.forEach((d, i) => d.startFollowing({ x: TABLE.x, y: TABLE.y }, new Phaser.Math.Vector2(-12 + i * 24, 16)));
+    this.dogs.forEach((d, i) => d.startFollowing({ x: TABLE.x, y: TABLE.y }, new Phaser.Math.Vector2(-20 + i * 40, 18)));
     Overlay.toast(CONTENT.river.burgersIntro, 3000);
     this.ready = true;
   }

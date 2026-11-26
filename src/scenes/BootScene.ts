@@ -14,7 +14,7 @@ export class BootScene extends Phaser.Scene {
     for (const name of OBJECT_SPRITES) this.load.image(`obj-${name}`, `assets/obj/${name}.png`);
     for (const p of PIXEL_PEOPLE) this.load.image(`sheet-${p}`, `assets/sprites/sheet_${p}.png`);
     this.load.image('sheet-dogs', 'assets/sprites/sheet_dogs.png');
-    for (const name of ['ground', 'tree-big', 'tree-mid', 'bush', 'umbrella', 'lounger', 'patio-set', 'car', 'shed', 'gate', 'gate-open', 'bowl', 'ball', 'shrine-open', 'shrine-locked', 'shrine-soon', 'garage-floor', 'garage-roof']) {
+    for (const name of ['ground', 'tree-big', 'tree-mid', 'bush', 'umbrella', 'lounger', 'patio-set', 'car', 'shed', 'gate', 'gate-open', 'bowl', 'ball', 'shrine-open', 'shrine-locked', 'shrine-soon', 'garage-floor', 'garage-roof', 'kia']) {
       this.load.image(`yard-${name}`, `assets/yard/${name}.png`);
     }
     this.load.image('finale-ground', 'assets/finale/ground.png');

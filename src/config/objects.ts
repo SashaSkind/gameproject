@@ -31,8 +31,8 @@ export interface ItemDef {
 }
 
 export const ITEMS: Record<string, ItemDef> = {
-  'key-silver': { name: 'Silver key', icon: 'key-silver', text: 'A small silver key. PLACEHOLDER: what it opens.' },
-  'key-gold': { name: 'Golden key', icon: 'key', text: 'A golden key with a heart-shaped bow. PLACEHOLDER.' },
+  'key-silver': { name: 'Silver key', icon: 'key-silver', text: 'A small silver key. It looks like it fits the shed.' },
+  'key-gold': { name: 'Golden key', icon: 'key', text: 'A golden key with a heart-shaped bow. There is a chest out front...' },
   shovel: { name: 'Little shovel', icon: 'shovel', text: 'Good for digging up loose dirt.' },
   treat: { name: 'Dog treat', icon: 'treat', text: 'One of the dogs would love this.' },
   star: { name: 'Golden star', icon: 'star', text: 'A tiny golden star. Find them all!', collectible: true },
@@ -49,18 +49,18 @@ export interface LetterDef {
 }
 
 export const LETTERS: Record<string, LetterDef> = {
-  'note-rock': { title: 'A note under a rock', text: 'PLACEHOLDER: write something here.', style: 'note' },
-  'note-mat': { title: 'Under the door mat', text: 'PLACEHOLDER: a little message by the back door.', style: 'note' },
-  'sign-code': { title: 'A garden sign', text: 'PLACEHOLDER: a hint for the lock box code (now 1012).', style: 'note' },
-  'letter-mailbox': { title: 'You have mail', text: 'PLACEHOLDER: a letter in the mailbox.', style: 'letter' },
-  'letter-chest': { title: 'In the treasure chest', text: 'PLACEHOLDER: what she finds in the chest.', style: 'letter' },
-  'letter-lockbox': { title: 'Inside the lock box', text: 'PLACEHOLDER: a note next to the golden key.', style: 'note' },
-  'letter-bottle': { title: 'A message in a bottle', text: 'PLACEHOLDER: the message in the bottle.', style: 'letter' },
-  'photo-lever': { title: 'A photo', text: '', style: 'photo', caption: 'PLACEHOLDER: caption for a real photo.' },
-  'letter-stars': { title: 'All the stars!', text: 'PLACEHOLDER: a reward for finding every golden star.', style: 'letter' },
-  'plaque-pogonip': { title: 'A small plaque', text: 'PLACEHOLDER: something about this walk.', style: 'note' },
-  'note-meadow': { title: 'Under a rock in the meadow', text: 'PLACEHOLDER.', style: 'note' },
-  'letter-creek': { title: 'By the creek', text: 'PLACEHOLDER: a bottle washed up by the fence.', style: 'letter' },
+  'note-rock': { title: 'A note under a rock', text: 'Look for the garden sign. It knows a number.', style: 'note' },
+  'note-mat': { title: 'Under the door mat', text: 'Golden stars are hidden all over the yard. Lift things up!', style: 'note' },
+  'sign-code': { title: 'A garden sign', text: 'The lock box code is 1 0 1 2.', style: 'note' },
+  'letter-mailbox': { title: 'You have mail', text: 'You stink!', style: 'letter' },
+  'letter-chest': { title: 'In the treasure chest', text: 'March is a good boy.', style: 'letter' },
+  'letter-lockbox': { title: 'Inside the lock box', text: 'Give March treats!', style: 'note' },
+  'letter-bottle': { title: 'A message in a bottle', text: 'Someone buried a golden star here. Nice digging!', style: 'letter' },
+  'photo-lever': { title: 'A note by the garage', text: 'Muddy dog? Pick them up and take them to the sink in the garage.', style: 'note' },
+  'letter-stars': { title: 'All the stars!', text: 'Every golden star found. You are officially the best at finding things.', style: 'letter' },
+  'plaque-pogonip': { title: 'A small plaque', text: 'Pogonip. The meadow is just ahead.', style: 'note' },
+  'note-meadow': { title: 'Under a rock in the meadow', text: 'Look up!', style: 'note' },
+  'letter-creek': { title: 'By the creek', text: 'Almost there. Keep going to the fence.', style: 'letter' },
 };
 
 export type ObjKind = 'read' | 'photo' | 'pickup' | 'lift' | 'search' | 'dig' | 'chest' | 'lockbox' | 'mailbox' | 'door' | 'lever' | 'crate' | 'plate';
@@ -124,7 +124,7 @@ export const OBJECTS: ObjDef[] = [
   { id: 'star-plate', scene: 'Backyard', kind: 'pickup', x: 604, y: 70, sprite: 'star', hiddenUnder: 'plate-front', gives: ['star'] },
 
   { id: 'lever-drive', scene: 'Backyard', kind: 'lever', x: 706, y: 268, label: 'Pull the lever' },
-  { id: 'photo-lever', scene: 'Backyard', kind: 'photo', x: 750, y: 284, sprite: 'photo', hiddenUnder: 'lever-drive', letter: 'photo-lever', label: 'Look at the photo' },
+  { id: 'photo-lever', scene: 'Backyard', kind: 'photo', x: 750, y: 284, sprite: 'note', hiddenUnder: 'lever-drive', letter: 'photo-lever', label: 'Read the note' },
 
   { id: 'treat-bowl', scene: 'Backyard', kind: 'pickup', x: 684, y: 462, sprite: 'treat', gives: ['treat'], label: 'Take the dog treat' },
 
@@ -139,8 +139,8 @@ export const OBJECTS: ObjDef[] = [
 
 /** Lines a dog says when given a treat (PLACEHOLDER). */
 export const DOG_TREAT_LINES: Record<string, string> = {
-  Marchello: '*Marchello takes the treat very politely.* PLACEHOLDER',
-  Sonny: '*Sonny inhales the treat.* PLACEHOLDER',
-  Nola: '*Nola carries the treat off to eat it in private.* PLACEHOLDER',
-  June: '*June does a little spin, then takes it.* PLACEHOLDER',
+  Marchello: '*Marchello takes the treat very politely.*',
+  Sonny: '*Sonny inhales the treat.*',
+  Nola: '*Nola carries the treat off to eat it in private.*',
+  June: '*June does a little spin, then takes it.*',
 };

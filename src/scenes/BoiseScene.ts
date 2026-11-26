@@ -127,10 +127,10 @@ export class BoiseScene extends Phaser.Scene {
     back.className = 'modal-backdrop';
     const ft = document.createElement('div');
     ft.className = 'facetime';
-    // His end: him and his brother (no picture of his brother, just a silhouette). Her end: Elsie and Buster.
+    // His end: him and his brother Maksim (9, smaller, lighter hair). Her end: Elsie and Buster.
     ft.innerHTML = `<div class="ft-title">${CONTENT.boise.callTitle}</div>
       <div class="tiles">
-        <div class="tile" data-bro><div class="pair"><img alt="" src="${this.sprite('him-down-0')}" /><div class="who"></div></div><div class="name"></div></div>
+        <div class="tile" data-bro><div class="pair"><img alt="" src="${this.sprite('him-down-0')}" /><img alt="" class="kid" src="${this.sprite('maksim-down-0')}" /></div><div class="name"></div></div>
         <div class="tile" data-buster><div class="pair"><img alt="" src="${this.sprite('elsie-down-0')}" /><img alt="" class="dog" src="${this.sprite('buster-sit')}" /></div><div class="name"></div></div>
       </div>
       <div class="choices"></div>`;

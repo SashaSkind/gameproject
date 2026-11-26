@@ -1,7 +1,7 @@
 """The garage on the east end of the house, next to the driveway.
 
 Two layers, so the roof can fade away when Elsie walks in (like walking under a tree):
-  garage-floor.png  84x128: concrete floor, thin walls with door gaps, shelves, workbench, freezer, bikes
+  garage-floor.png  84x128: concrete floor, thin walls with door gaps, washing machine, shelves, workbench, bikes
   garage-roof.png   90x131: hip roof matching the house, front wall with the side door
 Placed at GARAGE in src/scenes/BackyardScene.ts (x 640..724, y 166..294). The sink sprite is placed by the scene.
 """
@@ -55,9 +55,10 @@ for x in range(37, 74, 5):
 f.rect(38, 9, 46, 11, '#c8503a'); f.rect(44, 8, 46, 12, '#5a5a5a')  # hammer
 f.rect(52, 10, 62, 12, '#ffd34d'); f.rect(66, 9, 72, 14, '#3a6ea8')  # tape measure, toolbox
 
-# chest freezer in the south-west corner
-f.rect(20, 102, 46, 120, '#f2f2ee'); f.rect(20, 102, 46, 104, '#ffffff'); f.rect(20, 119, 46, 120, '#c8c8c0')
-f.rect(31, 110, 35, 111, '#9a9a92')
+# washing machine in the far (north-west) corner; the sink stands by the side door (placed by the scene)
+f.rect(6, 6, 28, 28, '#f2f2ee'); f.rect(6, 6, 28, 8, '#ffffff'); f.rect(6, 27, 28, 28, '#c8c8c0')
+f.rect(8, 9, 26, 11, '#d8dde2'); f.px(10, 10, '#5aa66b'); f.px(13, 10, '#e8b84a'); f.rect(21, 9, 24, 11, '#9aa0a8')
+f.disc(17, 19, 6.5, '#9aa0a8'); f.disc(17, 19, 5, '#cfe3ee'); f.disc(15, 17, 1.6, '#ffffff')
 
 # two bikes leaning by the big door
 for (x, y) in ((60, 36), (62, 62)):
@@ -104,3 +105,21 @@ g.rect(58, FACE0 + 5, 78, FACE0 + 9, '#b8d4e4'); g.px(75, FACE0 + 14, '#ffd34d')
 g.rect(14, FACE0 + 5, 34, FACE0 + 13, '#5a4a3a'); g.rect(15, FACE0 + 6, 33, FACE0 + 12, '#6fa8cc'); g.rect(15, FACE0 + 6, 33, FACE0 + 7, '#a8d4ec')
 g.save('garage-roof')
 print('ok')
+
+# ---------- the blue Kia Seltos, parked on the street in front of the house (top-down, facing east) ----------
+k = Pix(66, 32)
+k.shade(34, 27, 30, 4, 0.7)
+for (wx, wy) in ((12, 3), (12, 26), (50, 3), (50, 26)):
+    k.rect(wx, wy, wx + 8, wy + 2, '#1f1f22')
+k.rect(4, 5, 61, 26, '#2f5fb8')
+k.rect(6, 5, 59, 6, '#4a7ad8'); k.rect(4, 24, 61, 26, '#244a90')
+k.rect(58, 7, 63, 24, '#2f5fb8'); k.rect(62, 8, 63, 11, '#f2f2d8'); k.rect(62, 20, 63, 23, '#f2f2d8')   # hood and headlights
+k.rect(2, 7, 4, 24, '#2f5fb8'); k.rect(2, 8, 3, 10, '#d83a3a'); k.rect(2, 21, 3, 23, '#d83a3a')       # tailgate and lights
+k.rect(16, 8, 46, 23, '#244a90')                                                                       # roof
+k.rect(17, 9, 45, 10, '#3a6ac8')
+k.rect(20, 12, 42, 12, '#2a2a30'); k.rect(20, 19, 42, 19, '#2a2a30')                                   # roof rails
+k.rect(46, 8, 54, 23, '#9ec4e0'); k.rect(47, 9, 53, 11, '#cfe6f6')                                     # windshield
+k.rect(9, 8, 15, 23, '#7aa4c8')                                                                        # rear window
+k.rect(42, 3, 45, 4, '#244a90'); k.rect(42, 27, 45, 28, '#244a90')                                     # mirrors
+k.outline()
+k.save('kia')

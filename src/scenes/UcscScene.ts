@@ -16,8 +16,12 @@ import { bakeLayers } from '../systems/bake';
 
 const W = 540;
 const H = 330;
-const HER = { x: 30, y: 30, w: 230, h: 150, door: 145 };
-const HIS = { x: 280, y: 30, w: 230, h: 150, door: 395 };
+/** Her room is on the right, his on the left. */
+const HER = { x: 280, y: 30, w: 230, h: 150, door: 395 };
+const HIS = { x: 30, y: 30, w: 230, h: 150, door: 145 };
+/** The rooms by position (walls are drawn left to right). */
+const L = HER.x < HIS.x ? HER : HIS;
+const R = HER.x < HIS.x ? HIS : HER;
 const HALL_Y = 180;
 const HALL_H = 66;
 const WALL = 18;
@@ -135,12 +139,12 @@ export class UcscScene extends Phaser.Scene {
     g.fillStyle(0xa8c8e8, 0.5).fillRect(HER.x + 92, HER.y - 13, 16, 7).fillRect(HIS.x + 92, HIS.y - 13, 16, 7);
     // side and front walls (dark tops)
     g.fillStyle(0x4a3f36);
-    g.fillRect(HER.x - 6, HER.y - WALL, 6, HER.h + WALL + 6);
-    g.fillRect(HER.x + HER.w, HER.y - WALL, HIS.x - HER.x - HER.w, HER.h + WALL + 6);
-    g.fillRect(HIS.x + HIS.w, HIS.y - WALL, 6, HIS.h + WALL + 6);
-    g.fillRect(HER.x - 6, HALL_Y - 6, HER.door - HER.x - 14 + 6, 6);
-    g.fillRect(HER.door + 14, HALL_Y - 6, HIS.door - HER.door - 28, 6);
-    g.fillRect(HIS.door + 14, HALL_Y - 6, HIS.x + HIS.w + 6 - HIS.door - 14, 6);
+    g.fillRect(L.x - 6, L.y - WALL, 6, L.h + WALL + 6);
+    g.fillRect(L.x + L.w, L.y - WALL, R.x - L.x - L.w, L.h + WALL + 6);
+    g.fillRect(R.x + R.w, R.y - WALL, 6, R.h + WALL + 6);
+    g.fillRect(L.x - 6, HALL_Y - 6, L.door - L.x - 14 + 6, 6);
+    g.fillRect(L.door + 14, HALL_Y - 6, R.door - L.door - 28, 6);
+    g.fillRect(R.door + 14, HALL_Y - 6, R.x + R.w + 6 - R.door - 14, 6);
     // the hallway's far wall with other doors
     g.fillStyle(0xf0e6d8).fillRect(0, HALL_Y + HALL_H, W, 18);
     g.fillStyle(0x4a3f36).fillRect(0, HALL_Y + HALL_H + 18, W, H);
@@ -156,15 +160,15 @@ export class UcscScene extends Phaser.Scene {
       .setScale(0.4).setOrigin(0.5, 1).setDepth(HALL_Y + HALL_H);
 
     // walls as colliders
-    this.solid(0, 0, W, HER.y);
-    this.solid(HER.x - 6, HER.y, 6, HER.h);
-    this.solid(HER.x + HER.w, HER.y, HIS.x - HER.x - HER.w, HER.h);
-    this.solid(HIS.x + HIS.w, HIS.y, 6, HIS.h);
-    this.solid(0, HER.y, HER.x - 6, HER.h);
-    this.solid(HIS.x + HIS.w + 6, HIS.y, W, HIS.h);
-    this.solid(HER.x - 6, HALL_Y - 6, HER.door - HER.x - 14 + 6, 6);
-    this.solid(HER.door + 14, HALL_Y - 6, HIS.door - HER.door - 28, 6);
-    this.solid(HIS.door + 14, HALL_Y - 6, HIS.x + HIS.w + 6 - HIS.door - 14, 6);
+    this.solid(0, 0, W, L.y);
+    this.solid(L.x - 6, L.y, 6, L.h);
+    this.solid(L.x + L.w, L.y, R.x - L.x - L.w, L.h);
+    this.solid(R.x + R.w, R.y, 6, R.h);
+    this.solid(0, L.y, L.x - 6, L.h);
+    this.solid(R.x + R.w + 6, R.y, W, R.h);
+    this.solid(L.x - 6, HALL_Y - 6, L.door - L.x - 14 + 6, 6);
+    this.solid(L.door + 14, HALL_Y - 6, R.door - L.door - 28, 6);
+    this.solid(R.door + 14, HALL_Y - 6, R.x + R.w + 6 - R.door - 14, 6);
     this.solid(0, HALL_Y + HALL_H, W, H);
     this.hisDoorBody = this.solid(HIS.door - 14, HALL_Y - 6, 28, 6);
 
@@ -297,7 +301,7 @@ export class UcscScene extends Phaser.Scene {
     this.player.drive(move, dt);
     this.him.setDepth(this.him.y);
 
-    if (this.phase === 'peek' && !this.sawHisRoom && this.player.y < HALL_Y - 4 && this.player.x > HIS.x) {
+    if (this.phase === 'peek' && !this.sawHisRoom && this.player.y < HALL_Y - 4 && this.player.x > HIS.x && this.player.x < HIS.x + HIS.w) {
       this.sawHisRoom = true;
       Overlay.bubble('elsie', CONTENT.ucsc.hisRoom, 'thought', 3800);
       this.phase = 'exit';

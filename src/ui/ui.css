@@ -544,3 +544,4 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .facetime .tile .pair img { width: 38%; }
 .facetime .tile .pair img.dog { width: 34%; }
 .facetime .tile .pair .who { width: 30%; margin-bottom: 18%; }
+.facetime .tile .pair img.kid { width: 30%; }

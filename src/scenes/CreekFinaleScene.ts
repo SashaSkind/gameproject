@@ -70,10 +70,10 @@ function dogSpot(seg: number, t: number, side: number): { x: number; y: number }
   return { x: ax + (bx - ax) * t + nx * DOG_OFFSET, y: ay + (by - ay) * t + ny * DOG_OFFSET };
 }
 const FOLLOW_SLOTS = [
-  new Phaser.Math.Vector2(-16, -14),
-  new Phaser.Math.Vector2(16, -16),
-  new Phaser.Math.Vector2(-26, -30),
-  new Phaser.Math.Vector2(24, -32),
+  new Phaser.Math.Vector2(-24, -24),
+  new Phaser.Math.Vector2(24, -27),
+  new Phaser.Math.Vector2(-36, -46),
+  new Phaser.Math.Vector2(34, -50),
 ];
 const SIT_SLOTS = [
   new Phaser.Math.Vector2(-30, 6),

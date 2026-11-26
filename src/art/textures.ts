@@ -289,7 +289,7 @@ function outline(scene: Phaser.Scene, key: string, rgb: [number, number, number]
 }
 
 /** Pixel-art people and dogs (public/assets/sprites), loaded by the boot scene. */
-export const PIXEL_PEOPLE = ['elsie', 'him', 'mom', 'dad', 'ruby', 'arkhip', 'ranger'];
+export const PIXEL_PEOPLE = ['elsie', 'him', 'mom', 'dad', 'ruby', 'arkhip', 'ranger', 'maksim'];
 const PIXEL_DOGS = ['Marchello', 'Sonny', 'Nola', 'June', 'Shep'];
 const DOG_POSES = ['w0', 'w1', 'w2', 'w3', 'stand', 'wag', 'sit', 'lie', 'sniff'];
 
@@ -381,7 +381,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Outlines for characters and dogs drawn in code (the pixel sheets already have theirs)
   for (const key of scene.textures.getTextureKeys()) {
-    if (/^(elsie|him|mom|dad|ruby|arkhip|ranger)-/.test(key) || /^(dog|buster)-/.test(key)) outline(scene, key);
+    if (/^(elsie|him|mom|dad|ruby|arkhip|ranger|maksim)-/.test(key) || /^(dog|buster)-/.test(key)) outline(scene, key);
   }
   slicePixelSheets(scene);
 
@@ -688,9 +688,9 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x111111).fillCircle(28.5, 7, 1.2);
     g.fillStyle(0x111111).fillCircle(23.5, 5.5, 1.1);
     g.fillStyle(0xffffff, 0.8).fillCircle(23.9, 5.1, 0.35);
-    // bat ears
-    g.fillStyle(c).fillTriangle(19, 4, 21, -3 + 3, 24, 3).fillTriangle(22, 3, 25, -3 + 3, 27, 3);
-    g.fillStyle(0xe8a8a0).fillTriangle(20.2, 3.6, 21.4, 1, 23, 3.4);
+    // big upright bat ears
+    g.fillStyle(c).fillTriangle(18, 6, 19.5, -0.5, 24, 4).fillTriangle(23.5, 4, 27, -0.5, 29.5, 6);
+    g.fillStyle(0xe8a8a0).fillTriangle(19.4, 4.8, 20.2, 1.4, 22.6, 4).fillTriangle(25, 4, 26.8, 1.4, 28.2, 4.8);
     // stubby tail
     g.fillStyle(c).fillCircle(6.5, 8, 1.8);
   };

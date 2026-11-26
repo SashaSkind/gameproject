@@ -293,8 +293,8 @@ export class YardDogs {
   private fetchBack(d: DogNPC, t: Toy): void {
     this.setBusy(d, 'fetch');
     d.command({
-      x: this.player.x + Phaser.Math.Between(-14, 14),
-      y: this.player.y + 14,
+      x: this.player.x + Phaser.Math.Between(-22, 22),
+      y: this.player.y + 20,
       speed: 115,
       near: 18,
       face: this.player,
@@ -391,12 +391,12 @@ export class YardDogs {
       switch (d.dogName) {
         case 'June': {
           // trots over and sits politely next to you
-          const s = side(-20, 6);
+          const s = side(-28, 6);
           d.command({ x: s.x, y: s.y, speed: 110, near: 5, pose: 'sit', face: p });
           break;
         }
         case 'Marchello': {
-          const s = side(20, 4);
+          const s = side(28, 4);
           d.command({ x: s.x, y: s.y, speed: 100, near: 5, pose: 'wag', face: p });
           if (this.treatTick % 2600 < dt) d.hop();
           break;
@@ -453,16 +453,16 @@ export class YardDogs {
     });
     switch (d.dogName) {
       case 'Sonny':
-        d.command({ x: p.x + 12, y: p.y + 10, speed: 140, near: 6, pose: 'wag', face: p, done: () => this.hopTimes(d, 7, 230) });
+        d.command({ x: p.x + 20, y: p.y + 10, speed: 140, near: 6, pose: 'wag', face: p, done: () => this.hopTimes(d, 7, 230) });
         this.say(d, '*SO HAPPY*', 2000);
         end(4200);
         break;
       case 'June':
-        d.command({ x: p.x - 14, y: p.y + 10, speed: 135, near: 6, pose: 'wag', face: p, done: () => this.hopTimes(d, 3, 320) });
+        d.command({ x: p.x - 26, y: p.y + 10, speed: 135, near: 6, pose: 'wag', face: p, done: () => this.hopTimes(d, 3, 320) });
         end(3500);
         break;
       case 'Marchello':
-        d.command({ x: p.x + 26, y: p.y - 6, speed: 70, near: 10, pose: 'wag', face: p });
+        d.command({ x: p.x + 34, y: p.y - 6, speed: 70, near: 10, pose: 'wag', face: p });
         end(3500);
         break;
       case 'Nola': {

@@ -261,7 +261,7 @@ class OverlayImpl {
       };
       const onKey = (e: KeyboardEvent) => {
         if (e.repeat) return;
-        if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) {
+        if (['KeyE', 'Enter', 'Space', 'Escape', 'ArrowRight'].includes(e.code)) {
           e.preventDefault();
           advance();
         } else if (['KeyQ', 'ArrowLeft', 'Backspace'].includes(e.code)) {

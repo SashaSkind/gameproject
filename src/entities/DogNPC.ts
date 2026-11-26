@@ -242,7 +242,7 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
         this.greetCooldown = Phaser.Math.Between(14000, 26000);
       }
       if (this.mode === 'greet') {
-        this.target.set(player.x + (this.x < player.x ? -16 : 16), player.y + 4);
+        this.target.set(player.x + (this.x < player.x ? -28 : 28), player.y + 6);
       }
     }
 

@@ -36,7 +36,8 @@ const BRIDGE_X = 666;
 const WING = { x: 60, y: 430, w: 130, h: 196 };
 /** The garage on the east end of the house: side door on the south wall, big door open onto the driveway. */
 const GARAGE = { x: 640, y: 166, w: 84, h: 128 };
-const GARAGE_SINK = { x: 662, y: 196 };
+/** The sink is right inside the side door; the washing machine is in the far corner. */
+const GARAGE_SINK = { x: 676, y: 280 };
 
 /** Portals in date order: the main story on the patio, the bonus chapters on the lawn left to right, top row then bottom. */
 const PORTALS: Record<string, { x: number; y: number }> = {
@@ -212,11 +213,11 @@ export class BackyardScene extends Phaser.Scene {
       this.solid(lx - 9, POOL.y - 54, 18, 38);
     });
 
-    // patio furniture, the car on the driveway, the shed in the south-east corner
+    // patio furniture, the shed in the south-east corner
     this.add.image(770, 400, 'yard-patio-set').setOrigin(0.5, 0.75).setDepth(400);
     this.solid(752, 380, 36, 28);
-    this.add.image(818, 222, 'yard-car').setDepth(232);
-    this.solid(786, 198, 64, 36);
+    // the blue Kia is parked on the street in front of the house (the driveway is empty)
+    this.add.image(330, 33, 'yard-kia').setDepth(40);
     this.add.image(870, 636, 'yard-shed').setOrigin(0.5, 1).setDepth(636);
     this.solid(850, 604, 40, 30);
 
@@ -243,7 +244,7 @@ export class BackyardScene extends Phaser.Scene {
     this.solid(896, DRIVE.y + DRIVE.h, 8, WORLD_H);
   }
 
-  /** Inside: floor, shelves, workbench, freezer, the sink. On top: a roof that fades when Elsie walks in. */
+  /** Inside: floor, washing machine, shelves, workbench, the sink by the door. On top: a roof that fades when Elsie walks in. */
   private buildGarage(): void {
     const { x, y, w, h } = GARAGE;
     this.add.image(x, y, 'yard-garage-floor').setOrigin(0).setDepth(-60);
@@ -260,10 +261,10 @@ export class BackyardScene extends Phaser.Scene {
     this.solid(x + 77, y + h - 6, w - 77, 6);
     this.solid(x + w - 5, y, 5, 20);
     this.solid(x + w - 5, y + 89, 5, h - 89);
-    // shelves, workbench, freezer
+    // washing machine, shelves, workbench
+    this.solid(x + 6, y + 6, 23, 23);
     this.solid(x + 5, y + 30, 12, 91);
     this.solid(x + 32, y + 6, 45, 14);
-    this.solid(x + 20, y + 102, 27, 19);
   }
 
   private drawSlope(): void {
@@ -312,9 +313,9 @@ export class BackyardScene extends Phaser.Scene {
     const flavor = (x: number, y: number, r: number, label: string, lines: string[]) =>
       this.interactables.push({ x, y, radius: r, label: () => label, action: () => Overlay.dialogue(lines) });
     flavor(POOL.x + POOL.w / 2, POOL.y + POOL.h + 16, 30, 'Look at the pool', ['The pool is sparkling. A bit cold for a swim this morning.']);
-    flavor(818, 248, 30, 'Look at the car', ['The car is parked in the driveway.']);
+    flavor(330, 66, 26, 'Look at the car', ['The blue Kia, parked on the street in front of the house.']);
     flavor(GARAGE.x + 56, GARAGE.y + 22, 22, 'Look at the workbench', ['The workbench: hammer, tape measure, toolbox.']);
-    flavor(GARAGE.x + 34, GARAGE.y + 98, 20, 'Open the freezer', ['The chest freezer. Cold!']);
+    flavor(GARAGE.x + 18, GARAGE.y + 34, 20, 'Look at the washing machine', ['The washing machine. Not for dogs. The sink is for dogs.']);
     flavor(870, 646, 26, 'Look at the shed', ['A little shed in the corner of the yard.']);
 
     // The gate at the top of the steps down to the creek.

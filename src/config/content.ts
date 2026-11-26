@@ -43,7 +43,7 @@ export const CONTENT = {
   },
 
   intro: [
-    'Good morning, Elsie!',
+    'Good morning, Elsie, good morning!',
     'This game has real clues hidden in the real world. When the game asks for a code, go find it.',
     'Walk with WASD or the arrow keys. Press E to talk or use things. Esc opens the menu.',
     'The dogs are out in the yard. Maybe one of them knows where to start...',
@@ -146,7 +146,7 @@ export const CONTENT = {
    * The talking-dog prank: he was on FaceTime with Elsie while sitting next to his brother; Elsie had an AI talk as
    * Buster; when his brother asked how Buster learned to talk, "Buster" said he was struck by lightning. They went shooting at a range, and had good burgers at one place.
    * Buster's lines and the FaceTime script are written for the game (PLACEHOLDER tone).
-   * PLACEHOLDER: Buster's coat color is a guess (fawn); change busterCoat if it's wrong.
+   * Confirmed (brief): Buster is cream-colored with big upright ears.
    */
   /**
    * Montenegro, Bobotov Kuk. CONFIRMED:
@@ -228,23 +228,24 @@ export const CONTENT = {
   },
 
   boise: {
-    busterCoat: 0xd8b48a,
+    busterCoat: 0xf0e2c6,
     introCard: { title: 'Boise', text: 'Dog-sitting Buster, the French Bulldog. Buster has a lot to say.' },
     busterGreeting: ['*Buster snorts.* Hello. I am Buster. I will be your guide.', 'Yes, I can talk. Long story. Very dramatic.'],
     busterIdle: ['*snort*', 'I am a good boy. Officially.', 'Is it treat time? It feels like treat time.', 'Follow me. I know everything.'],
     phoneHint: 'Answer the FaceTime call',
     callTitle: 'FaceTime',
-    brother: 'his brother',
+    /** Confirmed: his brother Maksim, 9 years old, lighter hair. */
+    brother: 'Maksim',
     /**
      * Confirmed: he was on FaceTime with Elsie while sitting next to his brother. Elsie had an AI talk as Buster.
      * When his brother asked how Buster learned to talk, "Buster" said he was struck by lightning.
      * Everything else in the call (Buster's first lines, the narration) is written for the game.
      */
-    callIntro: 'He is calling on FaceTime, sitting next to his brother. You have Buster... and an AI that can talk like a dog.',
+    callIntro: 'He is calling on FaceTime, sitting next to his brother Maksim. You have Buster... and an AI that can talk like a dog.',
     script: [
       { q: '*The call connects. Buster is on camera.*', options: ['Woof. I mean: hello.', 'Bark bark. Just kidding. Hi.', '*snort* Good evening.'] },
       { q: '*They are both staring at the screen.*', options: ['I enjoy long naps and short walks.', 'My favorite food is everything.', 'Please put the camera on my good side.'] },
-      { q: '*His brother asks how Buster learned to talk.*', options: ['Tell him about the lightning.'] },
+      { q: '*Maksim asks how Buster learned to talk.*', options: ['Tell him about the lightning.'] },
     ],
     lightning: 'I was struck by lightning.',
     brotherAfter: '',
