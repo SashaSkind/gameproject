@@ -607,6 +607,28 @@ export function makeTextures(scene: Phaser.Scene): void {
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
   });
 
+  // Oregon chapter: pickup truck with a camper (top-down) and a map pin
+  gen(scene, 'truck', 30, 56, (g) => {
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(3, 4, 28, 52, 6);
+    g.fillStyle(0xe8e8e4).fillRoundedRect(1, 1, 26, 52, 6);
+    g.fillStyle(0x2f3a46).fillRoundedRect(4, 8, 20, 7, 2);
+    g.fillStyle(0xd8d8d2).fillRoundedRect(3, 18, 22, 32, 3);
+    g.fillStyle(0xc9c4b8).fillRect(5, 20, 18, 28);
+    g.fillStyle(0x8fb3c9).fillRect(7, 24, 4, 6).fillRect(17, 24, 4, 6);
+    g.fillStyle(0x222222).fillRect(0, 10, 2, 8).fillRect(26, 10, 2, 8).fillRect(0, 38, 2, 8).fillRect(26, 38, 2, 8);
+    g.fillStyle(0xfff4c2).fillRect(4, 1, 5, 2).fillRect(19, 1, 5, 2);
+  });
+  gen(scene, 'pin', 14, 20, (g) => {
+    g.fillStyle(0x000000, 0.25).fillEllipse(7, 19, 8, 3);
+    g.fillStyle(0xe0503a).fillCircle(7, 6, 6).fillTriangle(2, 8, 12, 8, 7, 18);
+    g.fillStyle(0xffffff).fillCircle(7, 6, 2.4);
+  });
+  gen(scene, 'pin-done', 14, 20, (g) => {
+    g.fillStyle(0x000000, 0.25).fillEllipse(7, 19, 8, 3);
+    g.fillStyle(0xe8b830).fillCircle(7, 6, 6).fillTriangle(2, 8, 12, 8, 7, 18);
+    g.fillStyle(0xffffff).fillCircle(7, 6, 2.4);
+  });
+
   // Boise chapter: Buster the French Bulldog (coat color from the config)
   const frenchie = (g: G, step: 0 | 1, sit: boolean) => {
     const c = CONTENT.boise.busterCoat;

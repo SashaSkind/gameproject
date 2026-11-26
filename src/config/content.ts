@@ -98,6 +98,34 @@ export const CONTENT = {
     sugarbowl: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     yosemite: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     boise: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    oregon: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+  },
+
+  /**
+   * Oregon road trip. Confirmed: Aug 2 to 9, 2024, in a Ford F-150 with a camper. A rattlesnake on a hike at
+   * Smith Rock; Crater Lake was a big moment; a really good Swedish breakfast place in Portland. Photo pins (places
+   * only): Oregon coast, Multnomah Falls, Silver Falls, Smith Rock, Crater Lake, the southern Oregon coast, the
+   * redwoods, the Lake Shasta bridge, and a dinner near Santa Rosa.
+   * PLACEHOLDER: pin positions for the generic places (coast, redwoods...) are approximate, and the stop order is
+   * not set. Details will come from the 310 trip photos.
+   */
+  oregon: {
+    introCard: { title: 'Oregon', text: 'August 2 to 9, 2024. A Ford F-150 with a camper, and a map full of pins.' },
+    howTo: 'Drive the truck with WASD or the arrow keys (joystick on a phone). Stop at every pin.',
+    pins: [
+      { id: 'coast', name: 'Oregon coast', lat: 45.0, lon: -124.02, text: 'The Oregon coast.' },
+      { id: 'portland', name: 'Portland', lat: 45.52, lon: -122.68, text: 'A really good Swedish breakfast place.' },
+      { id: 'multnomah', name: 'Multnomah Falls', lat: 45.576, lon: -122.116, text: 'Multnomah Falls.' },
+      { id: 'silver', name: 'Silver Falls', lat: 44.878, lon: -122.653, text: 'Silver Falls.' },
+      { id: 'smith', name: 'Smith Rock', lat: 44.367, lon: -121.14, text: 'A rattlesnake on the hike!' },
+      { id: 'crater', name: 'Crater Lake', lat: 42.945, lon: -122.109, text: 'Crater Lake. A big moment.' },
+      { id: 'scoast', name: 'Southern Oregon coast', lat: 42.3, lon: -124.37, text: 'The southern Oregon coast.' },
+      { id: 'redwoods', name: 'The redwoods', lat: 41.4, lon: -124.02, text: 'The redwoods.' },
+      { id: 'shasta', name: 'Lake Shasta bridge', lat: 40.753, lon: -122.323, text: 'The Lake Shasta bridge.' },
+      { id: 'santarosa', name: 'Near Santa Rosa', lat: 38.44, lon: -122.71, text: 'Dinner near Santa Rosa.' },
+    ],
+    allDone: 'Every pin on the map. More details will come from the photos.',
+    endCard: 'Eight days, one truck with a camper, and a whole lot of Oregon.',
   },
 
   /**

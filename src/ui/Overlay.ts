@@ -437,6 +437,7 @@ class OverlayImpl {
         'bear-technically': '🐻 One bear (technically)',
         'lightning-bolt': '⚡ Buster\'s lightning bolt',
         'creek-heart': '💛 The creek fence',
+        'oregon-pin': '📍 A map full of Oregon pins',
       };
       const inv = InventoryManager.list();
       if (inv.length) {

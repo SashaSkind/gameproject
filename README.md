@@ -56,6 +56,10 @@ Both unlock after the finale. Set the matching `bonus.*` entry in `content.ts` t
 - **Boise:** Buster the French Bulldog narrates; a FaceTime with his brother where Buster "talks" (struck by
   lightning, with a flash and thunder), a drive in the blue Kia Seltos, paper-target practice, burgers.
   Buster's coat color is a guess: change `boise.busterCoat` if needed.
+- **Oregon:** drive the F-150 with the camper around a real map (state outlines from us-atlas) and stop at every photo
+  pin: the coast, Portland (Swedish breakfast), Multnomah Falls, Silver Falls, Smith Rock (rattlesnake), Crater Lake,
+  the southern coast, the redwoods, the Lake Shasta bridge, near Santa Rosa. Pins can be visited in any order until
+  the real route comes from the photos.
 
 ## If something goes wrong
 

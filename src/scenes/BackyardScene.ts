@@ -48,6 +48,7 @@ const SPAWNS: Record<string, { x: number; y: number }> = {
   sugarbowl: { x: 300, y: 575 },
   yosemite: { x: 215, y: 622 },
   boise: { x: 385, y: 622 },
+  oregon: { x: 470, y: 575 },
 };
 
 export class BackyardScene extends Phaser.Scene {
