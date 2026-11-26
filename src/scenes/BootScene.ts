@@ -22,6 +22,9 @@ export class BootScene extends Phaser.Scene {
     } catch {
       /* ignore */
     }
+    const loading = document.getElementById('loading');
+    loading?.classList.add('gone');
+    setTimeout(() => loading?.remove(), 600);
     // Show the backyard behind the title screen.
     this.scene.start('Backyard', { title: true, hasProgress: SaveManager.hasProgress() });
   }
