@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { makeTextures } from '../art/textures';
+import { makeTextures, PIXEL_PEOPLE } from '../art/textures';
 import { Overlay } from '../ui/Overlay';
 import { SaveManager } from '../systems/SaveManager';
 import { Sfx } from '../systems/Sfx';
@@ -12,6 +12,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     for (const name of OBJECT_SPRITES) this.load.image(`obj-${name}`, `assets/obj/${name}.png`);
+    for (const p of PIXEL_PEOPLE) this.load.image(`sheet-${p}`, `assets/sprites/sheet_${p}.png`);
+    this.load.image('sheet-dogs', 'assets/sprites/sheet_dogs.png');
   }
 
   async create(): Promise<void> {

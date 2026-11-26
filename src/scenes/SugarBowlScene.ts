@@ -94,6 +94,7 @@ export class SugarBowlScene extends Phaser.Scene {
   private makeSkier(prefix: string, x: number, y: number, name?: string): Skier {
     const skis = this.add.image(x, y, 'skis').setDepth(y);
     const sprite = this.add.image(x, y, `${prefix}-down-0`).setOrigin(0.5, 0.94).setDepth(y + 0.5);
+    if (sprite.width === 16) sprite.setScale(1.25);
     const s: Skier = { sprite, skis, x, y, stuck: 0, fallen: false };
     if (name) {
       s.label = this.add

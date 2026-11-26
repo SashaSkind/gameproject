@@ -288,6 +288,42 @@ function outline(scene: Phaser.Scene, key: string, rgb: [number, number, number]
   scene.textures.addCanvas(key, canvas);
 }
 
+/** Pixel-art people and dogs (public/assets/sprites), loaded by the boot scene. */
+export const PIXEL_PEOPLE = ['elsie', 'him', 'mom', 'dad', 'ruby', 'arkhip', 'ranger'];
+const PIXEL_DOGS = ['Marchello', 'Sonny', 'Nola', 'June'];
+const DOG_POSES = ['w0', 'w1', 'w2', 'w3', 'stand', 'wag', 'sit', 'lie', 'sniff'];
+
+function slice(scene: Phaser.Scene, sheet: string, key: string, sx: number, sy: number, w: number, h: number): void {
+  if (!scene.textures.exists(sheet) || scene.textures.exists(key)) return;
+  const src = scene.textures.get(sheet).getSourceImage() as HTMLImageElement;
+  const ct = scene.textures.createCanvas(key, w, h);
+  if (!ct) return;
+  ct.getContext().drawImage(src, sx, sy, w, h, 0, 0, w, h);
+  ct.refresh();
+}
+
+/**
+ * Cut the sheets into the texture names the game uses:
+ * people `<name>-<down|up|side>-<0|1|2>` (0 = standing) plus walk frames `-w0..w3`;
+ * dogs `dog-<Name>-<0|1|sit|wag|sniff|lie>` plus trot frames `-w0..w3`.
+ */
+function slicePixelSheets(scene: Phaser.Scene): void {
+  for (const p of PIXEL_PEOPLE) {
+    const sheet = `sheet-${p}`;
+    ['down', 'up', 'side'].forEach((dir, row) => {
+      for (let f = 0; f < 4; f++) slice(scene, sheet, `${p}-${dir}-w${f}`, f * 16, row * 24, 16, 24);
+      slice(scene, sheet, `${p}-${dir}-0`, 16, row * 24, 16, 24);
+      slice(scene, sheet, `${p}-${dir}-1`, 0, row * 24, 16, 24);
+      slice(scene, sheet, `${p}-${dir}-2`, 32, row * 24, 16, 24);
+    });
+  }
+  PIXEL_DOGS.forEach((d, row) => {
+    DOG_POSES.forEach((pose, col) => slice(scene, 'sheet-dogs', `dog-${d}-${pose}`, col * 24, row * 18, 24, 18));
+    slice(scene, 'sheet-dogs', `dog-${d}-0`, 4 * 24, row * 18, 24, 18);
+    slice(scene, 'sheet-dogs', `dog-${d}-1`, 1 * 24, row * 18, 24, 18);
+  });
+}
+
 function circleTex(scene: Phaser.Scene, key: string, size: number, draw: (ctx: CanvasRenderingContext2D, size: number) => void): void {
   const tex = scene.textures.createCanvas(key, size, size);
   if (!tex) return;
@@ -324,6 +360,7 @@ function leafyCanopy(g: G, cx: number, cy: number, r: number, dark: number, mid:
 export function makeTextures(scene: Phaser.Scene): void {
   // People: 3 directions x 3 steps
   for (const [name, style] of [['elsie', ELSIE], ['him', HIM], ...Object.entries(FAMILY)] as Array<[string, PersonStyle]>) {
+    if (scene.textures.exists(`sheet-${name}`)) continue; // pixel-art sheet replaces the drawn version
     for (const dir of ['down', 'up', 'side'] as const) {
       for (const step of [0, 1, 2] as const) {
         gen(scene, `${name}-${dir}-${step}`, W, H, (g) => drawPerson(g, style, dir, step));
@@ -333,6 +370,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Dogs: walk frames + sitting
   for (const [name, style] of Object.entries(DOG_STYLES)) {
+    if (scene.textures.exists('sheet-dogs')) continue;
     gen(scene, `dog-${name}-0`, DW, DH, (g) => drawDog(g, style, 0));
     gen(scene, `dog-${name}-1`, DW, DH, (g) => drawDog(g, style, 1));
     gen(scene, `dog-${name}-sit`, DW, DH, (g) => drawDog(g, style, 0, 'sit'));
@@ -341,10 +379,11 @@ export function makeTextures(scene: Phaser.Scene): void {
     gen(scene, `dog-${name}-lie`, DW, DH, (g) => drawDog(g, style, 0, 'lie'));
   }
 
-  // Outlines for characters and dogs
+  // Outlines for characters and dogs drawn in code (the pixel sheets already have theirs)
   for (const key of scene.textures.getTextureKeys()) {
     if (/^(elsie|him|mom|dad|ruby|arkhip|ranger)-/.test(key) || /^(dog|buster)-/.test(key)) outline(scene, key);
   }
+  slicePixelSheets(scene);
 
   // Soft light brush for the darkness mask
   circleTex(scene, 'light', 256, (ctx, s) => {

@@ -59,8 +59,8 @@ export class CablesScene extends Phaser.Scene {
     });
 
     this.drawDome();
-    this.him = this.add.image(W / 2 + 8, START + 70, 'him-up-0').setOrigin(0.5, 0.94).setDepth(20);
-    this.climber = this.add.image(W / 2, START, 'elsie-up-0').setOrigin(0.5, 0.94).setDepth(21);
+    this.him = this.add.image(W / 2 + 8, START + 70, 'him-up-0').setOrigin(0.5, 0.94).setDepth(20).setScale(1.25);
+    this.climber = this.add.image(W / 2, START, 'elsie-up-0').setOrigin(0.5, 0.94).setDepth(21).setScale(1.25);
     this.gripBar = this.add.graphics().setScrollFactor(0).setDepth(100);
 
     this.hud = document.createElement('div');

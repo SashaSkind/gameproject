@@ -10,6 +10,7 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   private target = new Phaser.Math.Vector2();
   private stepTimer = 0;
   private step: 0 | 1 = 0;
+  private trot = 0;
   private wagTimer = 0;
   private wagOn = false;
   private hopTween: Phaser.Tweens.Tween | null = null;
@@ -28,7 +29,12 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     this.setOrigin(0.5, 0.9);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setSize(14, 6).setOffset(8, 14);
+    if (this.width === 24) {
+      this.setScale(1.25);
+      body.setSize(12, 5).setOffset(6, 12);
+    } else {
+      body.setSize(14, 6).setOffset(8, 14);
+    }
     body.setCollideWorldBounds(true);
     this.puppy = dogName === 'Sonny';
     this.label = scene.add
@@ -159,11 +165,13 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
     if (moving) {
       if (Math.abs(vx) > 2) this.setFlipX(vx < 0);
       this.stepTimer += dtMs;
-      if (this.stepTimer > (this.mode === 'zoom' ? 60 : 110)) {
+      if (this.stepTimer > (this.mode === 'zoom' ? 55 : 95)) {
         this.stepTimer = 0;
         this.step = this.step ? 0 : 1;
+        this.trot = (this.trot + 1) % 4;
       }
-      this.setTexture(`dog-${key}-${this.step}`);
+      const tk = `dog-${key}-w${this.trot}`;
+      this.setTexture(this.scene.textures.exists(tk) ? tk : `dog-${key}-${this.step}`);
     } else if (this.mode === 'sit') {
       this.setTexture(`dog-${key}-sit`);
     } else if (this.mode === 'sniff') {
