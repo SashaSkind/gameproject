@@ -141,9 +141,8 @@ export const CONTENT = {
 
   /**
    * Boise. Confirmed: they dog-sat Buster, a French Bulldog belonging to Elsie's aunt, and drove a blue 2025 Kia Seltos.
-   * The talking-dog prank: he was on FaceTime with Elsie while sitting with his brother; Elsie had an AI talk like a dog
-   * who had learned to speak, so his brother thought Buster could talk; asked how Buster got the power to talk, the AI
-   * said he'd been struck by lightning. They went shooting at a range, and had good burgers at one place.
+   * The talking-dog prank: he was on FaceTime with Elsie while sitting next to his brother; Elsie had an AI talk as
+   * Buster; when his brother asked how Buster learned to talk, "Buster" said he was struck by lightning. They went shooting at a range, and had good burgers at one place.
    * Buster's lines and the FaceTime script are written for the game (PLACEHOLDER tone).
    * PLACEHOLDER: Buster's coat color is a guess (fawn); change busterCoat if it's wrong.
    */
@@ -154,15 +153,20 @@ export const CONTENT = {
     busterIdle: ['*snort*', 'I am a good boy. Officially.', 'Is it treat time? It feels like treat time.', 'Follow me. I know everything.'],
     phoneHint: 'Answer the FaceTime call',
     callTitle: 'FaceTime',
-    brother: 'His brother',
-    callIntro: 'He is on FaceTime with his brother. Time to make Buster "talk"...',
+    brother: 'his brother',
+    /**
+     * Confirmed: he was on FaceTime with Elsie while sitting next to his brother. Elsie had an AI talk as Buster.
+     * When his brother asked how Buster learned to talk, "Buster" said he was struck by lightning.
+     * Everything else in the call (Buster's first lines, the narration) is written for the game.
+     */
+    callIntro: 'He is calling on FaceTime, sitting next to his brother. You have Buster... and an AI that can talk like a dog.',
     script: [
-      { q: 'Wait. Is the dog... talking?', options: ['Woof. I mean: hello.', 'Bark bark. Just kidding. Hi.', '*snort* Good evening.'] },
-      { q: 'No way. Say something else!', options: ['I enjoy long naps and short walks.', 'My favorite food is everything.', 'Please put the camera on my good side.'] },
-      { q: 'HOW can he talk??', options: ['Tell him about the lightning.'] },
+      { q: '*The call connects. Buster is on camera.*', options: ['Woof. I mean: hello.', 'Bark bark. Just kidding. Hi.', '*snort* Good evening.'] },
+      { q: '*They are both staring at the screen.*', options: ['I enjoy long naps and short walks.', 'My favorite food is everything.', 'Please put the camera on my good side.'] },
+      { q: '*His brother asks how Buster learned to talk.*', options: ['Tell him about the lightning.'] },
     ],
-    lightning: "I was struck by lightning. Ever since, I can talk.",
-    brotherAfter: '...',
+    lightning: 'I was struck by lightning.',
+    brotherAfter: '',
     driveCard: { title: 'To the range', text: 'Off in the blue Kia Seltos.' },
     rangeIntro: 'Paper targets only! Click (or tap) the targets as they pop up. Hit 10.',
     rangeDone: 'Nice shooting!',

@@ -127,10 +127,11 @@ export class BoiseScene extends Phaser.Scene {
     back.className = 'modal-backdrop';
     const ft = document.createElement('div');
     ft.className = 'facetime';
+    // His end: him and his brother (no picture of his brother, just a silhouette). Her end: Elsie and Buster.
     ft.innerHTML = `<div class="ft-title">${CONTENT.boise.callTitle}</div>
       <div class="tiles">
-        <div class="tile" data-bro><div class="who"></div><div class="name">${CONTENT.boise.brother}</div></div>
-        <div class="tile" data-buster><img alt="" src="${this.sprite('buster-sit')}" /><div class="name">Buster</div></div>
+        <div class="tile" data-bro><div class="pair"><img alt="" src="${this.sprite('him-down-0')}" /><div class="who"></div></div><div class="name"></div></div>
+        <div class="tile" data-buster><div class="pair"><img alt="" src="${this.sprite('elsie-down-0')}" /><img alt="" class="dog" src="${this.sprite('buster-sit')}" /></div><div class="name"></div></div>
       </div>
       <div class="choices"></div>`;
     back.appendChild(ft);
@@ -138,6 +139,8 @@ export class BoiseScene extends Phaser.Scene {
     const bro = ft.querySelector('[data-bro]') as HTMLElement;
     const bus = ft.querySelector('[data-buster]') as HTMLElement;
     const choices = ft.querySelector('.choices') as HTMLElement;
+    (bro.querySelector('.name') as HTMLElement).textContent = `${CONTENT.companionName} + ${CONTENT.boise.brother}`;
+    (bus.querySelector('.name') as HTMLElement).textContent = `${CONTENT.playerName} + Buster (AI voice)`;
     const say = (tile: HTMLElement, text: string) => {
       tile.querySelector('.say')?.remove();
       const s = document.createElement('div');
@@ -165,8 +168,10 @@ export class BoiseScene extends Phaser.Scene {
     this.cameras.main.flash(600, 255, 255, 255);
     say(bus, CONTENT.boise.lightning);
     await wait(2600);
-    say(bro, CONTENT.boise.brotherAfter);
-    await wait(1500);
+    if (CONTENT.boise.brotherAfter) {
+      say(bro, CONTENT.boise.brotherAfter);
+      await wait(1500);
+    }
     back.remove();
     InputManager.enabled = true;
     this.phase = 'drive';

@@ -540,3 +540,7 @@ html, body {
 
 /* The pixel font's "fi"/"fl" ligatures render as wrong glyphs ("High five" showed as "High Ave"). */
 html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+.facetime .tile .pair { display: flex; align-items: flex-end; justify-content: center; gap: 6%; width: 100%; }
+.facetime .tile .pair img { width: 38%; }
+.facetime .tile .pair img.dog { width: 34%; }
+.facetime .tile .pair .who { width: 30%; margin-bottom: 18%; }
