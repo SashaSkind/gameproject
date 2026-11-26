@@ -602,3 +602,19 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
   100% { opacity: 1; transform: translateY(0) scaleY(1) scaleX(1); background-image: none; }
 }
 @keyframes line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Boise range: score card and leaderboard */
+.range-card { max-width: 460px; }
+.range-shots { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 6px 0; }
+.range-shots span { min-width: 26px; padding: 2px 4px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font-weight: 700; text-align: center; }
+.range-shots span.gold { background: #ffd34d; }
+.range-shots span.zero { background: #f2c4bc; }
+.range-names { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 6px 0; }
+.range-other { display: flex; gap: 6px; }
+.range-other input { width: 120px; font: inherit; font-size: 15px; padding: 2px 8px; border: 2px solid var(--ink); border-radius: 8px; }
+.range-saved { margin: 0; font-weight: 700; color: var(--ok); }
+.range-board h3 { margin: 8px 0 2px; font-size: 16px; }
+.range-board .range-lead { margin: 2px 0; font-weight: 700; }
+.range-board ol { margin: 2px 0 0 22px; padding: 0; font-size: 15px; }
+.range-board li.me { font-weight: 700; color: var(--accent-dark); }
+.range-board ol { display: inline-block; text-align: left; }

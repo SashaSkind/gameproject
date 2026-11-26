@@ -254,8 +254,21 @@ export const CONTENT = {
     lightning: 'I was struck by lightning.',
     brotherAfter: '',
     driveCard: { title: 'To the range', text: 'Off in the blue Kia Seltos.' },
-    rangeIntro: 'Paper targets only! Click (or tap) the targets as they pop up. Hit 10.',
+    /**
+     * The range (confirmed: an indoor range in Boise, paper targets; they both shot about the same).
+     * Scoring, the pass mark and the leaderboard are game-written.
+     */
+    rangeIntro:
+      'Paper targets only. 10 shots: aim and click (or tap) to fire. The middle is worth 10, each ring out is worth 1 less, and a miss is 0. The targets move, some are farther away, and each one only stays up for a few seconds.',
+    rangePassScore: 75,
+    rangeShots: 10,
+    rangePassText: 'You need {pass} to move on.',
     rangeDone: 'Nice shooting!',
+    rangeFail: 'Not quite. {score} of {pass} needed. One more round?',
+    rangePassed: '{score}! That passes.',
+    rangeTooSlow: 'Too slow',
+    rangeCompeteIntro: 'Compete mode: 10 shots, highest score wins. Scores are saved on this device.',
+    rangeBoardTitle: 'Range scores',
     burgers: 'And then: really good burgers.',
     endCard: 'A talking French Bulldog, a lightning strike, and burgers. Again.',
   },
