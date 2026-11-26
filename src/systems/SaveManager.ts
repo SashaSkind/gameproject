@@ -1,4 +1,11 @@
 const KEY = 'elsie-hunt-v1';
+/**
+ * Bump this to wipe old progress once on every device (e.g. everything left over from test runs).
+ * It also clears the range leaderboard and the ski best. It runs once per device, never again after that.
+ */
+const FRESH_START = '2026-11-26-elsie';
+const FRESH_KEY = 'elsie-hunt-fresh';
+const OTHER_KEYS = ['elsie-hunt-range-v1', 'elsie-hunt-ski-best'];
 
 export interface SaveData {
   flags: Record<string, boolean>;
@@ -24,6 +31,15 @@ class SaveManagerImpl {
   private data: SaveData = empty();
 
   load(): SaveData {
+    try {
+      if (localStorage.getItem(FRESH_KEY) !== FRESH_START) {
+        localStorage.removeItem(KEY);
+        OTHER_KEYS.forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem(FRESH_KEY, FRESH_START);
+      }
+    } catch {
+      /* storage blocked: nothing to clear */
+    }
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
