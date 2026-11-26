@@ -117,6 +117,81 @@ const TARGETS: Record<string, (step: number) => Array<{ x: number; y: number; r:
 };
 
 const PAINTERS: Record<string, Painter> = {
+  // ---- Montenegro trip moments ----
+  raft: (c, s, d) => {
+    d.sky(c, '#9fd0f0', '#d8eef8');
+    d.rect(c, 0, 18, PW, 34, '#3f6a3a');
+    for (let x = 0; x < PW; x += 14) d.disc(c, x + 7, 20 + (x % 3) * 3, 9, '#4f7a42');
+    d.rect(c, 0, 52, PW, 38, '#2f8a8a');
+    for (let i = 0; i < 14; i++) d.rect(c, (i * 31 + s.t / 12) % (PW + 20) - 10, 56 + (i % 4) * 8, 10, 1, '#cfeeee');
+    const rx = s.step === 0 ? 20 + s.p * 100 : 120;
+    d.rect(c, rx - 18, 60, 36, 10, '#e05a3a');
+    d.rect(c, rx - 16, 61, 32, 2, '#f08a6a');
+    d.disc(c, rx - 8, 58, 4, '#f2c84a');
+    d.disc(c, rx + 6, 58, 4, '#e8e8e8');
+    if (s.step >= 1) {
+      const k = Math.min(1, s.ts / 700);
+      d.disc(c, 96, 66 - Math.sin(k * Math.PI) * 14, 4, '#3b2a20');
+      if (k >= 1) for (let i = 0; i < 6; i++) d.disc(c, 90 + i * 2.5, 64 - ((s.t / 60 + i * 7) % 8), 1, '#ffffff');
+    }
+  },
+  zipline: (c, s, d) => {
+    d.sky(c, '#f8b880', '#f6dcc0');
+    d.rect(c, 0, 50, PW, 40, '#3f5a36');
+    d.rect(c, 50, 54, 60, 36, '#2a3e26');
+    // the bridge's white arches far down in the canyon
+    d.rect(c, 20, 66, 120, 3, '#e8e4da');
+    for (let i = 0; i < 4; i++) d.disc(c, 35 + i * 30, 76, 12, '#e8e4da'), d.disc(c, 35 + i * 30, 78, 10, '#2a3e26');
+    c.strokeStyle = '#2b2118';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(4, 14);
+    c.lineTo(156, 44);
+    c.stroke();
+    const x = 8 + s.p * 140;
+    const y = 15 + (x - 4) * (30 / 152);
+    d.rect(c, x - 1, y, 2, 6, '#2b2118');
+    d.who(c, 'elsie', x, y + 30, s, false, 'down');
+  },
+  bluecave: (c, s, d) => {
+    d.rect(c, 0, 0, PW, PH, '#1d2430');
+    d.disc(c, 80, 96, 80, '#2a3444');
+    d.disc(c, 80, 100, 66, '#0a2a5a');
+    const glow = 0.6 + Math.sin(s.t / 300) * 0.1;
+    c.globalAlpha = glow;
+    d.rect(c, 20, 66, 120, 24, '#2f8ae8');
+    d.rect(c, 30, 70, 100, 6, '#7fc8ff');
+    c.globalAlpha = 1;
+    const bx = 150 - s.p * 90;
+    d.rect(c, bx - 16, 70, 32, 6, '#f4f2ec');
+    d.rect(c, bx - 10, 66, 14, 4, '#e8e8e8');
+    d.disc(c, bx - 4, 64, 3, '#5e3a26');
+    d.disc(c, bx + 4, 64, 3, '#3b2a20');
+  },
+  cablecar: (c, s, d) => {
+    const night = s.step >= 1;
+    d.sky(c, night ? '#1a2040' : '#f6a070', night ? '#3a3a6a' : '#f8d8a0');
+    d.rect(c, 0, 60, PW, 30, night ? '#1a2a40' : '#3a6a9a');
+    c.fillStyle = night ? '#1d2a22' : '#4a6a3a';
+    c.beginPath();
+    c.moveTo(0, 60);
+    c.lineTo(70, 18);
+    c.lineTo(160, 10);
+    c.lineTo(160, 60);
+    c.fill();
+    c.strokeStyle = '#2b2118';
+    c.beginPath();
+    c.moveTo(10, 66);
+    c.lineTo(150, 14);
+    c.stroke();
+    const k = s.step === 0 ? s.p : 1;
+    const x = 10 + k * 140;
+    const y = 66 - k * 52;
+    d.rect(c, x - 1, y, 2, 4, '#2b2118');
+    d.rect(c, x - 6, y + 4, 12, 9, '#e05a3a');
+    d.rect(c, x - 5, y + 6, 10, 3, '#bfe0f0');
+    if (night) for (let i = 0; i < 26; i++) d.rect(c, (i * 37) % 150 + 4, 62 + ((i * 13) % 22), 1, 1, '#ffd88a');
+  },
   bridge: (c, s, d) => {
     if (s.step === 0) {
       d.sky(c, '#8fc8ec', '#d8eef8');

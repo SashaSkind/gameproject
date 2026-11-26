@@ -259,6 +259,22 @@ export const CONTENT = {
     headDown: 'Time to head back down.',
     dogLeaves: 'About halfway down, the dog trots off to join another group heading up.',
     endCard: 'About five hours with a dog who had no name. All the way up, and about halfway down.',
+    /**
+     * More from the same trip (Jul 25 to Aug 6, 2025), after the hike. Confirmed: rafting on the Tara (he went swimming
+     * in the cold river) and the zipline across the Tara canyon at the bridge. From the photos (place names likely):
+     * the boat trip to the Blue Cave, and the sunset cable car above Kotor with city lights at night.
+     */
+    tripTitle: 'More from Montenegro',
+    trip: [
+      { title: 'Jul 30 · Rafting the Tara', caption: 'Rafting on the Tara River (Elsie in a yellow helmet and life vest). He went swimming in the cold river.',
+        spec: { pic: 'raft', steps: [{ act: 'hold', say: 'Paddle down the river (hold E).' }, { act: 'next', say: 'He jumps into the cold river. Brr!' }] } },
+      { title: 'Jul 31 · The Tara canyon zipline', caption: 'That evening: a zipline across the Tara canyon, by the bridge.',
+        spec: { pic: 'zipline', steps: [{ act: 'hold', say: 'Zip across the canyon (hold E).' }] } },
+      { title: 'Aug 2 · The Blue Cave', caption: 'A boat trip around the Bay of Kotor and into the Blue Cave.',
+        spec: { pic: 'bluecave', steps: [{ act: 'hold', say: 'Steer the boat into the cave (hold E).' }] } },
+      { title: 'Aug 3 · The cable car', caption: 'A sunset ride on the cable car above Kotor, then the city lights at night.',
+        spec: { pic: 'cablecar', steps: [{ act: 'hold', say: 'Ride up at sunset (hold E).' }, { act: 'next', say: 'City lights over the bay.' }] } },
+    ] as Array<{ title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   /**

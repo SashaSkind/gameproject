@@ -8,6 +8,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { InventoryManager } from '../systems/InventoryManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { MomentRunner } from './oregon/moments';
 
 /**
  * Bonus chapter: Bobotov Kuk, Montenegro. Start at the parking lot at dawn, where a dog is waiting. He leads the way
@@ -58,6 +59,7 @@ export class MontenegroScene extends Phaser.Scene {
   private dawn!: Phaser.GameObjects.Rectangle;
   private bestS = 0;
   private dogGone = false;
+  private moments!: MomentRunner;
 
   constructor() {
     super('Montenegro');
@@ -75,6 +77,7 @@ export class MontenegroScene extends Phaser.Scene {
     this.climbing = false;
     this.bestS = 0;
     this.dogGone = false;
+    this.moments = new MomentRunner(this);
     this.cum = [0];
     for (let i = 1; i < PATH.length; i++) this.cum.push(this.cum[i - 1] + Math.hypot(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1]));
     this.total = this.cum[this.cum.length - 1];
@@ -358,15 +361,25 @@ export class MontenegroScene extends Phaser.Scene {
 
   private async finish(): Promise<void> {
     this.phase = 'done';
+    Overlay.clearBubbles();
     this.ready = false;
     this.player.setVelocity(0, 0);
     Sfx.chime();
-    await Overlay.card({ title: 'Bobotov Kuk', text: CONTENT.montenegro.endCard, button: 'Back to the yard' });
+    await Overlay.card({ title: 'Bobotov Kuk', text: CONTENT.montenegro.endCard, button: CONTENT.montenegro.tripTitle });
+    // a bit of everything else from the trip
+    Overlay.clearBubbles();
+    for (const m of CONTENT.montenegro.trip) {
+      await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+    }
     WorldManager.go(this, 'Backyard', { from: 'montenegro' }, 900);
   }
 
   /** TEMP QA skip: jump ahead one task. */
   qaSkip(): void {
+    if (this.moments?.open) {
+      this.moments.finish();
+      return;
+    }
     if (!this.ready || WorldManager.busy || this.climbing) return;
     if (this.phase === 'lot') void this.meetDog();
     else if (this.phase === 'up') {
