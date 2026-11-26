@@ -18,6 +18,8 @@ export class BootScene extends Phaser.Scene {
       this.load.image(`yard-${name}`, `assets/yard/${name}.png`);
     }
     this.load.image('finale-ground', 'assets/finale/ground.png');
+    this.load.image('river-ground', 'assets/river/ground.png');
+    this.load.image('river-boat', 'assets/river/boat.png');
   }
 
   async create(): Promise<void> {

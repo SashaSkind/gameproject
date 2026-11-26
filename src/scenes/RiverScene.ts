@@ -7,25 +7,29 @@ import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay, type Line } from '../ui/Overlay';
-import { bakeLayers } from '../systems/bake';
 import { InventoryManager } from '../systems/InventoryManager';
 
 /**
- * Bonus chapter: the river house on Georgiana Slough. Deck with a cable railing, a ramp down to a
- * floating dock, the Malibu wake boat tied up, reeds and trees on the far bank. Golden hour.
+ * Bonus chapter: the river house on Georgiana Slough, north up. The slough runs along the top with the
+ * covered boat slip on the floating dock; a ramp climbs to the rounded deck with its cable railing, then
+ * the long narrow house, paths down both sides past the neighbors, the driveway and the street with palms.
+ * Ground art: design/pixel/river.py (layout numbers below match it). Golden hour.
  */
 
 const W = 640;
-const H = 500;
-const DECK = { x: 110, y: 46, w: 420, h: 160 };
-const RAMP = { x: 296, y: 206, w: 34, h: 64 };
-const DOCK = { x: 180, y: 270, w: 300, h: 34 };
-const WATER_Y = 262;
-const FAR_BANK = 430;
-const LAWN_L = { x: 20, y: 46, w: 90, h: 200 };
-const LAWN_R = { x: 530, y: 46, w: 90, h: 200 };
-const BOAT = { x: 400, y: 336 };
-const TABLE = { x: 240, y: 120 };
+const H = 600;
+const DOCK = { x: 238, y: 152, w: 176, h: 26 };
+const RAMP = { x: 308, y: 176, w: 26, h: 38 };
+/** The deck is a half-ellipse toward the water; the strip in front of the windows is flat. */
+const DECK_C = { x: 320, y: 292, rx: 128, ry: 86 };
+const DECK_BOTTOM = 282;
+const SHORE_WALK = { x: 0, y: 212, w: W, h: 22 };
+const PATH_L = { x: 154, y: 212, w: 43, h: 306 };
+const PATH_R = { x: 443, y: 212, w: 43, h: 306 };
+const DRIVE = { x: 0, y: 508, w: W, h: 36 };
+const BOAT = { x: 442, y: 120 };
+const JUMP_X = 362;
+const TABLE = { x: 262, y: 262 };
 
 type Phase = 'arrive' | 'jumped' | 'board' | 'burgers' | 'done';
 
@@ -60,16 +64,16 @@ export class RiverScene extends Phaser.Scene {
 
     this.drawWorld();
 
-    this.player = new Player(this, DECK.x + 200, DECK.y + 40);
+    this.player = new Player(this, 320, 262);
     this.lastSafe.set(this.player.x, this.player.y);
-    this.him = new Walker(this, DOCK.x + 70, DOCK.y + 16, 'him');
+    this.him = new Walker(this, JUMP_X, DOCK.y + 14, 'him');
     (this.him.body as Phaser.Physics.Arcade.Body).enable = false;
 
     // family on the deck
     const spots: Array<[string, number, number]> = [
-      ['mom', DECK.x + 70, DECK.y + 60],
-      ['dad', DECK.x + 330, DECK.y + 40],
-      ['ruby', DECK.x + 250, DECK.y + 120],
+      ['mom', 214, 262],
+      ['dad', 404, 256],
+      ['ruby', 366, 236],
     ];
     for (const [key, x, y] of spots) {
       const p = new Walker(this, x, y, key);
@@ -92,9 +96,9 @@ export class RiverScene extends Phaser.Scene {
       });
     }
     // Nola and Marchello came too
-    const deckArea = new Phaser.Geom.Rectangle(DECK.x + 20, DECK.y + 20, DECK.w - 40, DECK.h - 40);
+    const deckArea = new Phaser.Geom.Rectangle(220, 240, 200, 36);
     (['Nola', 'Marchello'] as DogName[]).forEach((n, i) => {
-      const d = new DogNPC(this, DECK.x + 120 + i * 140, DECK.y + 90, n, deckArea);
+      const d = new DogNPC(this, 290 + i * 70, 270, n, deckArea);
       this.dogs.push(d);
     });
 
@@ -106,8 +110,8 @@ export class RiverScene extends Phaser.Scene {
       action: () => this.jump(),
     });
     this.interactables.push({
-      x: BOAT.x - 10,
-      y: DOCK.y + DOCK.h - 2,
+      x: DOCK.x + DOCK.w - 12,
+      y: DOCK.y + 12,
       radius: 40,
       label: () => (this.phase === 'board' ? CONTENT.river.boardBoat : null),
       action: () => this.surf(),
@@ -133,89 +137,50 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private drawWorld(): void {
-    const rnd = new Phaser.Math.RandomDataGenerator(['river']);
-    const g = this.add.graphics();
-    // water with soft golden reflections
-    g.fillStyle(0x3d6f8a).fillRect(0, WATER_Y, W, FAR_BANK - WATER_Y);
-    g.fillStyle(0x5a8aa0, 0.6);
-    for (let i = 0; i < 80; i++) g.fillRect(rnd.between(0, W), rnd.between(WATER_Y + 6, FAR_BANK - 6), rnd.between(10, 30), 1.5);
-    g.fillStyle(0xffc070, 0.25);
-    for (let i = 0; i < 30; i++) g.fillRect(rnd.between(0, W), rnd.between(WATER_Y + 6, FAR_BANK - 6), rnd.between(8, 18), 1.5);
-    // near bank (land) and far bank
-    g.fillStyle(0x6f9a4e).fillRect(0, 0, W, WATER_Y);
-    g.fillStyle(0x5f8a42).fillRect(0, FAR_BANK, W, H - FAR_BANK);
-    g.fillStyle(0x8a7a5a).fillRect(0, WATER_Y - 6, W, 6);
-    // house edge at the top
-    g.fillStyle(0xe9e1d2).fillRect(DECK.x - 10, 0, DECK.w + 20, DECK.y - 8);
-    g.fillStyle(0x8fb3c9).fillRect(DECK.x + 60, 8, 60, 22).fillRect(DECK.x + 300, 8, 60, 22);
-    g.fillStyle(0x7a5a40).fillRect(DECK.x + 190, 6, 30, 32);
-    // wood deck
-    g.fillStyle(0x9a7048).fillRect(DECK.x, DECK.y, DECK.w, DECK.h);
-    g.lineStyle(1, 0x7d5836, 0.8);
-    for (let y = DECK.y + 8; y < DECK.y + DECK.h; y += 8) g.lineBetween(DECK.x, y, DECK.x + DECK.w, y);
-    // ramp down to the floating dock
-    g.fillStyle(0x8a6440).fillRect(RAMP.x, RAMP.y, RAMP.w, RAMP.h);
-    g.lineStyle(1, 0x6d4c30);
-    for (let y = RAMP.y + 5; y < RAMP.y + RAMP.h; y += 5) g.lineBetween(RAMP.x, y, RAMP.x + RAMP.w, y);
-    // floating dock
-    g.fillStyle(0x000000, 0.2).fillRect(DOCK.x + 4, DOCK.y + 6, DOCK.w, DOCK.h);
-    g.fillStyle(0xa5825a).fillRect(DOCK.x, DOCK.y, DOCK.w, DOCK.h);
-    g.lineStyle(1, 0x82603e);
-    for (let x = DOCK.x + 10; x < DOCK.x + DOCK.w; x += 10) g.lineBetween(x, DOCK.y, x, DOCK.y + DOCK.h);
-    g.fillStyle(0xe8e8e8);
-    [DOCK.x + 4, DOCK.x + DOCK.w - 8].forEach((x) => g.fillCircle(x, DOCK.y + 4, 2.5).fillCircle(x, DOCK.y + DOCK.h - 4, 2.5));
-    bakeLayers(this, [g], W, H, -100);
+    this.add.image(0, 0, 'river-ground').setOrigin(0).setDepth(-100);
 
-    // cable railing along the deck's river side (gap for the ramp)
-    const rail = this.add.graphics().setDepth(DECK.y + DECK.h + 2);
-    rail.fillStyle(0x5a3f2c);
-    for (let x = DECK.x; x <= DECK.x + DECK.w; x += 42) {
-      if (x > RAMP.x - 10 && x < RAMP.x + RAMP.w + 10) continue;
-      rail.fillRect(x - 2, DECK.y + DECK.h - 16, 4, 18);
-    }
-    rail.lineStyle(1, 0xd8dde2, 0.9);
-    for (let k = 0; k < 4; k++) {
-      const y = DECK.y + DECK.h - 14 + k * 4;
-      rail.lineBetween(DECK.x, y, RAMP.x - 6, y).lineBetween(RAMP.x + RAMP.w + 6, y, DECK.x + DECK.w, y);
-    }
-    rail.fillStyle(0x7d5836).fillRect(DECK.x, DECK.y + DECK.h - 18, RAMP.x - DECK.x - 6, 3).fillRect(RAMP.x + RAMP.w + 6, DECK.y + DECK.h - 18, DECK.x + DECK.w - RAMP.x - RAMP.w - 6, 3);
-
-    // the boat, tied up at the dock
-    const boat = this.add.image(BOAT.x, BOAT.y, 'boat-top').setAngle(90).setDepth(BOAT.y);
-    this.tweens.add({ targets: boat, y: BOAT.y + 1.5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.add.text(BOAT.x, BOAT.y + 30, 'Malibu', { fontFamily: 'Baloo 2', fontSize: '20px', color: '#ffffff', stroke: '#1d3b52', strokeThickness: 4 }).setOrigin(0.5, 0).setScale(0.4).setDepth(BOAT.y + 1);
-    this.add.text(W / 2, FAR_BANK - 22, 'Georgiana Slough', { fontFamily: 'Baloo 2', fontSize: '24px', color: '#d8eef8', stroke: '#1d3b52', strokeThickness: 4 }).setOrigin(0.5).setScale(0.45).setDepth(FAR_BANK);
-
-    // reeds and trees on the far bank, trees along the near bank
-    for (let x = 6; x < W; x += 14) this.add.image(x + rnd.between(-4, 4), FAR_BANK + 6 + rnd.between(-3, 3), 'reeds').setOrigin(0.5, 1).setDepth(FAR_BANK + 6);
-    for (let x = 10; x < W; x += 38) {
-      const y = FAR_BANK + 40 + rnd.between(0, 24);
-      this.add.image(x + rnd.between(-10, 10), y, rnd.frac() < 0.5 ? 'tree-mid' : 'tree-big').setOrigin(0.5, 0.93).setDepth(y).setScale(rnd.realInRange(0.6, 0.9));
-    }
-    [[40, 120], [70, 220], [590, 110], [560, 230]].forEach(([x, y]) => this.add.image(x, y, 'tree-big').setOrigin(0.5, 0.93).setDepth(y).setScale(0.8));
-    for (let x = 0; x < W; x += 16) {
-      if (x > DOCK.x - 10 && x < DOCK.x + DOCK.w + 10) continue;
-      this.add.image(x, WATER_Y + 4, 'reeds').setOrigin(0.5, 1).setDepth(WATER_Y + 4).setScale(0.8);
+    // little moving glints on the slough
+    for (let i = 0; i < 26; i++) {
+      const g = this.add
+        .rectangle(Phaser.Math.Between(0, W), Phaser.Math.Between(46, 186), Phaser.Math.Between(4, 10), 1, i % 3 ? 0xbfe6f2 : 0xffd38a, 0.8)
+        .setDepth(-90);
+      this.tweens.add({ targets: g, x: g.x + Phaser.Math.Between(-30, -10), alpha: 0, duration: Phaser.Math.Between(2200, 4200), yoyo: true, repeat: -1, delay: i * 120 });
     }
 
-    // the table (burgers come out later)
+    // the Malibu, tied up along the open end of the dock
+    const boat = this.add.image(BOAT.x, BOAT.y, 'river-boat').setDepth(BOAT.y);
+    this.tweens.add({ targets: boat, y: BOAT.y + 1, angle: 0.6, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.add.text(BOAT.x, BOAT.y - 30, 'Malibu', { fontFamily: 'Pixelify Sans', fontSize: '20px', color: '#ffffff', stroke: '#1d3b52', strokeThickness: 4 }).setOrigin(0.5, 1).setScale(0.4).setDepth(BOAT.y + 1);
+    this.add.text(130, 70, 'Georgiana Slough', { fontFamily: 'Pixelify Sans', fontSize: '24px', color: '#d8eef8', stroke: '#1d3b52', strokeThickness: 4 }).setOrigin(0.5, 0).setScale(0.45).setDepth(-80);
+
+    // the table on the deck (burgers come out later)
     const t = this.add.graphics().setDepth(TABLE.y + 10);
-    t.fillStyle(0x000000, 0.15).fillRect(TABLE.x - 34, TABLE.y - 8, 72, 30);
-    t.fillStyle(0x6b4a33).fillRect(TABLE.x - 36, TABLE.y - 12, 72, 26);
-    t.fillStyle(0x86603f).fillRect(TABLE.x - 36, TABLE.y - 12, 72, 4);
+    t.fillStyle(0x000000, 0.18).fillRect(TABLE.x - 30, TABLE.y - 6, 64, 22);
+    t.fillStyle(0x5a3f2c).fillRect(TABLE.x - 32, TABLE.y - 10, 64, 20);
+    t.fillStyle(0x7d5836).fillRect(TABLE.x - 32, TABLE.y - 10, 64, 3);
     for (let i = 0; i < 5; i++) {
-      const b = this.add.image(TABLE.x - 26 + i * 13, TABLE.y - 2, 'burger').setDepth(TABLE.y + 11).setVisible(false);
+      const b = this.add.image(TABLE.x - 24 + i * 12, TABLE.y - 2, 'burger').setDepth(TABLE.y + 11).setVisible(false);
       this.burgers.push(b);
     }
 
     // golden hour wash
-    const sun = this.add.rectangle(0, 0, 4000, 4000, 0xffa040, 0.12).setOrigin(0).setScrollFactor(0).setDepth(4000);
+    const sun = this.add.rectangle(0, 0, 4000, 4000, 0xffa040, 0.1).setOrigin(0).setScrollFactor(0).setDepth(4000);
     sun.setBlendMode(Phaser.BlendModes.ADD);
   }
 
-  /** Walkable: deck, ramp, dock, and the lawns beside the deck. */
+  private onDeck(x: number, y: number): boolean {
+    if (y > DECK_BOTTOM || y < DECK_C.y - DECK_C.ry) return false;
+    const dx = (x - DECK_C.x) / DECK_C.rx;
+    const dy = (y - DECK_C.y) / DECK_C.ry;
+    return dx * dx + dy * dy <= 1 || (y > 236 && x > 188 && x < 452);
+  }
+
+  /** Walkable: deck, ramp, dock, the walk along the shore, the side paths, and the driveway. */
   private walkable(x: number, y: number): boolean {
-    return inRect(x, y, DECK) || inRect(x, y, RAMP) || inRect(x, y, DOCK) || inRect(x, y, LAWN_L) || inRect(x, y, LAWN_R);
+    return (
+      this.onDeck(x, y) ||
+      [RAMP, DOCK, SHORE_WALK, PATH_L, PATH_R, DRIVE].some((r) => inRect(x, y, r))
+    );
   }
 
   // ---------- story ----------
@@ -234,10 +199,10 @@ export class RiverScene extends Phaser.Scene {
     this.phase = 'jumped';
     await Overlay.dialogue(this.lines(CONTENT.river.himDock));
     const startX = this.him.x;
-    this.him.setTexture('him-down-0');
+    this.him.setTexture('him-up-0');
     this.tweens.add({
       targets: this.him,
-      y: this.him.y + 48,
+      y: this.him.y - 40,
       duration: 520,
       ease: 'Quad.easeIn',
       onStart: () => this.tweens.add({ targets: this.him, scale: 1.25, duration: 260, yoyo: true }),
@@ -249,10 +214,10 @@ export class RiverScene extends Phaser.Scene {
         Sfx.bark();
         // he climbs back onto the dock
         this.time.delayedCall(1800, () => {
-          this.him.setVisible(true).setPosition(startX, DOCK.y + DOCK.h + 10).setAlpha(0.6);
+          this.him.setVisible(true).setPosition(startX, DOCK.y - 8).setAlpha(0.6);
           this.tweens.add({
             targets: this.him,
-            y: DOCK.y + 16,
+            y: DOCK.y + 14,
             alpha: 1,
             duration: 700,
             onComplete: async () => {
@@ -301,8 +266,9 @@ export class RiverScene extends Phaser.Scene {
     this.cameras.main.fadeIn(700, 0, 0, 0);
     this.phase = 'burgers';
     this.burgers.forEach((b, i) => this.time.delayedCall(i * 120, () => b.setVisible(true)));
-    this.player.setPosition(TABLE.x + 40, TABLE.y + 30);
-    this.him.setPosition(TABLE.x - 40, TABLE.y + 30);
+    this.player.setPosition(TABLE.x + 44, TABLE.y + 14);
+    this.lastSafe.set(this.player.x, this.player.y);
+    this.him.setPosition(TABLE.x + 76, TABLE.y + 14);
     // the dogs wait under the table
     this.dogs.forEach((d, i) => d.startFollowing({ x: TABLE.x, y: TABLE.y }, new Phaser.Math.Vector2(-12 + i * 24, 16)));
     Overlay.toast(CONTENT.river.burgersIntro, 3000);
@@ -332,7 +298,7 @@ export class RiverScene extends Phaser.Scene {
     this.him.setDepth(this.him.y);
     for (const d of this.dogs) {
       d.update(dt, false, this.player);
-      if (!this.walkable(d.x, d.y)) d.setPosition(Phaser.Math.Clamp(d.x, DECK.x + 10, DECK.x + DECK.w - 10), Phaser.Math.Clamp(d.y, DECK.y + 10, DECK.y + DECK.h - 20));
+      if (!this.onDeck(d.x, d.y)) d.setPosition(Phaser.Math.Clamp(d.x, 220, 420), Phaser.Math.Clamp(d.y, 240, 276));
     }
 
     Overlay.setObjective(
