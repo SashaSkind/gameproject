@@ -166,12 +166,14 @@ export class SkyScene extends Phaser.Scene {
     const bg = this.add.image(w / 2, h / 2, 'skyglow').setDisplaySize(this.horizonR * 2.1, this.horizonR * 2.1).setDepth(0);
     this.extras.push(bg);
 
-    this.drawMilkyWay();
+    // A bright moon (2024 option) washes out the Milky Way and the faintest stars.
+    const moonUp = CONTENT.sky.options[CONTENT.sky.active].moon;
+    this.drawMilkyWay(moonUp ? 0.3 : 1);
 
     for (const s of this.stars) {
       const size = Phaser.Math.Clamp(1.15 - s.mag * 0.2, 0.14, 1.4) * (this.targetHips.has(s.hip) ? 1.15 : 1);
       const img = this.add.image(s.x, s.y, 'star').setScale(size).setTint(s.color).setDepth(2);
-      img.setAlpha(Phaser.Math.Clamp(1.15 - s.mag * 0.17, 0.22, 1));
+      img.setAlpha(Phaser.Math.Clamp(1.15 - s.mag * 0.17, 0.22, 1) * (moonUp && s.mag > 4 && !this.targetHips.has(s.hip) ? 0.25 : 1));
       s.img = img;
       if (s.mag < 2.5 && Math.random() < 0.7) {
         this.tweens.add({ targets: img, alpha: img.alpha * 0.6, duration: Phaser.Math.Between(600, 1600), yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 1500) });
@@ -186,14 +188,24 @@ export class SkyScene extends Phaser.Scene {
       const m = moonPosition(jd);
       const { alt, az } = altAz(m.ra, m.dec, CONTENT.sky.location.lat, lst);
       if (alt > CONTENT.sky.treeLineAltitude) {
-        const p = this.projectOne(alt, az);
+        const raw = this.projectOne(alt, az);
+        // Keep it on screen in the same direction if the projection puts it past the edge.
+        const cx = this.scale.width / 2;
+        const cy = this.scale.height / 2;
+        const k = Math.min(1, (cx - 40) / Math.max(1, Math.abs(raw.x - cx)), (cy - (raw.y > cy ? 230 : 40)) / Math.max(1, Math.abs(raw.y - cy)));
+        const p = { x: cx + (raw.x - cx) * k, y: cy + (raw.y - cy) * k };
         const g = this.add.graphics().setDepth(3);
-        g.fillStyle(0xfff8e0, 0.15).fillCircle(p.x, p.y, 40);
-        g.fillStyle(0xfff8e0).fillCircle(p.x, p.y, 14);
-        // shade the unlit part (approximate)
-        // Evening waxing moon is lit on the west (right) side in this north-up, east-left view.
-        const off = (m.waxing ? -1 : 1) * 28 * m.illum;
-        g.fillStyle(0x070c22, 0.92).fillCircle(p.x + off, p.y, 14.5);
+        const r = 14;
+        const lit = 0xfff8e0;
+        const dark = 0x2a3048;
+        this.extras.push(this.add.image(p.x, p.y, 'glow').setScale(3.2).setAlpha(0.35).setTint(lit).setDepth(2.5));
+        // Phase: in this north-up, east-left view an evening waxing moon is lit on the west (right) side.
+        const litRight = m.waxing;
+        g.fillStyle(lit).fillCircle(p.x, p.y, r);
+        g.fillStyle(dark);
+        g.slice(p.x, p.y, r, litRight ? Math.PI / 2 : -Math.PI / 2, litRight ? Math.PI * 1.5 : Math.PI / 2, false).fillPath();
+        const term = Math.abs(2 * m.illum - 1) * r;
+        g.fillStyle(m.illum > 0.5 ? lit : dark).fillEllipse(p.x, p.y, term * 2, r * 2);
         this.extras.push(g);
       }
     }
@@ -252,7 +264,7 @@ export class SkyScene extends Phaser.Scene {
   }
 
   /** The Milky Way: soft glow along the real galactic plane, brightest toward Cygnus and Sagittarius. */
-  private drawMilkyWay(): void {
+  private drawMilkyWay(strength = 1): void {
     const sky = CONTENT.sky;
     const opt = sky.options[sky.active];
     const jd = julianDate(new Date(opt.utc));
@@ -272,7 +284,7 @@ export class SkyScene extends Phaser.Scene {
       if (alt < sky.treeLineAltitude - 2) continue;
       const p = this.projectOne(alt, az);
       const img = this.add.image(p.x, p.y, 'star').setTint(0xc8d4ff).setScale(rnd.realInRange(1.6, 3.4));
-      img.setAlpha(0.035 * brightness(l) * (1 - Math.abs(b) / (width * 1.6)));
+      img.setAlpha(0.035 * strength * brightness(l) * (1 - Math.abs(b) / (width * 1.6)));
       glow.add(img);
       // The Great Rift: a dark lane from Cygnus toward Sagittarius
       if (l > 15 && l < 85 && Math.abs(b - 1.5) < 2.5 && rnd.frac() < 0.6) {
