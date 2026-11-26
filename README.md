@@ -1,0 +1,52 @@
+# Elsie's Hunt
+
+A small browser adventure that runs alongside a real scavenger hunt in the backyard.
+Phaser 3 + TypeScript + Vite. No backend; progress is saved in the browser (localStorage).
+
+## Run it
+
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
+
+## Change the content
+
+Everything Elsie reads lives in [`src/config/content.ts`](src/config/content.ts):
+
+| What | Where in `content.ts` |
+| --- | --- |
+| The three envelope codes | `codes` (case, spaces and dashes are ignored) |
+| Riddle pointing to envelope 2 | `riddle2.text` |
+| Hint pointing to envelope 3 | `finale.halfway.text` |
+| Final message at the fence | `finale.finalMessage` |
+| Companion's name | `companionName` |
+| Dog lines | `dogs`, `marchello` |
+| Sky date (2023 or 2024) | `sky.active` |
+
+Anything marked `PLACEHOLDER` still needs real text.
+
+## Story flow
+
+1. Backyard: talk to Marchello → envelope 1 on the real Marchello's collar.
+2. Code 1 at the Pogonip portal (patio) → night walk → meadow → constellation puzzle → walk back.
+3. Riddle → envelope 2 in the yard. Code 2 at the gate south of the pool.
+4. Down the steps in the dark; the dogs' eyes glow and they join one by one.
+5. Halfway: envelope 3, code 3. At the bottom: the fence, final message, go to the real fence.
+
+## If something goes wrong
+
+- **Lost envelope:** on any code screen press **Ctrl + Shift + K** (laptop) or tap the card title **5 times** quickly (phone).
+- **Start over:** Menu → Restart game, or open the link with `?reset` at the end.
+- **Controls:** WASD / arrow keys to walk, E to talk and use things, Esc for the menu. Phones get a joystick and an E button.
+
+## The sky
+
+The meadow scene computes real star positions from a Hipparcos-based catalog
+(`src/data/stars.ts`, generated from d3-celestial's `stars.6.json`) for the Pogonip meadow at 8:30 pm on the configured date.
+For 2023 there is no moon (4% waning crescent, below the horizon). The 2024 option adds the moon and Comet Tsuchinshan-ATLAS (approximate position).
+
+## Deploy
+
+Import the GitHub repo in Vercel. It detects Vite automatically (build `npm run build`, output `dist`).

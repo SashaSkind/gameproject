@@ -9,6 +9,11 @@ import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
 
 const ui = document.getElementById('ui')!;
+// Open the game with ?reset to wipe progress (handy for test runs).
+if (new URLSearchParams(location.search).has('reset')) {
+  SaveManager.reset();
+  history.replaceState(null, '', location.pathname);
+}
 SaveManager.load();
 InputManager.init(ui);
 Overlay.init(ui);
