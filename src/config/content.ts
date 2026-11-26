@@ -291,15 +291,25 @@ export const CONTENT = {
    */
   sugarbowl: {
     introCard: { title: 'Sugar Bowl', text: 'December 28, 2025. A day trip up to the snow with Arkhip.' },
-    howTo: 'You are the expert. Steer with A / D or the arrow keys (tap left or right on a phone). Wait for the others when they fall!',
+    howTo:
+      'You are the expert. Steer with A / D (or left / right). Hold S / down to tuck and go faster, W / up to slow down and stop. ' +
+      'Ski through the flag gates, stay off the trees and rocks, and go easy over the moguls. ' +
+      "It's his first time: when he gets stuck, stop and press E to wait for him.",
     sickNote: 'Feeling sick today. Skiing anyway.',
     himStuck: ['Stuck in the powder again!', 'Little help?', 'I am fine! I am fine.', 'Why is the snow so deep?'],
-    wait: 'Wait for him...',
+    himFall: ['*falls*', '*falls again*', 'Whoa!'],
+    wait: 'Too far ahead. Wait for him...',
+    help: 'Wait for him',
+    helping: '*waits for him*',
+    elsieFall: 'Ouch! Even experts fall.',
+    moguls: 'Moguls! Slow down or you will catch air.',
+    powderHint: 'Deep powder ahead. It slows you down, and he gets stuck.',
     arkhip: 'Arkhip',
     treesSign: 'Tree run →',
     scream: 'AAAAAAH!',
     treeToast: 'Into the trees! Faster than he expected.',
     endCard: 'The best part was skiing through the trees.',
+    again: 'Ski it again',
   },
 
   /**
