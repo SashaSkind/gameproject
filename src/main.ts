@@ -55,6 +55,17 @@ Overlay.onReset = () => {
   window.location.reload();
 };
 
+// TEMP QA skip: the top-most running scene that knows how to jump ahead one task does it.
+Overlay.onQaSkip = () => {
+  const scenes = game.scene.getScenes(true) as Array<Phaser.Scene & { qaSkip?: () => void }>;
+  for (let i = scenes.length - 1; i >= 0; i--) {
+    if (typeof scenes[i].qaSkip === 'function') {
+      scenes[i].qaSkip!();
+      return;
+    }
+  }
+};
+
 // Handy for testing in the browser console.
 (window as unknown as { game: Phaser.Game; input: typeof InputManager }).game = game;
 (window as unknown as { input: typeof InputManager }).input = InputManager;

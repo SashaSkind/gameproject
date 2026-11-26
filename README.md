@@ -50,8 +50,8 @@ everything found is kept in the Bag (press I or the Bag button). Golden stars co
 
 In the yard (`src/systems/YardDogs.ts`):
 
-- **Fetch:** pick up a ball, the rope toy or the squeaky duck. Hold E to wind up (a power bar fills; longer = further),
-  release to throw the way you face. Sonny and June race for it if they see it. June is a little faster, so from the
+- **Fetch:** pick up a ball, the rope toy or the squeaky duck (tap E), carry it wherever you like, then hold E to wind up
+  (a power bar fills; longer = further) and release to throw the way you face. Q puts it down. Sonny and June race for it if they see it. June is a little faster, so from the
   same distance she wins about 3 times in 4; if Sonny is clearly closer he wins about 9 times in 10. The winner brings it back.
 - **Treats:** grab some from the treat box by the back door. Dogs close enough smell them: June sits politely next to you,
   Sonny and Marchello jump on you, Nola whines and scratches the ground. Press E on a dog to ask for a trick
@@ -61,7 +61,9 @@ In the yard (`src/systems/YardDogs.ts`):
 - **Play:** Sonny and June chase and play-fight around the pool and over the wooden bridge; Nola sometimes joins.
   Anyone who runs into Marchello gets snapped at, and Sonny sometimes tries to make him play anyway.
 - **Poop:** now and then a dog poops on the lawn; press E to clean it up. About one time in three the dog gets a dirty
-  bottom (stink lines): pick them up (E), carry them to the garage sink by the driveway, and wash them.
+  bottom (stink lines): pick them up (E), carry them to the sink in the garage, and wash them. The garage is on the east
+  end of the house: side door from the patio, big door open onto the driveway. Its roof fades away while you're inside.
+- Dogs steer around the pool, umbrellas and furniture instead of pushing into them.
 
 Buster (Boise): he has a bed and two toys he guards. Take one and he chases you and steals it back if you stand still;
 throw it and he fetches it back to his bed. Every so often he scratches at the door to go out (E to let him out), and
@@ -103,6 +105,11 @@ Both unlock after the finale. Set the matching `bonus.*` entry in `content.ts` t
 - **Lost envelope:** on any code screen press **Ctrl + Shift + K** (laptop) or tap the card title **5 times** quickly (phone).
 - **Start over:** Menu → Restart game, or open the link with `?reset` at the end.
 - **Controls:** WASD / arrow keys to walk, E to talk and use things, Esc for the menu. Phones get a joystick and an E button.
+  In dialogue, Q / ← / Backspace (or "◀ back") goes back a line. Answer choices are lettered: click, or press A / B / C
+  (or 1 / 2 / 3, or arrows + Enter).
+- **QA skip (testing only):** the yellow "QA skip" button (or the ` key) closes whatever is on screen, or does the next
+  step of the current chapter: from the yard it walks the main story forward, then enters each bonus chapter in turn.
+  Turn it off with `qaSkip: false` in `src/config/content.ts` before Elsie plays.
 
 ## Real places and the sky
 

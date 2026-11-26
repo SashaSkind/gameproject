@@ -116,6 +116,50 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
   command(s: DogScript): void {
     this.scripted = { ...s, arrived: false };
     this.mode = 'scripted';
+    this.stuckMs = 0;
+    this.lastDist = Infinity;
+  }
+
+  // steering around the pool, umbrellas, furniture: if a dog stops getting closer, it sidesteps for a moment
+  private stuckMs = 0;
+  private lastDist = Infinity;
+  private detour: { x: number; y: number; ms: number } | null = null;
+
+  /** Is there a wall/prop at this point? */
+  private blockedAt(x: number, y: number): boolean {
+    const b = this.scene.physics.world.bounds;
+    if (!b.contains(x, y)) return true;
+    return this.scene.physics.overlapRect(x - 3, y - 3, 6, 6, false, true).length > 0;
+  }
+
+  /** Velocity toward (dx, dy) at speed sp, with a sidestep when blocked. */
+  private steer(dx: number, dy: number, d: number, sp: number, dtMs: number): { vx: number; vy: number } {
+    if (this.detour) {
+      this.detour.ms -= dtMs;
+      const dt = this.detour;
+      if (dt.ms <= 0) this.detour = null;
+      return { vx: dt.x * sp, vy: dt.y * sp };
+    }
+    if (d < this.lastDist - 0.25) this.stuckMs = 0;
+    else this.stuckMs += dtMs;
+    this.lastDist = d;
+    if (this.stuckMs > 90) {
+      this.stuckMs = 0;
+      this.lastDist = Infinity;
+      const ux = dx / d;
+      const uy = dy / d;
+      // try the two sideways directions (slightly forward), pick the one that is open
+      const opts = [
+        { x: -uy * 0.9 + ux * 0.3, y: ux * 0.9 + uy * 0.3 },
+        { x: uy * 0.9 + ux * 0.3, y: -ux * 0.9 + uy * 0.3 },
+      ];
+      if (Math.random() < 0.5) opts.reverse();
+      const open = opts.find((o) => !this.blockedAt(this.x + o.x * 14, this.y + o.y * 14)) ?? { x: -ux, y: -uy };
+      const len = Math.hypot(open.x, open.y) || 1;
+      this.detour = { x: open.x / len, y: open.y / len, ms: 460 };
+      return { vx: this.detour.x * sp, vy: this.detour.y * sp };
+    }
+    return { vx: (dx / d) * sp, vy: (dy / d) * sp };
   }
 
   /** Back to wandering on its own. */
@@ -139,8 +183,9 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
       const d = Math.hypot(dx, dy);
       if (d > (sc.near ?? 4)) {
         const sp = sc.speed ?? 80;
-        this.setVelocity((dx / d) * sp, (dy / d) * sp);
-        if (Math.abs(dx) > 2) this.setFlipX(dx < 0);
+        const v = this.steer(dx, dy, d, sp, dtMs);
+        this.setVelocity(v.vx, v.vy);
+        if (Math.abs(v.vx) > 2) this.setFlipX(v.vx < 0);
         this.stepTimer += dtMs;
         if (this.stepTimer > (sp > 100 ? 55 : 95)) {
           this.stepTimer = 0;
@@ -231,8 +276,9 @@ export class DogNPC extends Phaser.Physics.Arcade.Sprite {
             if (player) this.faceToward(player.x);
           } else this.pickMode('idle');
         } else {
-          vx = (dx / d) * sp;
-          vy = (dy / d) * sp;
+          const v = this.steer(dx, dy, d, sp, dtMs);
+          vx = v.vx;
+          vy = v.vy;
         }
       }
     }

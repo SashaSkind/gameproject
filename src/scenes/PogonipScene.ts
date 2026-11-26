@@ -404,6 +404,16 @@ export class PogonipScene extends Phaser.Scene {
     this.ready = true;
   }
 
+  /** TEMP QA skip: jump ahead one task. */
+  qaSkip(): void {
+    if (WorldManager.busy) return;
+    if (this.phase === 'there') {
+      this.player.setPosition(HAY.x - 20, HAY.y + 20);
+      this.him.warp(HAY.x - 34, HAY.y + 20);
+    } else if (this.phase === 'meadow' && this.ready) this.lookUp();
+    else if (this.phase === 'back' && this.ready) void this.finish();
+  }
+
   private async finish(): Promise<void> {
     this.phase = 'done';
     this.ready = false;

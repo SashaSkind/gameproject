@@ -151,6 +151,15 @@ export class WakesurfScene extends Phaser.Scene {
     }
   }
 
+  /** TEMP QA skip: her ride succeeds, then his ride ends. */
+  qaSkip(): void {
+    if (this.mode === 'ride') void this.success();
+    else if (this.mode === 'himRide') {
+      this.fall();
+      void this.afterFall('him');
+    }
+  }
+
   private async success(): Promise<void> {
     this.mode = 'intro';
     Sfx.chime();

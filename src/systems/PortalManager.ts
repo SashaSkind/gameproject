@@ -54,7 +54,7 @@ export class PortalManager {
     }));
   }
 
-  private async use(p: Portal): Promise<void> {
+  async use(p: Portal): Promise<void> {
     const ch = CONTENT.chapters.find((c) => c.id === p.chapterId)!;
     if (p.state === 'soon') {
       Overlay.toast(`${ch.title} · ${ch.subtitle} · coming soon`);

@@ -273,6 +273,11 @@ export class SugarBowlScene extends Phaser.Scene {
     if (!this.ended && e.y > LODGE_Y - 30) void this.finish();
   }
 
+  /** TEMP QA skip: straight to the lodge. */
+  qaSkip(): void {
+    if (!this.ended) void this.finish();
+  }
+
   private async finish(): Promise<void> {
     this.ended = true;
     Overlay.clearBubbles();

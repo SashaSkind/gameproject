@@ -56,3 +56,47 @@ export function flyArc(scene: Phaser.Scene, img: Phaser.GameObjects.Image, to: {
     },
   });
 }
+
+/**
+ * Hold-to-throw for something in hand. Picking up and throwing are separate presses:
+ * after a pickup the E key has to come up first, so she can walk somewhere else, then hold E to throw.
+ */
+export class ThrowControl {
+  charge = -1;
+  private armed = false;
+
+  /** Call when something is picked up. */
+  reset(): void {
+    this.charge = -1;
+    this.armed = false;
+  }
+
+  /**
+   * Call every frame while holding something. Returns the throw power (0.12..1) on release, else null.
+   * `down` is whether E (or the touch E button) is held right now.
+   */
+  update(dt: number, down: boolean, onMeter: (p: number | null) => void): number | null {
+    if (!this.armed) {
+      if (!down) this.armed = true;
+      return null;
+    }
+    if (down) {
+      this.charge = this.charge < 0 ? 0 : Math.min(1, this.charge + dt / THROW_CHARGE_MS);
+      onMeter(this.charge);
+      return null;
+    }
+    if (this.charge >= 0) {
+      const power = Math.max(0.12, this.charge);
+      this.charge = -1;
+      onMeter(null);
+      return power;
+    }
+    return null;
+  }
+
+  /** Stop charging (e.g. the toy was put down). */
+  cancel(onMeter: (p: number | null) => void): void {
+    if (this.charge >= 0) onMeter(null);
+    this.charge = -1;
+  }
+}

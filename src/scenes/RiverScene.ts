@@ -231,6 +231,14 @@ export class RiverScene extends Phaser.Scene {
     });
   }
 
+  /** TEMP QA skip: jump, board, burgers. */
+  qaSkip(): void {
+    if (!this.ready || WorldManager.busy) return;
+    if (this.phase === 'arrive') void this.jump();
+    else if (this.phase === 'board') this.surf();
+    else if (this.phase === 'burgers') void this.eat();
+  }
+
   private splash(x: number, y: number): void {
     Sfx.rustle(0, 0.5);
     for (let i = 0; i < 14; i++) {

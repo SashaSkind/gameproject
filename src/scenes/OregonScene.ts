@@ -122,6 +122,13 @@ export class OregonScene extends Phaser.Scene {
     return this.land.some((r) => pointInPoly(x, y, r));
   }
 
+  /** TEMP QA skip: visit the next pin. */
+  qaSkip(): void {
+    if (this.done || Overlay.isOpen()) return;
+    const next = CONTENT.oregon.pins.find((p) => !this.visited.has(p.id));
+    if (next) void this.visit(next.id);
+  }
+
   private async visit(id: string): Promise<void> {
     const p = CONTENT.oregon.pins.find((q) => q.id === id)!;
     this.visited.add(id);

@@ -203,6 +203,18 @@ export class CreekFinaleScene extends Phaser.Scene {
     if (p.y < 60) p.y = 60;
   }
 
+  /** TEMP QA skip: to the halfway clue, then to the fence. */
+  qaSkip(): void {
+    if (!this.ready || this.ended || WorldManager.busy) return;
+    if (!QuestManager.has('code3')) {
+      this.player.setPosition(HALF_X, HALFWAY_Y);
+      if (this.halfwayAsked) void this.halfway();
+    } else {
+      const last = PATH[PATH.length - 1];
+      this.player.setPosition(last[0], last[1]);
+    }
+  }
+
   private async halfway(): Promise<void> {
     if (QuestManager.has('code3')) return;
     this.halfwayAsked = true;

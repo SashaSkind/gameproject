@@ -87,6 +87,14 @@ export class RangeScene extends Phaser.Scene {
     if (this.hits >= GOAL) void this.finish();
   }
 
+  /** TEMP QA skip: hit all the targets. */
+  qaSkip(): void {
+    if (this.done || !this.ready) return;
+    this.hits = GOAL;
+    this.updateScore();
+    void this.finish();
+  }
+
   private async finish(): Promise<void> {
     this.done = true;
     Sfx.chime();

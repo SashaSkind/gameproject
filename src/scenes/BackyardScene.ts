@@ -34,6 +34,9 @@ const GATE_X = 762;
 const BRIDGE_X = 666;
 /** The house's wing that runs south along the west side, next to the pool. */
 const WING = { x: 60, y: 430, w: 130, h: 196 };
+/** The garage on the east end of the house: side door on the south wall, big door open onto the driveway. */
+const GARAGE = { x: 640, y: 166, w: 84, h: 128 };
+const GARAGE_SINK = { x: 662, y: 196 };
 
 const PORTALS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 850, y: 340 },
@@ -71,6 +74,8 @@ export class BackyardScene extends Phaser.Scene {
   private talkingTo: DogNPC | null = null;
   private ready = false;
   private bigTree!: Phaser.GameObjects.Image;
+  private garageRoof!: Phaser.GameObjects.Image;
+  private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
   private yardDogs!: YardDogs;
   private returning = false;
@@ -112,7 +117,7 @@ export class BackyardScene extends Phaser.Scene {
       ],
       lawn: new Phaser.Geom.Rectangle(210, 480, 380, 150),
       treatBox: { x: 612, y: 476 },
-      sink: { x: 668, y: 238 },
+      sink: GARAGE_SINK,
       toys: [
         { kind: 'ball', x: 300, y: 610 },
         { kind: 'ball', x: 760, y: 352 },
@@ -233,10 +238,35 @@ export class BackyardScene extends Phaser.Scene {
     this.add.image(800, 130, 'yard-tree-mid').setOrigin(0.5, 0.93).setDepth(130);
     this.solid(794, 122, 12, 8);
 
+    this.buildGarage();
+
     // west hedge and east fence (drawn in the ground image)
     this.solid(0, 58, 28, WORLD_H);
     this.solid(896, 58, 8, DRIVE.y - 58);
     this.solid(896, DRIVE.y + DRIVE.h, 8, WORLD_H);
+  }
+
+  /** Inside: floor, shelves, workbench, freezer, the sink. On top: a roof that fades when Elsie walks in. */
+  private buildGarage(): void {
+    const { x, y, w, h } = GARAGE;
+    this.add.image(x, y, 'yard-garage-floor').setOrigin(0).setDepth(-60);
+    this.garageRoof = this.add.image(x - 3, y - 3, 'yard-garage-roof').setOrigin(0).setDepth(7000);
+    this.garageSign = this.add
+      .text(x + w / 2, y + 40, 'Garage', { fontFamily: 'Pixelify Sans', fontSize: '20px', color: '#ffffff', stroke: '#2b2118', strokeThickness: 5 })
+      .setOrigin(0.5)
+      .setScale(0.4)
+      .setDepth(7001);
+    // walls (side door gap x 694..717 on the south wall, big door gap y 186..254 on the east wall)
+    this.solid(x, y, 5, h);
+    this.solid(x, y, w, 6);
+    this.solid(x, y + h - 6, 54, 6);
+    this.solid(x + 77, y + h - 6, w - 77, 6);
+    this.solid(x + w - 5, y, 5, 20);
+    this.solid(x + w - 5, y + 89, 5, h - 89);
+    // shelves, workbench, freezer
+    this.solid(x + 5, y + 30, 12, 91);
+    this.solid(x + 32, y + 6, 45, 14);
+    this.solid(x + 20, y + 102, 27, 19);
   }
 
   private drawSlope(): void {
@@ -286,6 +316,8 @@ export class BackyardScene extends Phaser.Scene {
       this.interactables.push({ x, y, radius: r, label: () => label, action: () => Overlay.dialogue(lines) });
     flavor(POOL.x + POOL.w / 2, POOL.y + POOL.h + 16, 30, 'Look at the pool', ['The pool is sparkling. A bit cold for a swim this morning.']);
     flavor(818, 248, 30, 'Look at the car', ['The car is parked in the driveway.']);
+    flavor(GARAGE.x + 56, GARAGE.y + 22, 22, 'Look at the workbench', ['The workbench: hammer, tape measure, toolbox.']);
+    flavor(GARAGE.x + 34, GARAGE.y + 98, 20, 'Open the freezer', ['The chest freezer. Cold!']);
     flavor(870, 646, 26, 'Look at the shed', ['A little shed in the corner of the yard.']);
 
     // The gate at the top of the steps down to the creek.
@@ -418,6 +450,38 @@ export class BackyardScene extends Phaser.Scene {
     WorldManager.go(this, 'CreekFinale', {}, 900);
   }
 
+  /** TEMP QA skip: do the next story step from the yard. */
+  qaSkip(): void {
+    if (!this.ready || WorldManager.busy) return;
+    if (!QuestManager.has('talkedMarchello') && !QuestManager.has('code1')) {
+      QuestManager.set('talkedMarchello');
+      Overlay.toast('QA: talked to Marchello.', 1800);
+    } else if (!QuestManager.has('code1')) {
+      QuestManager.set('code1');
+      this.envelope.setVisible(false);
+      this.portals.refresh();
+      Overlay.toast('QA: code 1 used. Pogonip portal is open.', 1800);
+    } else if (!QuestManager.has('pogonipDone')) {
+      WorldManager.go(this, 'Pogonip', {}, 500);
+    } else if (!QuestManager.has('code2')) {
+      QuestManager.set('code2');
+      this.gate.setTexture('yard-gate-open');
+      (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = false;
+      Overlay.toast('QA: code 2 used. The gate is open.', 1800);
+    } else if (!QuestManager.has('finished')) {
+      WorldManager.go(this, 'CreekFinale', {}, 500);
+    } else {
+      // main story done: into the next bonus chapter not played yet (then round again)
+      const keepsake: Record<string, string> = { ucsc: 'hiking-boots', river: 'river-burger', sugarbowl: 'sick-day-tissues', yosemite: 'bear-technically', boise: 'lightning-bolt', oregon: 'oregon-pin' };
+      const open = this.portals.portals.filter((p) => p.state === 'open' && keepsake[p.chapterId]);
+      const next = open.find((p) => !InventoryManager.has(keepsake[p.chapterId])) ?? open[this.qaBonus++ % Math.max(1, open.length)];
+      if (next) void this.portals.use(next);
+      else Overlay.toast('QA: nothing left to skip here.', 1800);
+    }
+  }
+
+  private qaBonus = 0;
+
   private async talkToDog(d: DogNPC): Promise<void> {
     this.talkingTo = d;
     d.faceToward(this.player.x);
@@ -467,6 +531,13 @@ export class BackyardScene extends Phaser.Scene {
     this.updateBirds();
     this.objects.update(dt);
     this.yardDogs.update(dt);
+
+    // The garage roof lifts away while she is inside.
+    const g = GARAGE;
+    const inGarage = this.player.x > g.x + 3 && this.player.x < g.x + g.w - 3 && this.player.y > g.y + 4 && this.player.y < g.y + g.h - 1;
+    const ra = Phaser.Math.Linear(this.garageRoof.alpha, inGarage ? 0 : 1, 0.18);
+    this.garageRoof.setAlpha(ra);
+    this.garageSign.setAlpha(ra);
 
     // See-through canopy when Elsie walks behind the big tree.
     const behind = this.bigTree.getBounds().contains(this.player.x, this.player.y - 10) && this.player.y < this.bigTree.y;

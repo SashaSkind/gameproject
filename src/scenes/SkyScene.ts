@@ -527,6 +527,11 @@ export class SkyScene extends Phaser.Scene {
     }
   }
 
+  /** TEMP QA skip: finish the sky. */
+  qaSkip(): void {
+    void this.solveAll();
+  }
+
   private hint(): void {
     this.hintsUsed++;
     if (this.hintsUsed === 6) this.updatePanel();

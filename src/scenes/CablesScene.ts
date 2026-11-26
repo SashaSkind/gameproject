@@ -194,6 +194,11 @@ export class CablesScene extends Phaser.Scene {
     if (!this.done && this.y <= TOP) void this.summit();
   }
 
+  /** TEMP QA skip: to the top. */
+  qaSkip(): void {
+    if (!this.done) void this.summit();
+  }
+
   private async summit(): Promise<void> {
     this.done = true;
     Overlay.clearBubbles();

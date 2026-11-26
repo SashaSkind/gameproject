@@ -31,6 +31,7 @@ export class UcscScene extends Phaser.Scene {
   private solids!: Phaser.Physics.Arcade.StaticGroup;
   private interactables: Interactable[] = [];
   private phase: Phase = 'decorate';
+  private box: Phaser.GameObjects.Image | null = null;
   private decorated = 0;
   private decor: Phaser.GameObjects.GameObject[][] = [];
   private hisDoor!: Phaser.GameObjects.Image;
@@ -69,6 +70,7 @@ export class UcscScene extends Phaser.Scene {
 
     // the box of things to unpack
     const box = this.add.image(HER.x + 120, HER.y + 112, 'boxes').setOrigin(0.5, 0.9).setDepth(HER.y + 112);
+    this.box = box;
     this.interactables.push({
       x: box.x,
       y: box.y,
@@ -242,6 +244,14 @@ export class UcscScene extends Phaser.Scene {
         this.ready = true;
       });
     }
+  }
+
+  /** TEMP QA skip: do the current step. */
+  qaSkip(): void {
+    if (!this.ready || WorldManager.busy) return;
+    if (this.phase === 'decorate' && this.box) void this.unpack(this.box);
+    else if (this.phase === 'knock') void this.answer();
+    else if (this.phase === 'peek' || this.phase === 'exit') void this.leave();
   }
 
   private async answer(): Promise<void> {

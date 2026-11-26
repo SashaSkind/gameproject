@@ -5,7 +5,7 @@ import type { Interactable } from '../entities/Interactable';
 import { Overlay } from '../ui/Overlay';
 import { Sfx } from './Sfx';
 import { InputManager } from './InputManager';
-import { THROW_CHARGE_MS, facingVector, flyArc, landingSpot, throwDistance } from './Throwing';
+import { ThrowControl, facingVector, flyArc, landingSpot, throwDistance } from './Throwing';
 
 /**
  * What the dogs get up to in the yard, layered on top of their own wandering:
@@ -68,7 +68,7 @@ export class YardDogs {
   private lastNear = new Map<DogNPC, number>();
   private stink = new Map<DogNPC, Phaser.GameObjects.Image>();
   private poopTimer = new Map<DogNPC, number>();
-  private charge = -1;
+  private thrower = new ThrowControl();
   private playTimer = Phaser.Math.Between(8000, 14000);
   private pesterTimer = Phaser.Math.Between(30000, 50000);
   private play: null | { runner: DogNPC; chaser: DogNPC; extra: DogNPC | null; until: number; wrestle: number; retarget: number } = null;
@@ -218,7 +218,20 @@ export class YardDogs {
   private pickUpToy(t: Toy): void {
     t.inHand = true;
     this.hand = { kind: 'toy', toy: t };
-    this.charge = -1;
+    this.thrower.reset();
+    Sfx.step(0.06);
+    Overlay.toast(`Got the ${t.name}. Walk anywhere, then hold E to throw (Q to put it down).`, 2800);
+  }
+
+  /** Put the toy down at her feet. */
+  private dropToy(): void {
+    if (this.hand?.kind !== 'toy') return;
+    const t = this.hand.toy;
+    this.hand = null;
+    t.inHand = false;
+    const dir = facingVector(this.player.facing);
+    t.x = this.player.x + (dir.x || 0.6) * 12;
+    t.y = this.player.y + 4;
     Sfx.step(0.06);
   }
 
@@ -658,20 +671,12 @@ export class YardDogs {
     // hold E to throw: the longer it's held, the further it goes
     if (this.hand?.kind === 'toy') {
       InputManager.clearInteract();
-      const down = InputManager.isDown('KeyE') && !Overlay.isOpen();
-      if (down) {
-        this.charge = this.charge < 0 ? 0 : Math.min(1, this.charge + dt / THROW_CHARGE_MS);
-        Overlay.setPower(this.charge);
-      } else if (this.charge >= 0) {
-        const power = Math.max(0.12, this.charge);
-        this.charge = -1;
-        Overlay.setPower(null);
-        this.throwToy(power);
+      if (InputManager.isDown('KeyQ') && !Overlay.isOpen() && this.thrower.charge < 0) this.dropToy();
+      else {
+        const power = this.thrower.update(dt, InputManager.isDown('KeyE') && !Overlay.isOpen(), (v) => Overlay.setPower(v));
+        if (power !== null) this.throwToy(power);
       }
-    } else if (this.charge >= 0) {
-      this.charge = -1;
-      Overlay.setPower(null);
-    }
+    } else this.thrower.cancel((v) => Overlay.setPower(v));
 
     // toys follow whoever has them
     for (const t of this.toys) {
@@ -693,7 +698,7 @@ export class YardDogs {
       Overlay.setHolding('treats', ` Treats × ${this.hand.n}`);
       this.treatReactions(dt);
     } else {
-      if (this.hand?.kind === 'toy') Overlay.setHolding(this.hand.toy.kind, ' Hold E to throw');
+      if (this.hand?.kind === 'toy') Overlay.setHolding(this.hand.toy.kind, ' Hold E to throw · Q to put down');
       else Overlay.setHolding(null);
       for (const d of this.dogs) if (this.busy.get(d) === 'treat') this.free(d);
     }

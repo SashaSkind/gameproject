@@ -1,0 +1,67 @@
+# Elsie's Hunt: status
+
+Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`main`).
+
+## Done
+
+### Main story
+- **Backyard hub**: cozy pixel yard drawn to the real layout, with the house wing on the west, the bridge across the pool's west end, the patio, driveway, low wall and gate. Stone-shrine portals lead to each chapter.
+- **Envelope 1**: Marchello's collar. Talk to him first, then use code 1 at the Pogonip portal.
+- **Pogonip night walk**: real OpenStreetMap trails and meadow, walking arm in arm in the dark with eyes in the trees, footsteps and heartbeat. You lie on the hay to look up.
+- **Constellation puzzle**: real star catalog, the Milky Way, a hint button and "draw the rest" if she's stuck. 2023 and 2024 sky options.
+- **Envelope 2**: riddle card, then code 2 at the gate south of the pool.
+- **Creek finale**: timber terraces with steps down to the fence by Moraga Creek. The halfway clue unlocks code 3, then the final letter with the dogs and confetti.
+- **Codes**: the hidden code skip (Ctrl+Shift+K, or 5 taps on the code-screen title), `?code=` QR links, printable envelope cards (`print-envelopes.html`), a `?reset` link, progress saved in the browser.
+
+### Bonus chapters (open after the finale)
+- **UCSC move-in week**: decorate the room, the knock on the door, the hiking boots.
+- **Sacramento River**: river house laid out like the real one (slough to the north, covered slip on the floating dock, ramp, rounded deck, long house, street with palms). The dock jump, the wakesurf mini-game, burgers.
+- **Sugar Bowl**: ski down, wait when he's stuck in the powder, the tree-run scream.
+- **Yosemite**: the "hey bear" night at Upper Pines and the Half Dome cables climb.
+- **Boise**: the talking-Buster FaceTime prank, the blue Kia drive, the paper-target range, burgers.
+- **Oregon**: road trip on a real state map with photo pins.
+- Each chapter gives a keepsake, listed in the menu and bag.
+
+### Things to explore
+- Inspect, lift, search, dig, keys, doors, chests, a lock box (code 1012), a mailbox, a lever, a crate to push onto a plate, notes, photos, golden stars, the bag. Each opens full screen with an Exit button.
+
+### Dogs
+- **Fetch**: hold E to throw (longer = further). Sonny and June race for it: June is a bit faster, but Sonny wins if he's clearly closer.
+- **Treats and tricks**: treat box. Each dog begs its own way and does its own tricks (Marchello: sit, spin, high five, low five; June and Sonny: sit, down, paw; Nola: sit).
+- **Reunions**: after you've been away, each dog greets you differently.
+- **Play**: Sonny and June chase each other over the bridge, Nola sometimes joins, Marchello snaps.
+- **Poop and baths**: poop to clean up. A dog with a dirty bottom gets carried to the garage sink and washed.
+- **Buster (Boise)**: his bed and toys, scratching at the door, belly rubs.
+
+### Look and feel
+- Pixel characters (Elsie from her photo) and dogs with 4-frame walk cycles and head bob.
+- Pixel UI, music box, sound effects, mute toggle, loading screen, title screen, objective tracker, phone layout with a joystick.
+
+### Latest round
+- Answer choices labeled **A / B / C**: click them, press the letter (or 1/2/3), or use the arrow keys + Enter. Buster's FaceTime call uses them too.
+- **Go back a line** in dialogues: the "◀ back" button, or Q / ← / Backspace. A line counter (1 / 4) shows where you are.
+- **TEMP QA skip** (yellow button top right, or the ` key): closes whatever is on screen, or does the next task. From the yard it walks the main story forward, then enters each bonus chapter in turn. Tested end to end through every chapter. Turn off with `qaSkip: false` in `src/config/content.ts`.
+- **Garage** on the east end of the house: side door from the patio, big door open onto the driveway. The roof fades away while you're inside. The dog-wash sink, shelves, workbench, chest freezer, bikes and the lever are in there.
+- **Sonny and June "lag" fixed**: they were running into the umbrella pole and the pool edge and pushing against it for about half a second (the frame rate was fine). Dogs now sidestep around obstacles.
+- **Toys**: picking up and throwing are separate presses. Tap E to pick up, carry it anywhere, then hold E to throw; Q puts it down. Same for Buster's toys.
+- Fixed the pixel font drawing "fi" wrong ("High five" showed as "High Ave").
+
+## Still needed
+
+### From you
+- [ ] The real **envelope codes** (placeholders now: WOOF, STARS, CREEK). After that, reprint the envelopes.
+- [ ] **Riddle 2**, the **halfway clue**, and the **final letter** text (still PLACEHOLDER).
+- [ ] The **companion's name** (shows as "Him" now).
+- [ ] **Letters, notes and photos** for the explore objects (`src/config/objects.ts`, 20 placeholders).
+- [ ] Optional: your own lines for the dogs, family and each bonus chapter (`src/config/content.ts`, 19 placeholders).
+- [ ] Decide whether the GitHub repo should be **private**: the codes and the letter are readable in the source.
+
+### Before she plays
+- [ ] **Deploy to Vercel** so it works on her phone or laptop (it only runs on your computer right now).
+- [ ] Set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button).
+- [ ] Play it through once on the device she'll use.
+- [ ] Hide envelopes 1 to 3 in the real places.
+
+### Nice to have
+- [ ] Pogonip redrawn in the pixel style (it still uses the older look).
+- [ ] A path from the shed down the slope.

@@ -28,6 +28,13 @@ export const CONTENT = {
    */
   skip: { key: 'K' },
 
+  /**
+   * TEMP, for testing: a "QA skip" button in the top bar (or the ` key) that does the next step for you:
+   * closes whatever is on screen, or jumps the current chapter ahead one task.
+   * Set to false before Elsie plays.
+   */
+  qaSkip: true,
+
   title: {
     heading: "Elsie's Hunt",
     subtitle: 'A little adventure, one clue at a time.',

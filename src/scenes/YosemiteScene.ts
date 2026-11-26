@@ -186,6 +186,13 @@ export class YosemiteScene extends Phaser.Scene {
     this.time.delayedCall(1500, () => this.campersShout());
   }
 
+  /** TEMP QA skip: ranger, shouting, bed. */
+  qaSkip(): void {
+    if (WorldManager.busy) return;
+    if (this.phase === 'arrive' && this.ready) void this.warn();
+    else if (this.phase === 'shouting' || this.phase === 'sleep') this.sleep();
+  }
+
   private campersShout(): void {
     NEIGHBORS.forEach((_n, i) => {
       this.time.delayedCall(i * 500 + Math.random() * 400, () => {

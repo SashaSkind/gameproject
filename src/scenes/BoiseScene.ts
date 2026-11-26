@@ -7,7 +7,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
-import { THROW_CHARGE_MS, facingVector, flyArc, landingSpot, throwDistance } from '../systems/Throwing';
+import { ThrowControl, facingVector, flyArc, landingSpot, throwDistance } from '../systems/Throwing';
 
 /**
  * Bonus chapter: Boise. Buster the French Bulldog is the guide and never stops talking.
@@ -149,16 +149,7 @@ export class BoiseScene extends Phaser.Scene {
     for (const step of CONTENT.boise.script) {
       say(bro, step.q);
       await wait(900);
-      const pick = await new Promise<string>((resolve) => {
-        choices.innerHTML = '';
-        step.options.forEach((o) => {
-          const b = document.createElement('button');
-          b.className = 'btn secondary';
-          b.textContent = o;
-          b.addEventListener('click', () => resolve(o));
-          choices.appendChild(b);
-        });
-      });
+      const pick = step.options[await Overlay.choiceButtons(choices, step.options)];
       choices.innerHTML = '';
       if (pick === CONTENT.boise.script[CONTENT.boise.script.length - 1].options[0]) break;
       say(bus, pick);
@@ -181,6 +172,12 @@ export class BoiseScene extends Phaser.Scene {
     this.phase = 'drive';
     await Overlay.card({ title: CONTENT.boise.driveCard.title, text: CONTENT.boise.driveCard.text, button: 'Drive' });
     this.drive();
+  }
+
+  /** TEMP QA skip: answer the call, then drive. */
+  qaSkip(): void {
+    if (WorldManager.busy) return;
+    if ((this.phase === 'arrive' || this.phase === 'call') && this.ready) void this.faceTime();
   }
 
   private drive(): void {
@@ -210,7 +207,7 @@ export class BoiseScene extends Phaser.Scene {
   private bellyCheck = 4000;
   private nearHand = 0;
   private hand: BToy | null = null;
-  private charge = -1;
+  private thrower = new ThrowControl();
   private bToys: BToy[] = [];
   private doorImg!: Phaser.GameObjects.Image;
 
@@ -280,7 +277,7 @@ export class BoiseScene extends Phaser.Scene {
   private takeToy(t: BToy): void {
     this.hand = t;
     t.held = true;
-    this.charge = -1;
+    this.thrower.reset();
     this.bState = 'chase';
     this.nearHand = 0;
     this.busterSay('MINE.', 1600);
@@ -334,15 +331,8 @@ export class BoiseScene extends Phaser.Scene {
     // hold E to throw his toy
     if (this.hand) {
       InputManager.clearInteract();
-      if (InputManager.isDown('KeyE') && !Overlay.isOpen()) {
-        this.charge = this.charge < 0 ? 0 : Math.min(1, this.charge + dt / THROW_CHARGE_MS);
-        Overlay.setPower(this.charge);
-      } else if (this.charge >= 0) {
-        const pw = Math.max(0.12, this.charge);
-        this.charge = -1;
-        Overlay.setPower(null);
-        this.throwHeld(pw);
-      }
+      const pw = this.thrower.update(dt, InputManager.isDown('KeyE') && !Overlay.isOpen(), (v) => Overlay.setPower(v));
+      if (pw !== null) this.throwHeld(pw);
       Overlay.setHolding(this.hand?.kind ?? null, ' Hold E to throw');
     } else Overlay.setHolding(null);
 
@@ -426,8 +416,7 @@ export class BoiseScene extends Phaser.Scene {
           if (this.nearHand > 1300) {
             const t = this.hand;
             this.hand = null;
-            this.charge = -1;
-            Overlay.setPower(null);
+            this.thrower.cancel((v) => Overlay.setPower(v));
             t.held = false;
             t.buster = true;
             this.busterSay('*got it back*', 1600);

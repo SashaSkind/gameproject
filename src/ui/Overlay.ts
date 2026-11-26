@@ -32,6 +32,25 @@ class OverlayImpl {
   private starEl!: HTMLElement;
   private objectiveEl!: HTMLElement;
   onReset: (() => void) | null = null;
+  /** TEMP QA: called when the QA skip is used and nothing is on screen (the scene jumps ahead one task). */
+  onQaSkip: (() => void) | null = null;
+  /** Fast-forward for whatever is on screen, newest last. */
+  private skippers: Array<() => void> = [];
+
+  private pushSkip(fn: () => void): () => void {
+    this.skippers.push(fn);
+    return () => {
+      const i = this.skippers.lastIndexOf(fn);
+      if (i >= 0) this.skippers.splice(i, 1);
+    };
+  }
+
+  /** TEMP QA: close what's on screen, or ask the scene to do its next task. */
+  qaSkip(): void {
+    const top = this.skippers[this.skippers.length - 1];
+    if (top) top();
+    else if (!this.isOpen()) this.onQaSkip?.();
+  }
 
   init(root: HTMLElement): void {
     this.root = root;
@@ -83,6 +102,22 @@ class OverlayImpl {
     menuBtn.addEventListener('click', () => this.menu());
     hud.appendChild(menuBtn);
     root.appendChild(hud);
+
+    if (CONTENT.qaSkip) {
+      const qa = el('button', 'btn small qa-skip', 'QA skip ⏭');
+      qa.title = 'Testing only: do the next step (also the ` key)';
+      qa.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.qaSkip();
+      });
+      root.appendChild(qa);
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Backquote' && !e.repeat && (e.target as HTMLElement | null)?.tagName !== 'INPUT') {
+          e.preventDefault();
+          this.qaSkip();
+        }
+      });
+    }
 
     InputManager.onEscape(() => {
       if (!this.isOpen()) this.menu();
@@ -167,7 +202,7 @@ class OverlayImpl {
     this.toastTimer = window.setTimeout(() => t.remove(), ms);
   }
 
-  /** Step through dialogue lines. Advance with E / Enter / Space / click. */
+  /** Step through dialogue lines. Advance with E / Enter / Space / click; go back a line with Q / ← / Backspace. */
   dialogue(lines: Array<Line | string>, speaker?: string): Promise<void> {
     const list: Line[] = lines.map((l) => (typeof l === 'string' ? { speaker, text: l } : l));
     if (list.length === 0) return Promise.resolve();
@@ -176,21 +211,32 @@ class OverlayImpl {
       const box = el('div', 'dialogue');
       const sp = el('div', 'speaker');
       const tx = el('div', 'text');
+      const foot = el('div', 'dlg-foot');
+      const back = el('button', 'dlg-back', '◀ back');
+      back.type = 'button';
+      const count = el('span', 'dlg-count');
       const more = el('div', 'more');
-      box.append(sp, tx, more);
+      foot.append(back, count, more);
+      box.append(sp, tx, foot);
       this.root.appendChild(box);
       let i = 0;
       let typing = 0;
       let full = '';
-      const show = () => {
+      const show = (instant = false) => {
         const l = list[i];
         sp.textContent = l.speaker ?? '';
         sp.classList.toggle('hidden', !l.speaker);
         full = l.text;
-        tx.textContent = '';
-        more.textContent = i < list.length - 1 ? '▶ next' : '▶ close';
-        let n = 0;
+        more.textContent = i < list.length - 1 ? 'next ▶' : 'close ▶';
+        back.classList.toggle('invisible', i === 0);
+        count.textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
         clearInterval(typing);
+        if (instant) {
+          tx.textContent = full;
+          return;
+        }
+        tx.textContent = '';
+        let n = 0;
         typing = window.setInterval(() => {
           n += 2;
           tx.textContent = full.slice(0, n);
@@ -204,25 +250,39 @@ class OverlayImpl {
           return;
         }
         i++;
-        if (i >= list.length) {
-          cleanup();
-          resolve();
-        } else show();
+        if (i >= list.length) finish();
+        else show();
+      };
+      const goBack = () => {
+        if (i === 0) return;
+        i--;
+        show(true);
+        Sfx.step(0.04);
       };
       const onKey = (e: KeyboardEvent) => {
         if (e.repeat) return;
         if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) {
           e.preventDefault();
           advance();
+        } else if (['KeyQ', 'ArrowLeft', 'Backspace'].includes(e.code)) {
+          e.preventDefault();
+          goBack();
         }
       };
-      const cleanup = () => {
+      const finish = () => {
         clearInterval(typing);
         window.removeEventListener('keydown', onKey);
+        unskip();
         box.remove();
         this.end();
+        resolve();
       };
+      const unskip = this.pushSkip(finish);
       box.addEventListener('click', advance);
+      back.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goBack();
+      });
       // Attach after this tick so the key press that opened the dialog doesn't skip a line.
       setTimeout(() => window.addEventListener('keydown', onKey), 80);
       show();
@@ -253,10 +313,12 @@ class OverlayImpl {
       };
       const done = () => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         back.remove();
         this.end();
         resolve();
       };
+      const unskip = this.pushSkip(done);
       ok.addEventListener('click', done);
       setTimeout(() => window.addEventListener('keydown', onKey), 250);
     });
@@ -343,10 +405,12 @@ class OverlayImpl {
       this.root.appendChild(back);
       const done = () => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         back.remove();
         this.end();
         resolve();
       };
+      const unskip = this.pushSkip(done);
       const onKey = (e: KeyboardEvent) => {
         if (['Escape', 'Enter', 'KeyE', 'Space'].includes(e.code)) {
           e.preventDefault();
@@ -380,10 +444,12 @@ class OverlayImpl {
       this.root.appendChild(back);
       const done = () => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         back.remove();
         this.end();
         resolve();
       };
+      const unskip = this.pushSkip(done);
       const onKey = (e: KeyboardEvent) => {
         if (['Escape', 'Enter', 'KeyE', 'Space'].includes(e.code)) {
           e.preventDefault();
@@ -436,10 +502,12 @@ class OverlayImpl {
       render();
       const finish = (v: boolean) => {
         window.removeEventListener('keydown', onKey, true);
+        unskip();
         back.remove();
         this.end();
         resolve(v);
       };
+      const unskip = this.pushSkip(() => finish(true));
       const attempt = () => {
         if (check(digits.join(''))) {
           this.confetti(40);
@@ -526,9 +594,11 @@ class OverlayImpl {
       this.root.appendChild(back);
       const done = () => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         back.remove();
         resolve();
       };
+      const unskip = this.pushSkip(done);
       const onKey = (e: KeyboardEvent) => {
         if (['Escape', 'KeyI', 'KeyB'].includes(e.code)) {
           e.preventDefault();
@@ -548,28 +618,69 @@ class OverlayImpl {
   /** Pick one of several answers. Resolves with the chosen index. */
   choice(question: string, options: string[]): Promise<number> {
     this.begin();
+    const box = el('div', 'dialogue choice');
+    box.appendChild(el('div', 'text', question));
+    const list = el('div', 'choices');
+    box.appendChild(list);
+    this.root.appendChild(box);
+    return this.choiceButtons(list, options).then((i) => {
+      box.remove();
+      this.end();
+      return i;
+    });
+  }
+
+  /**
+   * Fill `list` with lettered answer buttons (A, B, C...). Pick by clicking, by pressing the letter (or 1, 2, 3),
+   * or with the arrow keys and Enter / E. Resolves with the chosen index.
+   */
+  choiceButtons(list: HTMLElement, options: string[]): Promise<number> {
     return new Promise((resolve) => {
-      const box = el('div', 'dialogue choice');
-      box.appendChild(el('div', 'text', question));
-      const list = el('div', 'choices');
-      options.forEach((o, i) => {
-        const b = el('button', 'btn secondary', o);
+      list.innerHTML = '';
+      const letters = 'ABCDEFGH';
+      let sel = -1;
+      const btns = options.map((o, i) => {
+        const b = el('button', 'btn secondary choice-btn');
+        b.type = 'button';
+        b.append(el('span', 'choice-key', letters[i]), el('span', 'choice-text', o));
         b.addEventListener('click', (e) => {
           e.stopPropagation();
-          window.removeEventListener('keydown', onKey);
-          box.remove();
-          this.end();
-          resolve(i);
+          pick(i);
         });
+        b.addEventListener('pointerenter', () => mark(i));
         list.appendChild(b);
+        return b;
       });
-      box.appendChild(list);
-      this.root.appendChild(box);
-      const onKey = (e: KeyboardEvent) => {
-        const n = Number(e.key);
-        if (n >= 1 && n <= options.length) (list.children[n - 1] as HTMLButtonElement).click();
+      const mark = (i: number) => {
+        sel = i;
+        btns.forEach((b, k) => b.classList.toggle('sel', k === i));
       };
-      window.addEventListener('keydown', onKey);
+      let picked = false;
+      const pick = (i: number) => {
+        if (picked) return;
+        picked = true;
+        mark(i);
+        window.removeEventListener('keydown', onKey, true);
+        unskip();
+        Sfx.step(0.05);
+        setTimeout(() => resolve(i), 120);
+      };
+      const unskip = this.pushSkip(() => pick(0));
+      const onKey = (e: KeyboardEvent) => {
+        if (e.repeat) return;
+        const letter = e.code.startsWith('Key') ? letters.indexOf(e.code.slice(3)) : -1;
+        const digit = /^Digit[1-9]$/.test(e.code) ? Number(e.code.slice(5)) - 1 : -1;
+        const n = letter >= 0 && letter < options.length ? letter : digit >= 0 && digit < options.length ? digit : -1;
+        if (n >= 0 && !(e.code === 'KeyE' && sel >= 0)) pick(n);
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') mark((sel + 1) % options.length);
+        else if (e.code === 'ArrowUp' || e.code === 'KeyW') mark((sel + options.length - 1 + (sel < 0 ? 1 : 0)) % options.length);
+        else if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') && sel >= 0) pick(sel);
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      // after this tick, so the press that opened the question doesn't answer it
+      setTimeout(() => window.addEventListener('keydown', onKey, true), 120);
     });
   }
 
@@ -588,11 +699,14 @@ class OverlayImpl {
       card.appendChild(row);
       back.appendChild(card);
       this.root.appendChild(back);
-      ok.addEventListener('click', () => {
+      const done = () => {
+        unskip();
         back.remove();
         this.end();
         resolve();
-      });
+      };
+      const unskip = this.pushSkip(done);
+      ok.addEventListener('click', done);
     });
   }
 
@@ -641,10 +755,12 @@ class OverlayImpl {
 
       const finish = (v: boolean) => {
         window.removeEventListener('keydown', onKey, true);
+        unskip();
         back.remove();
         this.end();
         resolve(v);
       };
+      const unskip = this.pushSkip(() => finish(true));
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         if (opts.check(input.value)) {
@@ -697,10 +813,12 @@ class OverlayImpl {
       back.appendChild(card);
       this.root.appendChild(back);
       const done = (v: boolean) => {
+        unskip();
         back.remove();
         this.end();
         resolve(v);
       };
+      const unskip = this.pushSkip(() => done(false));
       n.addEventListener('click', () => done(false));
       y.addEventListener('click', () => done(true));
     });
@@ -762,9 +880,11 @@ class OverlayImpl {
       };
       const done = (v: 'resume' | 'reset') => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         back.remove();
         resolve(v);
       };
+      const unskip = this.pushSkip(() => done('resume'));
       setTimeout(() => window.addEventListener('keydown', onKey), 50);
       resume.addEventListener('click', () => done('resume'));
       reset.addEventListener('click', () => done('reset'));
@@ -804,10 +924,12 @@ class OverlayImpl {
       this.root.appendChild(wrap);
       const go = () => {
         window.removeEventListener('keydown', onKey);
+        unskip();
         wrap.remove();
         this.end();
         resolve();
       };
+      const unskip = this.pushSkip(go);
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') go();
       };
