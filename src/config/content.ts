@@ -282,6 +282,9 @@ export const CONTENT = {
   yosemite: {
     introCard: { title: 'Yosemite', text: 'August 2025, Upper Pines Campground. The goal of the whole trip: see a bear.' },
     truckBear: 'Bear spotted! (In the back of a ranger\'s truck. It counts. Technically.)',
+    /** Game-written: something rustling in the trees after the warning. Nobody actually sees a bear. */
+    rustle: 'Something rustles in the trees over there...',
+    quiet: 'The rustling stopped. Whatever it was, it left.',
     ranger: 'Ranger',
     rangerLines: ['Evening, folks. Heads up: there is a bear about 100 feet that way.', 'Keep your food in the bear box, and make some noise if it comes close.'],
     heyBearHint: 'Press H (or the button) to shout "hey bear!"',

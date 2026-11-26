@@ -40,6 +40,11 @@ export class YosemiteScene extends Phaser.Scene {
   private interactables: Interactable[] = [];
   private campLights: Light[] = [];
   private fire!: Phaser.GameObjects.Image;
+  private bears = 0;
+  /** Campers' flashlights sweeping the trees after the warning. */
+  private beams: Array<{ from: { x: number; y: number }; l: Light; t: number }> = [];
+  private rustleBush!: Phaser.GameObjects.Image;
+  private rustleTimer = 0;
 
   constructor() {
     super('Yosemite');
@@ -51,6 +56,8 @@ export class YosemiteScene extends Phaser.Scene {
     this.shouts = 0;
     this.interactables = [];
     this.campLights = [];
+    this.beams = [];
+    this.bears = 0;
     this.cameras.main.setBackgroundColor('#0d140f');
     this.cameras.main.setBounds(0, 0, W, H);
     this.physics.world.setBounds(20, 30, W - 40, H - 50);
@@ -99,7 +106,7 @@ export class YosemiteScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await Overlay.card({ title: CONTENT.yosemite.introCard.title, text: CONTENT.yosemite.introCard.text, button: 'Next' });
-    await Overlay.card({ title: '🐻 +1', text: CONTENT.yosemite.truckBear, button: 'Set up camp' });
+    await this.truckBear();
     this.ready = true;
     // the ranger walks in from the road
     this.time.delayedCall(2500, () => {
@@ -116,10 +123,62 @@ export class YosemiteScene extends Phaser.Scene {
     });
   }
 
+  /** Entering the park: a ranger's truck rolls by with a bear in the back. It counts. Technically. */
+  private async truckBear(): Promise<void> {
+    const y = 56;
+    const truck = this.add.container(-60, y).setDepth(5000);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.3).fillEllipse(0, 12, 64, 10);
+    g.fillStyle(0x3f5a3a).fillRoundedRect(-30, -10, 60, 20, 4);
+    g.fillStyle(0x2f4a2c).fillRect(-30, -10, 34, 20);
+    g.fillStyle(0xe8e8e0).fillRect(6, -10, 3, 20);
+    g.fillStyle(0x9ec4e0).fillRect(18, -7, 8, 14);
+    g.fillStyle(0x6a4a2e).fillEllipse(-13, 0, 26, 13).fillCircle(-1, -1, 5.5);
+    g.fillStyle(0x4a3220).fillCircle(-2, -5, 2).fillCircle(-2, 3, 2);
+    g.fillStyle(0xffd34d).fillRect(28, -8, 2, 4).fillRect(28, 4, 2, 4);
+    truck.add(g);
+    const lamp = { x: -60, y, r: 70 };
+    this.campLights.push(lamp);
+    this.cameras.main.stopFollow();
+    this.cameras.main.pan(W / 2, y + 40, 600);
+    await new Promise<void>((resolve) =>
+      this.tweens.add({
+        targets: truck,
+        x: W + 60,
+        duration: 5200,
+        ease: 'Linear',
+        onUpdate: () => {
+          lamp.x = truck.x;
+          if (this.bears === 0 && truck.x > W / 2 - 40) {
+            this.bears = 1;
+            this.updateBears(true);
+            Overlay.toast(CONTENT.yosemite.truckBear, 4200);
+          }
+        },
+        onComplete: () => resolve(),
+      }),
+    );
+    truck.destroy();
+    this.campLights = this.campLights.filter((l) => l !== lamp);
+    this.cameras.main.pan(this.player.x, this.player.y, 700);
+    await new Promise((r) => this.time.delayedCall(720, r));
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+  }
+
+  private updateBears(pop = false): void {
+    const b = this.hud.querySelector('b');
+    if (b) b.textContent = String(this.bears);
+    if (pop) {
+      this.hud.classList.remove('pop');
+      void this.hud.offsetWidth;
+      this.hud.classList.add('pop');
+    }
+  }
+
   private buildHud(): void {
     this.hud = document.createElement('div');
     this.hud.className = 'bear-hud';
-    this.hud.innerHTML = `🐻 ${CONTENT.yosemite.bearCounter}: <b>1</b><span>*</span>`;
+    this.hud.innerHTML = `🐻 ${CONTENT.yosemite.bearCounter}: <b>0</b><span>*</span>`;
     this.hud.title = 'The one in the ranger truck counts.';
     Overlay.root.appendChild(this.hud);
     this.heyBtn = document.createElement('button');
@@ -180,6 +239,7 @@ export class YosemiteScene extends Phaser.Scene {
     await Overlay.dialogue(CONTENT.yosemite.rangerLines, CONTENT.yosemite.ranger);
     this.tweens.add({ targets: this.ranger, x: -30, duration: 3000, onUpdate: () => this.ranger.animate(-1, 0, 16) });
     this.phase = 'shouting';
+    this.startRustling();
     this.heyBtn.classList.remove('hidden');
     Overlay.toast(CONTENT.yosemite.heyBearHint, 4000);
     // the campground starts shouting
@@ -191,6 +251,19 @@ export class YosemiteScene extends Phaser.Scene {
     if (WorldManager.busy) return;
     if (this.phase === 'arrive' && this.ready) void this.warn();
     else if (this.phase === 'shouting' || this.phase === 'sleep') this.sleep();
+  }
+
+  /** About 100 feet out, something rustles in the trees. Flashlights sweep over there. (Nobody sees a bear.) */
+  private startRustling(): void {
+    const spot = { x: SITE.x + 190, y: SITE.y - 120 };
+    this.rustleBush = this.add.image(spot.x, spot.y, 'pine-night').setOrigin(0.5, 0.95).setDepth(spot.y).setScale(1.05);
+    this.rustleTimer = 1500;
+    NEIGHBORS.forEach((n, i) => {
+      const l = { x: n.x, y: n.y, r: 26 };
+      this.campLights.push(l);
+      this.beams.push({ from: { x: n.x + 10, y: n.y }, l, t: i * 1.7 });
+    });
+    this.time.delayedCall(900, () => Overlay.toast(CONTENT.yosemite.rustle, 2600));
   }
 
   private campersShout(): void {
@@ -209,6 +282,8 @@ export class YosemiteScene extends Phaser.Scene {
     this.time.delayedCall(700, () => this.campersShout());
     if (this.shouts >= 3 && this.phase === 'shouting') {
       this.phase = 'sleep';
+      this.time.delayedCall(1200, () => Overlay.toast(CONTENT.yosemite.quiet, 2600));
+      this.beams.forEach((b) => (b.l.r = 0));
       this.time.delayedCall(2500, () => Overlay.toast('Still no bear. Time for bed.', 3000));
     }
   }
@@ -233,6 +308,22 @@ export class YosemiteScene extends Phaser.Scene {
     this.ranger.setDepth(this.ranger.y);
     this.fire.setDepth(SITE.y);
 
+
+    if (this.rustleBush && this.phase !== 'done') {
+      this.rustleTimer -= dt;
+      if (this.rustleTimer <= 0 && this.shouts < 3) {
+        this.rustleTimer = Phaser.Math.Between(1800, 3600);
+        this.tweens.add({ targets: this.rustleBush, angle: { from: -4, to: 4 }, duration: 90, yoyo: true, repeat: 3, onComplete: () => this.rustleBush.setAngle(0) });
+        Sfx.rustle(0.6, 0.3);
+      }
+      const target = { x: this.rustleBush.x, y: this.rustleBush.y - 20 };
+      for (const b of this.beams) {
+        b.t += dt / 1000;
+        const k = 0.55 + Math.sin(b.t * 0.9) * 0.25;
+        b.l.x = b.from.x + (target.x - b.from.x) * k + Math.sin(b.t * 2.3) * 30;
+        b.l.y = b.from.y + (target.y - b.from.y) * k + Math.cos(b.t * 1.7) * 20;
+      }
+    }
 
     const flick = 0.92 + Math.random() * 0.08;
     this.dark.update([{ x: this.player.x, y: this.player.y - 10, r: 60 }, ...this.campLights.map((l, i) => (i === 0 ? { ...l, r: l.r * flick } : l))]);

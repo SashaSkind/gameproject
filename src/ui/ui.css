@@ -413,7 +413,7 @@ html, body {
 
 /* Yosemite */
 .bear-hud {
-  position: absolute; top: 60px; right: 14px;
+  position: absolute; top: 92px; right: 14px;
   background: rgba(255, 248, 234, .92); border: 2px solid var(--ink); border-radius: 12px;
   padding: 4px 12px; font-weight: 700; font-size: 15px; pointer-events: auto; cursor: help;
 }
@@ -618,3 +618,5 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .range-board ol { margin: 2px 0 0 22px; padding: 0; font-size: 15px; }
 .range-board li.me { font-weight: 700; color: var(--accent-dark); }
 .range-board ol { display: inline-block; text-align: left; }
+.bear-hud.pop { animation: bearpop .6s ease-out; }
+@keyframes bearpop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
