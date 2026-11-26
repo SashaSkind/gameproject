@@ -17,23 +17,34 @@ Everything Elsie reads lives in [`src/config/content.ts`](src/config/content.ts)
 
 | What | Where in `content.ts` |
 | --- | --- |
-| The three envelope codes | `codes` (case, spaces and dashes are ignored) |
-| Riddle pointing to envelope 2 | `riddle2.text` |
-| Hint pointing to envelope 3 | `finale.halfway.text` |
-| Final message at the fence | `finale.finalMessage` |
+| The hunt: every envelope's clue and code, in order | `hunt` (case, spaces and dashes are ignored) |
+| Hint for the last envelope (halfway down the steps) and its code | `finale.halfway.text`, `codes.code3` |
+| The final letter at the fence | `finale.finalTitle`, `finale.finalMessage` (one line at a time) |
 | Companion's name | `companionName` |
-| Dog lines | `dogs`, `marchello` |
+| Dog lines | `dogs`, `marchello`, `dogHints` |
+| Chapter list and dates | `chapters` |
 | Sky date (confirmed Oct 12, 2023) | `sky.night` |
+| TEMP QA skip button | `qaSkip` (set to `false` before she plays) |
 
-Anything marked `PLACEHOLDER` still needs real text.
+Anything marked `PLACEHOLDER` still needs real text. STATUS.md has the full list.
 
 ## Story flow
 
-1. Backyard: talk to Marchello → envelope 1 on the real Marchello's collar.
-2. Code 1 at the Pogonip portal (patio) → night walk → meadow → constellation puzzle → walk back.
-3. Riddle → envelope 2 in the yard. Code 2 at the gate south of the pool.
-4. Down the steps in the dark; the dogs' eyes glow and they join one by one.
-5. Halfway: envelope 3, code 3. At the bottom: the fence, final message, go to the real fence.
+The yard starts with no portals. Each chapter's portal appears only when its code goes in at the **clue stone** on the
+patio, in date order (UCSC, Pogonip, Oregon, Sacramento River, Boise, Montenegro, Florida, Yosemite, Sugar Bowl):
+
+1. Talk to Marchello → envelope 1 on the real Marchello's collar → its code at the clue stone → the UCSC portal rises.
+2. Win the chapter → back in the yard a hint note appears by the clue stone → it says where the next real envelope
+   is → find it, enter its code → the next portal rises. Repeat.
+3. The last code (`hunt`, step `gate`) opens the gate south of the pool.
+4. Down the steps in the dark; the dogs' eyes glow and they join one by one. Halfway: the last envelope (`codes.code3`).
+5. At the bottom: the fence, the dogs sit, an envelope drops in, opens, and the letter unfolds. Then: go to the real fence.
+
+A step with `code: ''` has no envelope: its portal appears on its own once the previous chapter is won.
+The envelope cards (one per code) print from `print-envelopes.html`.
+
+**If something breaks:** Menu → tap "Paused" 5 times (or press Ctrl+Shift+K anywhere) → "Skip ahead one step" or
+"Back to the yard". The hidden code skip on code screens still works too.
 
 ## Things to find (add your content here)
 
