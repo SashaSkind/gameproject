@@ -1,6 +1,6 @@
 # Elsie's Hunt: status
 
-Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`main`). **Live: https://gameproj.vercel.app** (envelope cards: /print-envelopes.html).
+Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`main`). **Live: https://elsies-hunt.vercel.app** (envelope cards: /print-envelopes.html).
 
 ## Done
 
@@ -93,7 +93,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 | "A hint from Sasha" for each envelope (bought for 2 stars in the star shop) | `hunt[1..9].sashaHint`, `finale.sashaHint` | placeholders (envelope 1's is filled) |
 
 Fewer envelopes? Set a step's `code: ''` and that portal just appears when the previous chapter is won (no clue, no envelope).
-After changing codes, print the cards again: https://gameproj.vercel.app/print-envelopes.html (one card per code).
+After changing codes, print the cards again: https://elsies-hunt.vercel.app/print-envelopes.html (one card per code).
 
 **Nice to fill** (fine as is if there's no time):
 - The companion's name: `companionName` (shows as "Him").
@@ -104,7 +104,7 @@ After changing codes, print the cards again: https://gameproj.vercel.app/print-e
 **Decide:** keep the GitHub repo private? The codes and the letter are readable in the source. (The brief .md is kept out of git.)
 
 ### Before she plays
-- [x] **Deployed to Vercel**: https://gameproj.vercel.app. Redeploy after changes with `npx vercel deploy --prod` (or connect the GitHub repo in Vercel so every push deploys).
+- [x] **Deployed to Vercel**: https://elsies-hunt.vercel.app. Redeploy after changes with `npx vercel deploy --prod` (or connect the GitHub repo in Vercel so every push deploys).
 - [ ] After your test run: set `qaSkip: false` in `src/config/content.ts` (hides the QA skip button) and redeploy.
 - [ ] Play it through once on the device she'll use.
 - [ ] Hide every envelope in the real places (envelope 1 on Marchello's collar), plus the present by the creek fence.
