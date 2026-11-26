@@ -22,7 +22,7 @@ const BED = { x: 368, y: 232 };
 const DOOR = { x: 70 };
 
 interface BToy {
-  kind: 'toy-rope' | 'toy-duck';
+  kind: 'toy-rope' | 'toy-duck' | 'toy-chicken';
   img: Phaser.GameObjects.Image;
   x: number;
   y: number;
@@ -219,7 +219,7 @@ export class BoiseScene extends Phaser.Scene {
   private setupBuster(): void {
     this.add.image(BED.x, BED.y, 'obj-dogbed').setDepth(BED.y - 10);
     this.doorImg = this.add.image(DOOR.x, 50, 'obj-door').setOrigin(0.5, 1).setDepth(49);
-    for (const [kind, x, y] of [['toy-rope', BED.x - 26, BED.y + 14], ['toy-duck', BED.x + 24, BED.y + 12]] as const) {
+    for (const [kind, x, y] of [['toy-rope', BED.x - 26, BED.y + 14], ['toy-chicken', BED.x + 24, BED.y + 12]] as const) {
       const img = this.add.image(x, y, `obj-${kind}`).setOrigin(0.5, 0.8).setDepth(y);
       this.bToys.push({ kind, img, x, y, held: false, buster: false, flying: false });
     }

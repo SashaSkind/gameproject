@@ -34,3 +34,17 @@ n.px(12, 1, '#e0684b'); n.px(11, 1, '#e0684b'); n.px(12, 2, '#e0684b')
 n.outline()
 n.save('hint-note')
 print('ok')
+
+# Buster's toy (confirmed from a photo): a red-and-black rubber Santa chicken
+OBJ = os.path.join(os.path.dirname(OUT.rstrip('/')), 'obj')
+c = Pix(18, 14)
+c.rect(3, 5, 13, 11, '#d8302a'); c.rect(4, 4, 12, 4, '#e8483a')          # red body
+c.rect(3, 8, 13, 9, '#1d1a19'); c.rect(7, 8, 8, 9, '#e8c84a')             # black belt + buckle
+c.rect(13, 2, 16, 6, '#f4e8d0'); c.px(15, 3, '#1d1a19')                   # head
+c.rect(16, 4, 17, 5, '#f0a030')                                            # beak
+c.rect(12, 0, 15, 2, '#d8302a'); c.rect(12, 2, 16, 2, '#ffffff'); c.px(11, 0, '#ffffff')  # Santa hat
+c.rect(1, 4, 3, 6, '#1d1a19')                                              # tail
+c.rect(5, 12, 5, 13, '#f0a030'); c.rect(10, 12, 10, 13, '#f0a030')        # legs
+c.outline()
+c.im.save(os.path.join(OBJ, 'toy-chicken.png'))
+print('chicken ok')

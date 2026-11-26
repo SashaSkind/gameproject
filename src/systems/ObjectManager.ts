@@ -11,7 +11,7 @@ export const OBJECT_SPRITES = [
   'bottle', 'chest', 'chest-open', 'crate', 'dig', 'door', 'door-open', 'envelope', 'hole', 'key', 'key-silver', 'leaves',
   'lever-off', 'lever-on', 'lockbox', 'lockbox-open', 'mailbox', 'mailbox-open', 'mat', 'note', 'photo', 'plate', 'plate-down',
   'pot', 'rock', 'shovel', 'sign', 'sparkle', 'star', 'treat',
-  'toy-rope', 'toy-duck', 'ball', 'poop', 'stink', 'sink', 'treatbox', 'treats', 'bridge', 'dogbed', 'suds',
+  'toy-rope', 'toy-duck', 'toy-chicken', 'ball', 'poop', 'stink', 'sink', 'treatbox', 'treats', 'bridge', 'dogbed', 'suds',
 ];
 
 const DEFAULT_SPRITE: Record<string, string> = {
