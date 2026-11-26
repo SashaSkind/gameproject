@@ -128,6 +128,43 @@ class SfxImpl {
     o.stop(t + 0.4);
   }
 
+  /** A soft footstep on dirt. */
+  step(vol = 0.05): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuffer(0.08);
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 700 + Math.random() * 300;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t);
+  }
+
+  /** One lub-dub of a heartbeat. */
+  heartbeat(vol = 0.18): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    [0, 0.22].forEach((d, i) => {
+      const o = c.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(i ? 52 : 60, t + d);
+      o.frequency.exponentialRampToValueAtTime(32, t + d + 0.12);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0, t + d);
+      g.gain.linearRampToValueAtTime(vol * (i ? 0.7 : 1), t + d + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.16);
+      o.connect(g).connect(this.master!);
+      o.start(t + d);
+      o.stop(t + d + 0.2);
+    });
+  }
+
   /** Two knocks on a door. */
   knock(): void {
     const c = this.ctx;

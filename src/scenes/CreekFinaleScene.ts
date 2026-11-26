@@ -99,6 +99,7 @@ export class CreekFinaleScene extends Phaser.Scene {
   private rustleTimer = 3000;
   private interactables: Interactable[] = [];
   private creekOn = false;
+  private stepTimer = 0;
   private sparkle!: Phaser.GameObjects.Image;
 
   private fader = new TreeFader();
@@ -356,6 +357,13 @@ export class CreekFinaleScene extends Phaser.Scene {
     }
 
     this.sparkle.setVisible(this.ended || this.player.y > 980);
+    if (this.player.moving) {
+      this.stepTimer -= dt;
+      if (this.stepTimer <= 0) {
+        this.stepTimer = 330;
+        Sfx.step(0.05);
+      }
+    }
 
     // creek sound near the bottom
     if (!this.creekOn && this.player.y > 880) {

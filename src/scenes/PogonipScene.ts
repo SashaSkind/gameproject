@@ -79,6 +79,8 @@ export class PogonipScene extends Phaser.Scene {
   private howlTimer = 9000;
   private rustleTimer = 4000;
   private gazeTimer = 16000;
+  private stepTimer = 0;
+  private heartTimer = 0;
   private interactables: Interactable[] = [];
   private lamps: Light[] = [];
   private ready = false;
@@ -487,6 +489,22 @@ export class PogonipScene extends Phaser.Scene {
     const ctx = { player: this.player, lightRadius: this.lightR, idleSec: this.idleSec, together, boldness: this.phase === 'back' ? 1 : 0.3 };
     let seen = this.eyes.update(ctx, dt);
     if (this.backEyes) seen += this.backEyes.update(ctx, dt);
+
+    // footsteps, and her heartbeat when she is alone in the dark with eyes watching
+    if (this.player.moving) {
+      this.stepTimer -= dt;
+      if (this.stepTimer <= 0) {
+        this.stepTimer = 330;
+        Sfx.step(near.s < S_COOLIDGE ? 0.03 : 0.05);
+      }
+    }
+    if (this.ready && seen > 0 && (dist > 40 || this.idleSec > 1.5) && !inMeadow) {
+      this.heartTimer -= dt;
+      if (this.heartTimer <= 0) {
+        this.heartTimer = dist > 60 ? 620 : 850;
+        Sfx.heartbeat(0.14);
+      }
+    } else this.heartTimer = 0;
 
     // sounds in the forest
     const inForest = near.s > S_RINCON && !inMeadow;
