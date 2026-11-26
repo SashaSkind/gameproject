@@ -17,44 +17,46 @@ export class Portal extends Phaser.GameObjects.Container {
   private emblem: Phaser.GameObjects.Image | null = null;
   state: PortalState = 'soon';
 
+  private shrine: Phaser.GameObjects.Image;
+
   constructor(scene: Phaser.Scene, x: number, y: number, readonly chapterId: string, title: string) {
     super(scene, x, y);
-    const ring = scene.add.image(0, 0, 'portal-ring').setOrigin(0.5, 0.65);
-    this.glow = scene.add.image(0, -6, 'glow').setScale(3.2, 2).setAlpha(0.5);
-    this.swirl = scene.add.image(0, -7, 'portal-swirl').setScale(0.55, 0.32);
-    this.lock = scene.add.image(0, -24, 'lock').setScale(0.9);
+    // A small stone shrine: mossy when coming soon, a purple glow with a padlock when locked, glowing blue when open.
+    this.glow = scene.add.image(0, -16, 'glow').setScale(2.6, 3.2).setAlpha(0.5);
+    this.shrine = scene.add.image(0, 6, 'yard-shrine-soon').setOrigin(0.5, 1);
+    this.swirl = scene.add.image(0, -14, 'glow').setScale(0.7, 1.1).setAlpha(0);
+    this.lock = scene.add.image(0, -50, 'lock').setScale(0.8).setVisible(false);
     this.nameText = scene.add
-      .text(0, 16, title, { fontFamily: 'Baloo 2', fontSize: '26px', color: '#ffffff', stroke: '#2b2118', strokeThickness: 6, align: 'center' })
+      .text(0, 8, title, { fontFamily: 'Baloo 2', fontSize: '26px', color: '#ffffff', stroke: '#2b2118', strokeThickness: 6, align: 'center' })
       .setOrigin(0.5, 0)
       .setScale(0.5);
-    this.add([this.glow, ring, this.swirl, this.lock, this.nameText]);
+    this.add([this.glow, this.shrine, this.swirl, this.lock, this.nameText]);
     if (scene.textures.exists(`emblem-${chapterId}`)) {
-      this.emblem = scene.add.image(0, -24, `emblem-${chapterId}`).setScale(0.9);
+      this.emblem = scene.add.image(0, -56, `emblem-${chapterId}`).setScale(0.9);
       this.add(this.emblem);
-      scene.tweens.add({ targets: this.emblem, y: -28, duration: 1300 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      scene.tweens.add({ targets: this.emblem, y: -60, duration: 1300 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     scene.add.existing(this);
     this.addToUpdateList();
     this.setDepth(y);
-    scene.tweens.add({ targets: this.lock, y: -27, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   setState(s: PortalState): this {
     this.state = s;
+    this.shrine.setTexture(`yard-shrine-${s}`);
     const c = COLORS[s];
-    this.swirl.setTint(c);
-    this.glow.setTint(c);
-    this.glow.setAlpha(s === 'open' ? 0.85 : s === 'locked' ? 0.55 : 0.22);
-    this.swirl.setAlpha(s === 'soon' ? 0.35 : 1);
-    this.lock.setVisible(s === 'locked');
-    this.emblem?.setVisible(s !== 'locked').setAlpha(s === 'soon' ? 0.85 : 1);
-    this.nameText.setAlpha(s === 'soon' ? 0.75 : 1);
+    this.glow.setTint(c).setAlpha(s === 'open' ? 0.7 : s === 'locked' ? 0.35 : 0);
+    this.swirl.setTint(0xffffff).setAlpha(s === 'open' ? 0.5 : 0);
+    this.emblem?.setVisible(true).setAlpha(s === 'soon' ? 0.8 : 1);
+    this.nameText.setAlpha(s === 'soon' ? 0.8 : 1);
     return this;
   }
 
-  preUpdate(_t: number, dt: number): void {
-    const speed = this.state === 'open' ? 0.006 : this.state === 'locked' ? 0.002 : 0.0006;
-    this.swirl.rotation += dt * speed;
-    if (this.state === 'open') this.glow.setScale(3.2 + Math.sin(this.scene.time.now / 300) * 0.25, 2);
+  preUpdate(): void {
+    if (this.state === 'open') {
+      const t = this.scene.time.now;
+      this.glow.setScale(2.6 + Math.sin(t / 300) * 0.25, 3.2 + Math.sin(t / 300) * 0.25);
+      this.swirl.setAlpha(0.35 + Math.sin(t / 220) * 0.2);
+    }
   }
 }
