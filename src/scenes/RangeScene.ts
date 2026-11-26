@@ -4,6 +4,7 @@ import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { MomentRunner } from './oregon/moments';
 import { InventoryManager } from '../systems/InventoryManager';
 
 /**
@@ -518,12 +519,24 @@ export class RangeScene extends Phaser.Scene {
     await new Promise((r) => this.time.delayedCall(900, r));
     await Overlay.card({ title: 'Burgers!', text: CONTENT.boise.burgers, button: 'Yum' });
     InventoryManager.add('lightning-bolt');
-    await Overlay.card({ title: 'Boise', text: CONTENT.boise.endCard, button: 'Back to the yard' });
+    await Overlay.card({ title: 'Boise', text: CONTENT.boise.endCard, button: CONTENT.boise.tripTitle });
+    // a bit more from the trip
+    this.moments = new MomentRunner(this);
+    for (const m of CONTENT.boise.trip) {
+      await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+    }
+    this.moments = null;
     WorldManager.go(this, 'Backyard', { from: 'boise' }, 900);
   }
 
+  private moments: MomentRunner | null = null;
+
   /** TEMP QA skip: story mode passes the round and continues; compete mode goes back to the yard. */
   qaSkip(): void {
+    if (this.moments?.open) {
+      this.moments.finish();
+      return;
+    }
     if (!this.ready || WorldManager.busy) return;
     if (this.modal) {
       const r = this.resolveModal;

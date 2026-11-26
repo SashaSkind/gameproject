@@ -355,6 +355,22 @@ export const CONTENT = {
     rangeBoardTitle: 'Range scores',
     burgers: 'And then: really good burgers.',
     endCard: 'A talking French Bulldog, a lightning strike, and burgers. Again.',
+    /**
+     * More from the same trip (June 16 to 23, 2025), from the photos (place names likely, Blue Heart Springs confirmed):
+     * The Roastere (he got Elsie espresso), Shoshone Falls, walking behind a waterfall at Perrine Coulee,
+     * kayaking past springs pouring out of the cliffs at Thousand Springs, swimming at Blue Heart Springs.
+     */
+    tripTitle: 'More from Idaho',
+    trip: [
+      { title: 'Jun 21 · The Roastere', caption: 'A gourmet coffee shop in west Boise. He got Elsie an espresso.',
+        spec: { pic: 'table', steps: [{ act: 'hold', say: 'Coffee time (hold E).' }] } },
+      { title: 'Jun 22 · Shoshone Falls', caption: 'Huge falls in the Snake River canyon at Twin Falls.',
+        spec: { pic: 'falls', steps: [{ act: 'hold', say: 'Walk up to the overlook (hold E).' }] } },
+      { title: 'Jun 22 · Behind a waterfall', caption: 'Walking behind a waterfall (Perrine Coulee), and a selfie in the cave behind it.',
+        spec: { pic: 'behind', steps: [{ act: 'hold', say: 'Walk behind the falls (hold E).' }] } },
+      { title: 'Jun 22 · Blue Heart Springs', caption: 'Kayaking past springs pouring out of the cliffs, then swimming in clear turquoise water.',
+        spec: { pic: 'pool', steps: [{ act: 'hold', say: 'Jump in (hold E).' }] } },
+    ] as Array<{ title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   /**
