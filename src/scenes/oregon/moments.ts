@@ -118,6 +118,71 @@ const TARGETS: Record<string, (step: number) => Array<{ x: number; y: number; r:
 
 const PAINTERS: Record<string, Painter> = {
   // ---- Montenegro trip moments ----
+  // ---- Florida trip moments ----
+  murals: (c, s, d) => {
+    d.sky(c, '#7ab8e8', '#cfe6f6');
+    d.rect(c, 0, 62, PW, 28, '#9a9a96');
+    const cols = ['#e05a8a', '#f2c84a', '#3ab8c8', '#8a5ad8', '#5aa66b', '#f08a3a'];
+    for (let i = 0; i < 6; i++) {
+      const x = i * 27;
+      d.rect(c, x, 22, 26, 40, '#d8d2c4');
+      const k = Math.min(1, Math.max(0, s.p * 6 - i));
+      if (k > 0) {
+        c.globalAlpha = k;
+        d.rect(c, x + 2, 26, 22, 32, cols[i]);
+        d.disc(c, x + 13, 40, 7, cols[(i + 2) % 6]);
+        d.rect(c, x + 6, 50, 14, 4, cols[(i + 4) % 6]);
+        c.globalAlpha = 1;
+      }
+    }
+    d.who(c, 'elsie', 30 + s.p * 100, 80, s, s.p < 1);
+  },
+  concert: (c, s, d) => {
+    d.rect(c, 0, 0, PW, PH, '#0a0a18');
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = `rgba(${[255, 120, 200][i % 3]}, ${[80, 140, 255][(i + 1) % 3]}, 255, ${0.12 + 0.1 * Math.sin(s.t / 200 + i)})`;
+      c.beginPath();
+      c.moveTo(80, 18);
+      c.lineTo(10 + i * 28, 90);
+      c.lineTo(24 + i * 28, 90);
+      c.fill();
+    }
+    d.rect(c, 50, 14, 60, 8, '#2a2a3a');
+    d.disc(c, 80, 30, 4, '#e8e8e8');
+    for (let i = 0; i < 40; i++) d.disc(c, (i * 13) % PW, 70 + ((i * 7) % 18) - (s.p > 0 && i % 3 === 0 ? Math.abs(Math.sin(s.t / 150 + i)) * 3 : 0), 3, '#1a1a2a');
+    if (s.p > 0) for (let i = 0; i < 12; i++) d.disc(c, (i * 29 + 7) % PW, 64 + (i % 4) * 5, 1, '#fff6a0');
+  },
+  // ---- Yosemite trip moments ----
+  valley: (c, s, d) => {
+    d.sky(c, '#8fc0e8', '#d8ecf8');
+    c.fillStyle = '#b8b4a8';
+    c.beginPath();
+    c.moveTo(0, 70);
+    c.lineTo(0, 14);
+    c.lineTo(34, 18);
+    c.lineTo(44, 70);
+    c.fill();
+    c.beginPath();
+    c.moveTo(108, 70);
+    c.lineTo(122, 34);
+    c.quadraticCurveTo(134, 22, 146, 36);
+    c.lineTo(146, 70);
+    c.fill();
+    d.rect(c, 0, 58, PW, 32, '#3f6a3a');
+    for (let x = 0; x < PW; x += 9) d.disc(c, x + 4, 60, 6, '#2f5a32');
+    c.globalAlpha = 1 - s.p * 0.9;
+    d.rect(c, 0, 0, PW, PH, '#ffffff');
+    c.globalAlpha = 1;
+  },
+  cliff: (c, s, d) => {
+    d.sky(c, '#9fc8ec', '#e0eef8');
+    d.rect(c, 0, 40, PW, 50, '#4a6a3a');
+    d.rect(c, 60, 50, 100, 40, '#c8c4b8');
+    d.rect(c, 96, 50, 4, 40, '#2a2a2a');
+    for (let i = 0; i < 4; i++) d.rect(c, 70 + i * 20, 46, 2, 8, '#5a5a5a');
+    d.rect(c, 70, 46, 62, 1, '#5a5a5a');
+    d.who(c, 'elsie', 50 + s.p * 40, 76, s, s.p < 1);
+  },
   raft: (c, s, d) => {
     d.sky(c, '#9fd0f0', '#d8eef8');
     d.rect(c, 0, 18, PW, 34, '#3f6a3a');

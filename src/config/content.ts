@@ -92,10 +92,18 @@ export const CONTENT = {
     continue: 'Continue',
   },
 
+  /** The rules, at the start and again from the menu ("How it works"). */
+  rules: [
+    'Today is a hunt. Half of it is here in the game, half of it is in the REAL house and yard.',
+    'Each chapter you win changes something here in the yard. Watch closely: the dogs, the things around you... it all points to something real.',
+    'Find what is hidden in real life. Usually its answer goes in at the clue stone on the patio. Sometimes you just do what it says. Then a new portal appears.',
+    'Stuck? Golden stars buy hints in the star shop (tap the star counter, top right). And the dogs always know something.',
+    'Walk with WASD or the arrow keys. E to talk and use things. Esc opens the menu, where these rules are too.',
+  ],
+
   intro: [
     'Good morning, Elsie, good morning!',
-    'This game has real clues hidden in the real world. When the game asks for a code, go find it.',
-    'Walk with WASD or the arrow keys. Press E to talk or use things. Esc opens the menu.',
+    '__RULES__',
     'The dogs are out in the yard. Maybe one of them knows where to start...',
   ],
 
@@ -347,6 +355,19 @@ export const CONTENT = {
       surfaced: 'A manatee came up for air!',
       endCard: 'Three manatees said hi.',
     },
+    /**
+     * More from the same trip (photos and dates from the photo index): Miami Beach at sunset (Aug 15), the Wynwood
+     * murals (Aug 16) and The Weeknd at Hard Rock Stadium (Aug 16). The pictures and wording are game-written.
+     */
+    tripTitle: 'More from Florida',
+    trip: [
+      { photos: 'florida:miami', title: 'Aug 15 · Miami Beach', caption: 'Sunset on Miami Beach.',
+        spec: { pic: 'sunset', steps: [{ act: 'hold', say: 'Watch the sun go down (hold E).' }] } },
+      { photos: 'florida:wynwood', title: 'Aug 16 · Wynwood', caption: 'A walk past the Wynwood murals.',
+        spec: { pic: 'murals', steps: [{ act: 'hold', say: 'Walk along the murals (hold E).' }] } },
+      { photos: 'florida:concert', title: 'Aug 16 · Hard Rock Stadium', caption: 'The Weeknd concert.',
+        spec: { pic: 'concert', steps: [{ act: 'tap', n: 4, say: 'The show starts! (tap E)' }] } },
+    ] as Array<{ photos: string; title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   boise: {
@@ -431,6 +452,23 @@ export const CONTENT = {
     lookDown: "don't look down. don't look down.",
     summit: 'The top of Half Dome!',
     endCard: 'Still no bear (well, one, technically). But the cables? Done.',
+    /** The payoff for the bear joke (Aug 23, the village store, from the photos). */
+    bearHats: { title: '🐻 Bears seen: a lot more', text: 'August 23, the village store: bear hats. They count.' },
+    /**
+     * More from the same trip (photos and dates from the photo index): Tunnel View and Taft Point (Aug 23),
+     * Clouds Rest and Tenaya Lake (Aug 24). The pictures and wording are game-written.
+     */
+    tripTitle: 'More from Yosemite',
+    trip: [
+      { photos: 'yosemite:tunnelview', title: 'Aug 23 · Tunnel View', caption: 'The whole valley from Tunnel View.',
+        spec: { pic: 'valley', steps: [{ act: 'hold', say: 'Come out of the tunnel (hold E).' }] } },
+      { photos: 'yosemite:taft', title: 'Aug 23 · Taft Point', caption: 'Taft Point and its fissures.',
+        spec: { pic: 'cliff', steps: [{ act: 'hold', say: 'Walk out to the railing (hold E).' }] } },
+      { photos: 'yosemite:cloudsrest', title: 'Aug 24 · Clouds Rest', caption: 'One more summit, from Tenaya Lake up to Clouds Rest.',
+        spec: { pic: 'gorge', steps: [{ act: 'hold', say: 'Hike up to the top (hold E).' }] } },
+      { photos: 'yosemite:tenaya', title: 'Aug 24 · Tenaya Lake', caption: 'Tenaya Lake.',
+        spec: { pic: 'crater', steps: [{ act: 'hold', say: 'Sit by the lake (hold E).' }] } },
+    ] as Array<{ photos: string; title: string; caption: string; spec: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> } }>,
   },
 
   /**

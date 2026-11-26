@@ -18,7 +18,8 @@ export type Flag =
   | `fed-${string}`
   | `washed-${string}`
   | `broke-${string}`
-  | `sweater-${string}`;
+  | `sweater-${string}`
+  | `benchGlow-${string}`;
 
 export type CodeId = 'code3';
 export type HuntStep = (typeof CONTENT.hunt)[number];

@@ -3,6 +3,8 @@ import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos, showPhotoWall } from '../systems/Photos';
+import { MomentRunner } from './oregon/moments';
 import { Overlay } from '../ui/Overlay';
 
 /**
@@ -148,12 +150,27 @@ export class ManateeScene extends Phaser.Scene {
     this.ready = false;
     Sfx.chime();
     Overlay.confetti(40);
-    await Overlay.card({ title: CONTENT.florida.manatees.title, text: CONTENT.florida.manatees.endCard, button: 'Back to the yard' });
+    await showPhotos('florida:manatee');
+    await Overlay.card({ title: CONTENT.florida.manatees.title, text: CONTENT.florida.manatees.endCard, button: CONTENT.florida.tripTitle });
+    // more from the trip, then all the photos on one wall
+    this.moments = new MomentRunner(this);
+    for (const m of CONTENT.florida.trip) {
+      await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+      await showPhotos(m.photos);
+    }
+    this.moments = null;
+    await showPhotoWall('florida');
     WorldManager.go(this, 'Backyard', { from: 'florida' }, 900);
   }
 
   /** TEMP QA skip: meet the next manatee. */
+  private moments: MomentRunner | null = null;
+
   qaSkip(): void {
+    if (this.moments?.open) {
+      this.moments.finish();
+      return;
+    }
     if (!this.ready || WorldManager.busy) return;
     const m = this.manatees.find((x) => !x.met);
     if (m) void this.surface(m);

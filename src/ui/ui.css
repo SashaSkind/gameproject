@@ -679,3 +679,10 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .env-paper .letter-text { font-size: 96px !important; line-height: 1.1 !important; color: #d8403a !important; }
 .env-paper .row { justify-content: center !important; }
 .card.letter.env-paper h2, .card.letter.env-paper .letter-text, .card.letter.env-paper .letter-line, .card.letter.env-paper .letter-after { text-align: center !important; }
+/* photo wall at the end of a chapter */
+.card.photo-wall { width: min(820px, 100%); max-height: 92vh; overflow: auto; }
+.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 10px 0 14px; }
+.wall-photo { background: #fff; border: 0; padding: 7px 7px 4px; box-shadow: 0 4px 12px rgba(0,0,0,.35); cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: transform .15s; }
+.wall-photo:hover { transform: scale(1.04) rotate(0deg) !important; z-index: 2; }
+.wall-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.wall-photo span { font-family: 'Caveat', cursive; font-size: 17px; color: #2b2118; line-height: 1.1; }

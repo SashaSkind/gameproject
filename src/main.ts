@@ -115,3 +115,5 @@ Overlay.shopHooks = {
 // Handy for testing in the browser console.
 (window as unknown as { game: Phaser.Game; input: typeof InputManager }).game = game;
 (window as unknown as { input: typeof InputManager }).input = InputManager;
+// for test runs from the console: the same 'skip ahead' as the hidden menu override (no button on screen)
+(window as unknown as { qa: () => void }).qa = () => Overlay.qaSkip();

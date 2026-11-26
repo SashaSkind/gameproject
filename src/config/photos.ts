@@ -14,6 +14,12 @@ export interface TripPhoto {
 
 const P = (id: string, title: string, caption: string): TripPhoto => ({ id, file: `assets/photos/${id}.jpg`, title, caption });
 
+/** Photo walls at the end of a chapter: every photo from these moments. */
+export const PHOTO_WALLS: Record<string, { title: string; keys: string[] }> = {
+  florida: { title: 'Florida, August 2025', keys: ['florida:miami', 'florida:wynwood', 'florida:concert', 'florida:path', 'florida:gator', 'florida:manatee'] },
+  yosemite: { title: 'Yosemite, August 2025', keys: ['yosemite:mist', 'yosemite:cables', 'yosemite:summit', 'yosemite:bearhat', 'yosemite:tunnelview', 'yosemite:taft', 'yosemite:cloudsrest', 'yosemite:tenaya'] },
+};
+
 /** Photos for each moment in the game, shown in order. */
 export const PHOTOS: Record<string, TripPhoto[]> = {
   // ---- Oregon (Aug 2 to 9, 2024), keyed by stop id ----
@@ -48,8 +54,27 @@ export const PHOTOS: Record<string, TripPhoto[]> = {
   'boise:behind': [P('bo-perrine', 'Jun 22 · Perrine Coulee Falls', 'Behind the waterfall.'), P('bo-cave-selfie', 'Jun 22 · Perrine Coulee Falls', 'In the cave behind it.')],
   'boise:blueheart': [P('bo-kayak', 'Jun 22 · Thousand Springs', 'Kayaking past the springs.'), P('bo-blueheart', 'Jun 22 · Blue Heart Springs', 'Clear turquoise water.')],
 
-  // ---- Florida (Aug 2025): no photos in the folder yet. Put the real alligator photo here when there is one, e.g.
-  // 'florida:gator': [P('fl-gator', 'Aug 2025 · The Everglades', 'The real alligator.')],
+  // ---- Florida (Aug 11 to 17, 2025) ----
+  'florida:gator': [P('fl-gator', 'Aug 17 · Everglades, Shark Valley', 'A whole alligator in the water.'), P('fl-gator-selfie', 'Aug 17 · Everglades, Shark Valley', 'The selfie with the alligator.')],
+  'florida:path': [P('fl-path', 'Aug 17 · Shark Valley', 'The path, right before the park closed.')],
+  'florida:manatee': [P('fl-manatee', 'Kayaking with manatees', 'The yellow kayak.')],
+  'florida:miami': [P('fl-miami', 'Aug 15 · Miami Beach', 'Sunset on Miami Beach.'), P('fl-miami-sky', 'Aug 15 · Miami Beach', 'The sky that evening.')],
+  'florida:wynwood': [P('fl-wynwood', 'Aug 16 · Wynwood', 'The murals.')],
+  'florida:concert': [P('fl-concert', 'Aug 16 · Hard Rock Stadium', 'The Weeknd concert.')],
+
+  // ---- Yosemite (Aug 21 to 24, 2025) ----
+  'yosemite:mist': [P('yo-mist-selfie', 'Aug 22 · Mist Trail', 'Early on the Mist Trail, by Vernal Fall.'), P('yo-nevada', 'Aug 22 · Nevada Fall', 'Nevada Fall.')],
+  'yosemite:cables': [P('yo-cables', 'Aug 22 · Half Dome', 'The cables.')],
+  'yosemite:summit': [P('yo-summit', 'Aug 22 · Half Dome', 'On top of Half Dome.')],
+  'yosemite:bearhat': [P('yo-bearhat', 'Aug 23 · The village store', 'Bear hats.')],
+  'yosemite:tunnelview': [P('yo-tunnelview', 'Aug 23 · Tunnel View', 'Tunnel View.')],
+  'yosemite:taft': [P('yo-taft', 'Aug 23 · Taft Point', 'Taft Point.')],
+  'yosemite:cloudsrest': [P('yo-cloudsrest', 'Aug 24 · Clouds Rest', 'The summit of Clouds Rest.')],
+  'yosemite:tenaya': [P('yo-tenaya', 'Aug 24 · Tenaya Lake', 'Tenaya Lake.')],
+
+  // ---- Sugar Bowl (Dec 28, 2025) ----
+  'sugarbowl:chairlift': [P('sb-chairlift', 'Dec 28 · Sugar Bowl', 'On the chairlift, all three of them.')],
+
   // ---- Montenegro (Jul 25 to Aug 6, 2025) ----
   'mne:dog': [P('mn-dog', 'Jul 31 · Bobotov Kuk', 'The dog.')],
   'mne:fog': [P('mn-fog', 'Jul 31 · Bobotov Kuk', 'The foggy start.')],

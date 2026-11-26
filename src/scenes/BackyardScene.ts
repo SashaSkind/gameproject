@@ -47,6 +47,8 @@ const LOUNGER_L = { x: 650 + 90, y: 500 - 14 };
 const NAP_DOGS = ['Marchello', 'June', 'Sonny', 'Nola'];
 /** Where the dogs pile up their toys (the hint for the REAL dog toy box). */
 const TOY_PILE = { x: 405, y: 568 };
+/** How long the broken sunbed stays a mystery (time in the yard) before the workbench starts to glow. */
+const BENCH_GLOW_MS = 150000;
 /** The other lounge chair: Nola breaks it as the hint for the workbench. */
 const LOUNGER_R = { x: 650 + 118, y: 500 - 14 };
 /** The pool bridge: Sonny and June race back and forth across it as the hint for the ATV note. */
@@ -103,6 +105,8 @@ export class BackyardScene extends Phaser.Scene {
   private paperTimer = 1800;
   private paperToast = false;
   private napTimer = NAP_EVERY_MS;
+  private benchGlow!: Phaser.GameObjects.Image;
+  private brokenMs = 0;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
   private yardDogs!: YardDogs;
@@ -182,7 +186,7 @@ export class BackyardScene extends Phaser.Scene {
     Sfx.loop('day', 0.6);
     Sfx.music('day');
     if (!QuestManager.has('introSeen')) {
-      await Overlay.dialogue(CONTENT.intro);
+      await Overlay.dialogue(CONTENT.intro.flatMap((l) => (l === '__RULES__' ? CONTENT.rules : [l])));
       QuestManager.set('introSeen');
     } else if (QuestManager.has('finished')) {
       Overlay.toast(CONTENT.finale.finalCall, 5000);
@@ -253,7 +257,9 @@ export class BackyardScene extends Phaser.Scene {
       const dirty = cur && cur.ready && cur.step.hint?.kind === 'dirty' ? QuestManager.dirtyLeft(cur.step) : [];
       dirty.forEach((d) => this.yardDogs.makeDirty(d));
       this.sinkGlow?.setVisible(!!cur && cur.ready && cur.step.hint?.kind === 'dirty' && dirty.length === 0);
-      this.setLoungerBroken(!!cur && cur.ready && cur.step.hint?.kind === 'broken' && QuestManager.has(`broke-${cur.step.id}`));
+      const broken = !!cur && cur.ready && cur.step.hint?.kind === 'broken' && QuestManager.has(`broke-${cur.step.id}`);
+      this.setLoungerBroken(broken);
+      this.benchGlow?.setVisible(broken && !!cur && QuestManager.has(`benchGlow-${cur.step.id}`));
     }
     this.treatGlow?.setVisible(!!cur && cur.ready && cur.step.task?.glow === 'treatBox');
     this.envelope?.setVisible(!QuestManager.has('code1'));
@@ -507,6 +513,9 @@ export class BackyardScene extends Phaser.Scene {
     // the treat box glows when the hunt points at the REAL treat box
     this.treatGlow = this.add.image(TREAT_BOX.x, TREAT_BOX.y - 8, 'glow').setTint(0xffd34d).setScale(2.4).setDepth(TREAT_BOX.y + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
     this.tweens.add({ targets: this.treatGlow, alpha: 0.35, scale: 3, duration: 700, yoyo: true, repeat: -1 });
+    // the workbench glows too (above the roof) if the broken sunbed has been a mystery for a while
+    this.benchGlow = this.add.image(GARAGE.x + 54, GARAGE.y + 14, 'glow').setTint(0xffd34d).setScale(2.2).setDepth(7002).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+    this.tweens.add({ targets: this.benchGlow, alpha: 0.35, scale: 2.8, duration: 800, yoyo: true, repeat: -1 });
     // the garage sink glows (above the roof, so it shows from outside) once the dirty dogs are all washed
     this.sinkGlow = this.add.image(GARAGE_SINK.x, GARAGE_SINK.y - 10, 'glow').setTint(0x8fe3ff).setScale(2.4).setDepth(7002).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
     this.tweens.add({ targets: this.sinkGlow, alpha: 0.35, scale: 3, duration: 700, yoyo: true, repeat: -1 });
@@ -1006,6 +1015,16 @@ export class BackyardScene extends Phaser.Scene {
     } else if (this.papers.length && !(sw && sw.ready && sw.step.hint?.kind === 'papers')) {
       this.papers.forEach((p) => p.destroy());
       this.papers = [];
+    }
+
+    // the sunbed is still broken after a few minutes: the workbench starts to glow
+    if (sw && sw.ready && sw.step.hint?.kind === 'broken' && QuestManager.has(`broke-${sw.step.id}`) && !QuestManager.has(`benchGlow-${sw.step.id}`) && this.ready && !Overlay.isOpen()) {
+      this.brokenMs += dt;
+      if (this.brokenMs > BENCH_GLOW_MS) {
+        QuestManager.set(`benchGlow-${sw.step.id}`);
+        this.refreshHunt();
+        Sfx.twinkle(1.2);
+      }
     }
 
     // the lounger hint: one more dog piles on every so often

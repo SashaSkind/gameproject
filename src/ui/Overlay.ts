@@ -831,6 +831,48 @@ class OverlayImpl {
    * The final letter, delivered: a sealed envelope drops in; tap (or E) and the seal pops, the flap opens,
    * the letter slides out and unfolds, and the lines appear one by one.
    */
+  /** A wall of small photos (end of a chapter). Tap one to see it big; the button carries on. */
+  photoWall(title: string, photos: Array<{ src: string; caption: string; open: () => Promise<void> }>): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop');
+      const card = el('div', 'card photo-wall');
+      card.appendChild(el('h2', '', title));
+      const grid = el('div', 'wall-grid');
+      photos.forEach((p, i) => {
+        const f = el('button', 'wall-photo');
+        f.type = 'button';
+        f.style.transform = `rotate(${((i * 37) % 7) - 3}deg)`;
+        const img = el('img');
+        img.src = p.src;
+        img.alt = p.caption;
+        img.loading = 'lazy';
+        f.append(img, el('span', '', p.caption));
+        f.addEventListener('click', async () => {
+          back.style.visibility = 'hidden';
+          await p.open();
+          back.style.visibility = 'visible';
+        });
+        grid.appendChild(f);
+      });
+      card.appendChild(grid);
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', 'Back to the yard');
+      row.appendChild(ok);
+      card.appendChild(row);
+      back.appendChild(card);
+      this.root.appendChild(back);
+      const done = () => {
+        unskip();
+        back.remove();
+        this.end();
+        resolve();
+      };
+      const unskip = this.pushSkip(done);
+      ok.addEventListener('click', done);
+    });
+  }
+
   /**
    * The final letter, sealed: it drops in and stays closed (the real one is given in person).
    * A line under it says so, then the button carries on.
@@ -1112,7 +1154,7 @@ class OverlayImpl {
     if (this.menuOpen) return;
     this.menuOpen = true;
     this.begin();
-    const choice = await new Promise<'resume' | 'reset' | 'skip' | 'home'>((resolve) => {
+    const choice = await new Promise<'resume' | 'reset' | 'skip' | 'home' | 'rules'>((resolve) => {
       const back = el('div', 'modal-backdrop');
       const card = el('div', 'card');
       const heading = el('h2', '', 'Paused');
@@ -1174,6 +1216,10 @@ class OverlayImpl {
         taps.push(now);
         if (taps.length >= 5) reveal();
       });
+      const rulesRow = el('div', 'row');
+      const rulesBtn = el('button', 'btn secondary small', 'How it works');
+      rulesRow.appendChild(rulesBtn);
+      card.appendChild(rulesRow);
       const row = el('div', 'row');
       const reset = el('button', 'btn secondary small', 'Restart game');
       const resume = el('button', 'btn', 'Resume');
@@ -1185,7 +1231,7 @@ class OverlayImpl {
         if (e.code === 'Escape') done('resume');
         if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}`) reveal();
       };
-      const done = (v: 'resume' | 'reset' | 'skip' | 'home') => {
+      const done = (v: 'resume' | 'reset' | 'skip' | 'home' | 'rules') => {
         window.removeEventListener('keydown', onKey);
         unskip();
         back.remove();
@@ -1196,10 +1242,15 @@ class OverlayImpl {
       resume.addEventListener('click', () => done('resume'));
       reset.addEventListener('click', () => done('reset'));
       skipBtn.addEventListener('click', () => done('skip'));
+      rulesBtn.addEventListener('click', () => done('rules'));
       homeBtn.addEventListener('click', () => done('home'));
     });
     this.end();
     this.menuOpen = false;
+    if (choice === 'rules') {
+      await this.dialogue(CONTENT.rules, 'How it works');
+      return;
+    }
     if (choice === 'skip') {
       setTimeout(() => this.onQaSkip?.(), 120);
       return;

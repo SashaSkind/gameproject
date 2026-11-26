@@ -1,4 +1,4 @@
-import { PHOTOS } from '../config/photos';
+import { PHOTOS, PHOTO_WALLS } from '../config/photos';
 import { LETTERS } from '../config/objects';
 import { Overlay } from '../ui/Overlay';
 import { InventoryManager } from './InventoryManager';
@@ -18,4 +18,13 @@ export async function showPhotos(key: string): Promise<void> {
     Sfx.twinkle(1.4);
     await Overlay.reader(LETTERS[p.id]);
   }
+}
+
+/** The photo wall at the end of a chapter: every photo from it, pinned up together. Tap one to look closer. */
+export async function showPhotoWall(chapter: string): Promise<void> {
+  const wall = PHOTO_WALLS[chapter];
+  if (!wall) return;
+  const photos = wall.keys.flatMap((k) => PHOTOS[k] ?? []);
+  photos.forEach((p) => InventoryManager.addLetter(p.id));
+  await Overlay.photoWall(wall.title, photos.map((p) => ({ src: p.file, caption: p.caption, open: () => Overlay.reader(LETTERS[p.id]) })));
 }

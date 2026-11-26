@@ -3,6 +3,7 @@ import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos } from '../systems/Photos';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
 import { InventoryManager } from '../systems/InventoryManager';
@@ -518,6 +519,7 @@ export class SugarBowlScene extends Phaser.Scene {
       `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` +
       (passed > best && best > 0 ? ' · New best!' : best > 0 ? ` · Best: ${Math.max(best, passed)} gates` : '');
     await Overlay.card({ title: 'Sugar Bowl', text: CONTENT.sugarbowl.endCard, after: stats, button: 'Next' });
+    await showPhotos('sugarbowl:chairlift');
     const pick = await Overlay.choice('What now?', ['Back to the yard', CONTENT.sugarbowl.again]);
     if (pick === 1) {
       this.cameras.main.fadeOut(500, 255, 255, 255);

@@ -267,7 +267,8 @@ export class FloridaScene extends Phaser.Scene {
     this.ready = false;
     this.player.setVelocity(0, 0);
     Overlay.bubble('gate', '*waves goodbye*', 'say', 2000);
-    await Overlay.card({ title: 'The Everglades', text: CONTENT.florida.endCard, button: 'Next: the manatees' });
+    await Overlay.card({ title: 'The Everglades', text: CONTENT.florida.endCard, button: 'Next' });
+    await showPhotos('florida:path');
     WorldManager.go(this, 'Manatees', {}, 900);
   }
 

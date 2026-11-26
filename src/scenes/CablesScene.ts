@@ -3,6 +3,8 @@ import { CONTENT } from '../config/content';
 import { InputManager } from '../systems/InputManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
+import { showPhotos, showPhotoWall } from '../systems/Photos';
+import { MomentRunner } from './oregon/moments';
 import { Overlay } from '../ui/Overlay';
 import { bakeLayers } from '../systems/bake';
 import { InventoryManager } from '../systems/InventoryManager';
@@ -85,6 +87,7 @@ export class CablesScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await Overlay.card({ title: 'Half Dome', text: CONTENT.yosemite.morning, button: 'Next' });
+    await showPhotos('yosemite:mist');
     await Overlay.card({ title: 'The cables', text: CONTENT.yosemite.cablesIntro, button: 'Grab the cables' });
     if (InventoryManager.has('hiking-boots')) Overlay.toast(CONTENT.bootsOn, 2500);
     this.ready = true;
@@ -196,7 +199,13 @@ export class CablesScene extends Phaser.Scene {
   }
 
   /** TEMP QA skip: to the top. */
+  private moments: MomentRunner | null = null;
+
   qaSkip(): void {
+    if (this.moments?.open) {
+      this.moments.finish();
+      return;
+    }
     if (!this.done) void this.summit();
   }
 
@@ -208,7 +217,20 @@ export class CablesScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cameras.main, zoom: this.cameras.main.zoom * 0.7, duration: 1500 });
     await new Promise((r) => this.time.delayedCall(1500, r));
     InventoryManager.add('bear-technically');
-    await Overlay.card({ title: CONTENT.yosemite.summit, text: CONTENT.yosemite.endCard, button: 'Back to the yard' });
+    await showPhotos('yosemite:cables');
+    await showPhotos('yosemite:summit');
+    await Overlay.card({ title: CONTENT.yosemite.summit, text: CONTENT.yosemite.endCard, button: 'Next' });
+    // the payoff for the bear joke
+    await Overlay.card({ title: CONTENT.yosemite.bearHats.title, text: CONTENT.yosemite.bearHats.text, button: 'Show me' });
+    await showPhotos('yosemite:bearhat');
+    await Overlay.card({ title: CONTENT.yosemite.tripTitle, text: 'A bit more from the trip.', button: 'Next' });
+    this.moments = new MomentRunner(this);
+    for (const m of CONTENT.yosemite.trip) {
+      await this.moments.run({ title: m.title, caption: m.caption, spec: m.spec, labels: { skip: 'skip', done: 'Next', next: 'Next' } });
+      await showPhotos(m.photos);
+    }
+    this.moments = null;
+    await showPhotoWall('yosemite');
     WorldManager.go(this, 'Backyard', { from: 'yosemite' }, 900);
   }
 }
