@@ -859,6 +859,8 @@ class OverlayImpl {
         'lightning-bolt': '⚡ Buster\'s lightning bolt',
         'creek-heart': '💛 The creek fence',
         'oregon-pin': '📍 A map full of Oregon pins',
+        'summit-sticker': '🏔️ A sticker on the Bobotov Kuk summit box',
+        'everglades-gator': '🐊 One whole alligator',
       };
       const inv = InventoryManager.list();
       if (inv.length) {

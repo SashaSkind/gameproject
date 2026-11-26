@@ -469,7 +469,7 @@ export class BackyardScene extends Phaser.Scene {
       WorldManager.go(this, 'CreekFinale', {}, 500);
     } else {
       // main story done: into the next bonus chapter not played yet (then round again)
-      const keepsake: Record<string, string> = { ucsc: 'hiking-boots', river: 'river-burger', sugarbowl: 'sick-day-tissues', yosemite: 'bear-technically', boise: 'lightning-bolt', oregon: 'oregon-pin' };
+      const keepsake: Record<string, string> = { ucsc: 'hiking-boots', river: 'river-burger', sugarbowl: 'sick-day-tissues', yosemite: 'bear-technically', boise: 'lightning-bolt', oregon: 'oregon-pin', montenegro: 'summit-sticker', florida: 'everglades-gator' };
       const open = this.portals.portals.filter((p) => p.state === 'open' && keepsake[p.chapterId]);
       const next = open.find((p) => !InventoryManager.has(keepsake[p.chapterId])) ?? open[this.qaBonus++ % Math.max(1, open.length)];
       if (next) void this.portals.use(next);

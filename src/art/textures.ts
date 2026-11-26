@@ -290,7 +290,7 @@ function outline(scene: Phaser.Scene, key: string, rgb: [number, number, number]
 
 /** Pixel-art people and dogs (public/assets/sprites), loaded by the boot scene. */
 export const PIXEL_PEOPLE = ['elsie', 'him', 'mom', 'dad', 'ruby', 'arkhip', 'ranger'];
-const PIXEL_DOGS = ['Marchello', 'Sonny', 'Nola', 'June'];
+const PIXEL_DOGS = ['Marchello', 'Sonny', 'Nola', 'June', 'Shep'];
 const DOG_POSES = ['w0', 'w1', 'w2', 'w3', 'stand', 'wag', 'sit', 'lie', 'sniff'];
 
 function slice(scene: Phaser.Scene, sheet: string, key: string, sx: number, sy: number, w: number, h: number): void {

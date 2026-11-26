@@ -37,6 +37,12 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Pixel characters (Elsie from her photo) and dogs with 4-frame walk cycles and head bob.
 - Pixel UI, music box, sound effects, mute toggle, loading screen, title screen, objective tracker, phone layout with a joystick.
 
+### Boise, Montenegro, Florida
+- **Boise FaceTime** now matches what happened: he calls Elsie from next to his brother; Elsie answers with Buster and an AI voice; his brother asks how Buster learned to talk and "Buster" says he was struck by lightning. His brother's question is narration, not a made-up quote.
+- **Montenegro (Bobotov Kuk)**, new: Paw Patrol joke the night before; 5:30 am at the parking lot with the black and tan shepherd mix waiting (one floppy ear, no name); he leads the way, chases off goats and hops across the rope section while you climb rope by rope; fog at the top, a sticker on the summit box (keepsake), the fog opens onto a sea of clouds; about halfway down he leaves with another group.
+- **Florida (Everglades)**, new: the gate man waves you in right before closing; a closing-time countdown; eyes and tails are partial finds, herons and turtles are decoys; one whole alligator (keepsake), then back to the gate.
+- In `content.ts`, each chapter's comment separates CONFIRMED facts from GAME-WRITTEN parts.
+
 ### Chapter order and sky
 - Chapters in date order: UCSC (Sep 2023), Pogonip (Oct 2023), Sacramento River, Oregon (Aug 2024), Boise, Yosemite (Aug 2025), Sugar Bowl (Dec 2025), Montenegro (July 31), Florida. The lawn portals read left to right, top row then bottom, with dates under the names where confirmed.
 - Pogonip sky: Oct 12, 2023 only. The 2024 option (moon, comet) is removed.
@@ -67,5 +73,6 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - [ ] Hide envelopes 1 to 3 in the real places.
 
 ### Nice to have
+- [ ] Florida: a short manatee kayak scene (same trip also had a concert, Miami Beach and the beach in Nokomis).
 - [ ] Pogonip redrawn in the pixel style (it still uses the older look).
 - [ ] A path from the shed down the slope.

@@ -83,22 +83,30 @@ if she plays on the phone she scans with.
 
 ## Bonus chapters
 
-Both unlock after the finale. Set the matching `bonus.*` entry in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
+In date order (the lawn portals read left to right, top row then bottom, with dates where confirmed). They all unlock after the finale. Set the matching `bonus.*` entry in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
 
 - **UCSC (move-in week):** decorate her dorm room, answer the knock, get the hiking boots.
 - **Sacramento River:** golden hour at the river house on Georgiana Slough. He jumps off the dock, then wake surfing
   behind the Malibu (everyone falls at least once), then burgers on the deck with Nola and Marchello begging.
 - **Sugar Bowl:** Elsie the expert skis down (tissue box on her status bar: she was sick), he keeps getting stuck in powder
   so she stops and waits, Arkhip cruises along, and the tree run at the bottom gets a scream.
+- **Boise:** Buster the French Bulldog narrates. He FaceTimes Elsie from next to his brother; Elsie has an AI talk as
+  Buster, and when his brother asks how Buster learned to talk, "Buster" says he was struck by lightning (flash and
+  thunder). Then a drive in the blue Kia Seltos, paper-target practice, burgers.
+  Buster's coat color is a guess: change `boise.busterCoat` if needed.
 - **Yosemite:** night at Upper Pines (bear counter: 1, technically), a ranger's bear warning and the whole campground
   shouting "hey bear", then the Half Dome cables: alternate hands, rest on the boards, don't look down.
-- **Boise:** Buster the French Bulldog narrates; a FaceTime with his brother where Buster "talks" (struck by
-  lightning, with a flash and thunder), a drive in the blue Kia Seltos, paper-target practice, burgers.
-  Buster's coat color is a guess: change `boise.busterCoat` if needed.
-- **Oregon:** drive the F-150 with the camper around a real map (state outlines from us-atlas) and stop at every photo
-  pin: the coast, Portland (Swedish breakfast), Multnomah Falls, Silver Falls, Smith Rock (rattlesnake), Crater Lake,
-  the southern coast, the redwoods, the Lake Shasta bridge, near Santa Rosa. Pins can be visited in any order until
-  the real route comes from the photos.
+- **Sugar Bowl:** Elsie the expert skis down (tissue box on her status bar: she was sick), he keeps getting stuck in powder
+  so she stops and waits, Arkhip cruises along, and the tree run at the bottom gets a scream.
+- **Montenegro (Bobotov Kuk):** the Paw Patrol joke the night before, then 5:30 am at the parking lot where a black and
+  tan shepherd mix with one floppy ear is waiting. He leads the way up (running ahead and coming back), chases off
+  mountain goats, and hops across the rope section while you climb it rope by rope. Fog at the top; add a sticker to
+  the summit box and the fog opens onto a sea of clouds. About halfway down he goes off with another group.
+- **Florida (the Everglades):** the man at the gate lets you in right before closing. Hurry up the asphalt path with
+  swamp on one side and river on the other: eyes and tails are partial finds, herons and turtles are decoys, and the
+  goal is one whole alligator. Then back to the gate. (A manatee kayak scene could come later.)
+
+Confirmed facts and game-written parts are listed separately in the comments above each chapter in `content.ts`.
 
 ## If something goes wrong
 

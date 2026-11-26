@@ -122,6 +122,8 @@ DOGS = {
     'Sonny': dict(body='#26232a', body2='#3a3640', body3='#18161b', ear='#26232a', nose='#e9a3b0', blaze='#f4f1ec', chest='#f4f1ec', paws='#f4f1ec', spots=True, puppy=True),
     'Nola': dict(body='#cfa36f', body2='#e0bb88', body3='#a88050', ear='#9a9690', nose='#2a2220', beard='#a8a49e', fringe='#b98b58', curly=True),
     'June': dict(body='#fbf7f0', body2='#ffffff', body3='#ddd3c4', ear='#a0522d', nose='#3a2a22', patch='#a0522d', back='#9a5a34', curly=True),
+    # Montenegro: the trail dog from the parking lot. Black and tan German Shepherd mix, one floppy ear, no name.
+    'Shep': dict(body='#c08040', body2='#d6964e', body3='#94602c', ear='#1d1a19', nose='#111111', beard='#2a2220', saddle='#1d1a19', one_up=True, big=True),
 }
 
 def rrect(c, x0, y0, x1, y1, col):
@@ -146,6 +148,7 @@ def dog(st, f, pose='trot'):
         if 'paws' in C: c.rect(11, 16, 15, 16, C['paws'])
         if 'chest' in C: c.rect(13, by - 2, 15, by + 4, C['chest'])
         if 'back' in C: rrect(c, 6, by + 1, 9, by + 3, C['back'])
+        if 'saddle' in C: rrect(c, 5, by - 1, 12, by + 3, C['saddle'])
         c.rect(1, by + 5, 4, by + 6, C['body'])                     # tail curled on the ground
         hy = by - 9 - (1 if puppy else 0)
         return finish_head(c, C, st, hy, 11, puppy)
@@ -154,6 +157,7 @@ def dog(st, f, pose='trot'):
         rrect(c, 3, by, 18, by + 4, C['body']); c.rect(4, by, 16, by, C['body2'])
         c.rect(17, by + 4, 22, by + 5, C.get('paws', C['body']))   # front paws stretched out
         if 'back' in C: rrect(c, 7, by, 11, by + 1, C['back'])
+        if 'saddle' in C: rrect(c, 5, by, 14, by + 2, C['saddle'])
         c.rect(0, by + 2, 3, by + 3, C['body'])
         hy = by - 4 - (1 if puppy else 0)
         return finish_head(c, C, st, hy, 15, puppy, closed=True)
@@ -172,6 +176,7 @@ def dog(st, f, pose='trot'):
     if st.get('curly'):
         for x in range(5, 16, 3): c.px(x, by + 2, C['body3']); c.px(x + 1, by + 1, C['body2'])
     if 'back' in C: rrect(c, 7, by, 11, by + 2, C['back'])
+    if 'saddle' in C: rrect(c, 4, by, 15, by + 3, C['saddle']); c.rect(6, by, 13, by, hexc('#34302c'))
     if 'chest' in C: c.rect(15, by + 2, 17, by + 5, C['chest'])
     # tail: wags up and down with the step (or fast when happy)
     ty = by - (2 if f in (0, 2) else 1)
@@ -206,6 +211,10 @@ def finish_head(c, C, st, hy, hx, puppy, closed=False, wag=False, up=0):
     # floppy ear hangs at the back of the head and swings opposite to the bounce
     eary = hy + 1 + (1 if up else 0)
     c.rect(hx, eary, hx + 2, eary + 4, C['ear']); c.px(hx + 1, eary + 5, C['ear'])
+    if st.get('one_up'):
+        # the other ear stands straight up
+        c.rect(hx + 2, hy - 2, hx + 4, hy, C['ear']); c.rect(hx + 3, hy - 3, hx + 3, hy - 3, C['ear'])
+        c.px(hx + 3, hy - 1, hexc('#c08040'))
     c.outline()
     # eye on top of the outline pass for patch dogs (so it stays a dark dot with a glint)
     if 'patch' in C:

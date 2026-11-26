@@ -110,6 +110,8 @@ export const CONTENT = {
     yosemite: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     boise: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
     oregon: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    montenegro: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    florida: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
   },
 
   /**
@@ -146,6 +148,85 @@ export const CONTENT = {
    * Buster's lines and the FaceTime script are written for the game (PLACEHOLDER tone).
    * PLACEHOLDER: Buster's coat color is a guess (fawn); change busterCoat if it's wrong.
    */
+  /**
+   * Montenegro, Bobotov Kuk. CONFIRMED:
+   *  - July 31, with his family and his cousin's family from Russia.
+   *  - Started around 5:30 am, the first group on the trail that day.
+   *  - The night before they joked they'd need Paw Patrol to rescue them, since there's no civilization nearby.
+   *  - A dog was waiting at the parking lot: black and tan German Shepherd mix, one floppy ear, no name. He hiked all
+   *    the way up and about halfway down with them (about 5 hours), ran ahead and came back, chased off mountain goats,
+   *    and hopped across the technical section where people needed ropes.
+   *  - Foggy at the top. Summit: rocky ground with red paint trail marks, a sea of clouds below, and a metal summit box
+   *    on a post covered in hiking club stickers.
+   * GAME-WRITTEN (from the idea list, not real events): the fog parting at the top, Elsie adding a sticker to the box,
+   * the dog leaving with another group, the "Paw Patrol showed up" line, the rope mechanic and all narration wording.
+   */
+  montenegro: {
+    nightCard: {
+      title: 'The night before',
+      text: "Montenegro. They joked they'd need Paw Patrol to come rescue them: there's no civilization anywhere nearby.",
+    },
+    dawnCard: {
+      title: 'Bobotov Kuk',
+      text: "July 31, around 5:30 am. His family and his cousin's family from Russia, and the first group on the trail that day.",
+    },
+    dogHint: 'Someone is waiting at the parking lot...',
+    dogLabel: 'the dog',
+    meetDog: [
+      'A black and tan German Shepherd mix with one floppy ear, waiting at the parking lot.',
+      'No name. Just... ready to go.',
+    ],
+    pawPatrol: 'Looks like the Paw Patrol showed up after all.',
+    dogLeads: 'He runs ahead, then comes back to check on everyone.',
+    goats: 'Mountain goats on the trail!',
+    goatsGone: 'He chased the goats off.',
+    ropeIntro: 'The technical part. People need the ropes here.',
+    ropeGrab: 'Grab the rope',
+    ropeDogHop: 'The dog just hops across the rocks.',
+    fogToast: 'Fog. Everything goes white.',
+    summitBox: 'The summit box',
+    summitLines: [
+      'A metal box on a post, covered in hiking club stickers.',
+      'Rocky ground, red paint marks on the stones.',
+    ],
+    stickerButton: 'Add a sticker',
+    fogParts: 'The fog opens up: a sea of clouds below.',
+    headDown: 'Time to head back down.',
+    dogLeaves: 'About halfway down, the dog trots off to join another group heading up.',
+    endCard: 'About five hours with a dog who had no name. All the way up, and about halfway down.',
+  },
+
+  /**
+   * Florida, the Everglades. CONFIRMED:
+   *  - They arrived right before the park closed; the man at the gate let them in, so they hurried.
+   *  - An asphalt path with swamp and river water on both sides.
+   *  - First they saw only eyes and a couple of tails, then kept walking until they saw a full alligator in the water,
+   *    and turned back.
+   *  - He was super excited about alligators; Elsie was excited too, a bit less.
+   * GAME-WRITTEN: the closing-time countdown, the herons and turtles (decoys), the spotting game and all wording.
+   * Same trip (not in the game yet): a concert, Miami Beach, the beach in Nokomis, kayaking with manatees.
+   */
+  florida: {
+    introCard: {
+      title: 'The Everglades',
+      text: 'Right before the park closed. The man at the gate let them in, so: hurry!',
+    },
+    gateWave: '*waves you in*',
+    gateLabel: 'the man at the gate',
+    howTo: 'Walk the path and look closer at anything in the water (E). Find one whole alligator before closing.',
+    eyes: 'Eyes! Just eyes.',
+    tail: 'A tail! Just a tail.',
+    heron: 'A heron. Not an alligator.',
+    turtle: 'A turtle. Cute, but not an alligator.',
+    keepGoing: 'Keep walking...',
+    himExcited: ['*SO excited*', 'alligators!!', '*points at everything*'],
+    elsieExcited: '*excited too (a bit less)*',
+    full: 'A whole alligator, right there in the water!',
+    turnBack: 'Turn back to the gate.',
+    closing: 'Closing time!',
+    endCard: 'Eyes, a couple of tails, and one whole alligator. Then back to the gate.',
+  },
+
   boise: {
     busterCoat: 0xd8b48a,
     introCard: { title: 'Boise', text: 'Dog-sitting Buster, the French Bulldog. Buster has a lot to say.' },
