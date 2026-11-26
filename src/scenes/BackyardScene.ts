@@ -41,6 +41,13 @@ const GARAGE_SINK = { x: 676, y: 280 };
 /** Where every envelope code goes in, and where the next hint shows up after each chapter. */
 const CLUE_STONE = { x: 770, y: 328 };
 const HINT_NOTE = { x: 742, y: 344 };
+const TREAT_BOX = { x: 612, y: 476 };
+/** The lounge chair closest to the house: the dogs nap on it as the hint for the MANATEE note. */
+const LOUNGER_L = { x: 650 + 90, y: 500 - 14 };
+const NAP_DOGS = ['Marchello', 'June', 'Sonny', 'Nola'];
+const NAP_SPOTS = [{ x: 740, y: 466 }, { x: 736, y: 456 }, { x: 744, y: 476 }, { x: 740, y: 446 }];
+/** How long before one more dog piles onto the lounger. */
+const NAP_EVERY_MS = 40000;
 
 /** Portals in date order: the main story on the patio, the bonus chapters on the lawn left to right, top row then bottom. */
 const PORTALS: Record<string, { x: number; y: number }> = {
@@ -77,6 +84,8 @@ export class BackyardScene extends Phaser.Scene {
   private bigTree!: Phaser.GameObjects.Image;
   private garageRoof!: Phaser.GameObjects.Image;
   private hintNote!: Phaser.GameObjects.Image;
+  private treatGlow!: Phaser.GameObjects.Image;
+  private napTimer = NAP_EVERY_MS;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
   private yardDogs!: YardDogs;
@@ -118,7 +127,7 @@ export class BackyardScene extends Phaser.Scene {
         [790, 488], [BRIDGE_X, 488], [BRIDGE_X, 628], [BRIDGE_X, 556], [620, 490], [500, 570],
       ],
       lawn: new Phaser.Geom.Rectangle(210, 480, 380, 150),
-      treatBox: { x: 612, y: 476 },
+      treatBox: TREAT_BOX,
       sink: GARAGE_SINK,
       toys: [
         { kind: 'ball', x: 300, y: 610 },
@@ -129,6 +138,7 @@ export class BackyardScene extends Phaser.Scene {
       returning: this.returning,
     });
     this.interactables.push(...this.yardDogs.interactables());
+    this.yardDogs.onTreat = (name) => this.treatForHunt(name);
     this.objects = new ObjectManager(this, 'Backyard', this.player, this.solids);
     this.interactables.push(...this.objects.interactables());
     this.addAmbientLife();
@@ -174,10 +184,14 @@ export class BackyardScene extends Phaser.Scene {
     for (const step of QuestManager.autoOpen()) await this.showUnlock(step);
     // just won a chapter: the next hint is waiting by the clue stone
     const cur = QuestManager.currentStep();
-    if (data.from && cur && cur.ready && cur.index > 0 && cur.step.code && !QuestManager.has(`hintSeen-${cur.step.id}`)) {
+    if (data.from && cur && cur.ready && cur.index > 0 && (cur.step.code || cur.step.task) && !QuestManager.has(`hintSeen-${cur.step.id}`)) {
+      const task = !!cur.step.task;
+      const lounger = cur.step.hint?.kind === 'lounger';
+      if (task || lounger) QuestManager.set(`hintSeen-${cur.step.id}`);
+      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : HINT_NOTE;
       this.time.delayedCall(900, () => {
-        Overlay.toast(CONTENT.clueStone.newHint, 4000);
-        this.cameras.main.pan(HINT_NOTE.x, HINT_NOTE.y, 900, 'Sine.easeInOut');
+        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
+        this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
         this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
           if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
         }));
@@ -193,8 +207,30 @@ export class BackyardScene extends Phaser.Scene {
     this.gate.setTexture(gateOpen ? 'yard-gate-open' : 'yard-gate');
     (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = !gateOpen;
     const cur = QuestManager.currentStep();
-    this.hintNote?.setVisible(!!cur && cur.ready && cur.index > 0 && !!cur.step.code);
+    this.hintNote?.setVisible(!!cur && cur.ready && cur.index > 0 && !!cur.step.code && !cur.step.hint);
+    if (this.yardDogs) {
+      if (cur && cur.ready && cur.step.hint?.kind === 'lounger') {
+        const n = Math.max(1, Math.min(NAP_DOGS.length, InventoryManager.count(`nap-${cur.step.id}`)));
+        for (let i = 0; i < n; i++) this.yardDogs.nap(NAP_DOGS[i], NAP_SPOTS[i].x, NAP_SPOTS[i].y);
+      } else this.yardDogs.endNaps();
+    }
+    this.treatGlow?.setVisible(!!cur && cur.ready && cur.step.task?.glow === 'treatBox');
     this.envelope?.setVisible(!QuestManager.has('code1'));
+  }
+
+  /** A treat task in the hunt ("make fluffy friend happy"): each listed dog needs a treat. */
+  private treatForHunt(dogName: string): void {
+    const cur = QuestManager.currentStep();
+    if (!cur || !cur.ready || cur.step.task?.kind !== 'treat') return;
+    if (!cur.step.task.dogs.includes(dogName) || QuestManager.has(`fed-${cur.step.id}-${dogName}`)) return;
+    QuestManager.set(`fed-${cur.step.id}-${dogName}`);
+    const left = QuestManager.dogsLeft(cur.step).length;
+    Overlay.toast(CONTENT.clueStone.treatGiven(dogName, left), 2600);
+    if (left === 0) {
+      QuestManager.openStep(cur.step);
+      Sfx.chime();
+      this.time.delayedCall(1600, () => void this.showUnlock(cur.step));
+    }
   }
 
   /** The clue stone: enter the code for the current step. */
@@ -206,6 +242,10 @@ export class BackyardScene extends Phaser.Scene {
     }
     if (!cur.ready) {
       await Overlay.dialogue(CONTENT.clueStone.notReady);
+      return;
+    }
+    if (cur.step.task || !cur.step.code) {
+      await Overlay.dialogue(CONTENT.clueStone.notACode);
       return;
     }
     const ok = await Overlay.codeEntry({
@@ -290,10 +330,13 @@ export class BackyardScene extends Phaser.Scene {
     this.solid(POOL.x + 43, POOL.y - 16, 6, 6);
 
     // white lounge cushions by the edge
-    [POOL.x + 90, POOL.x + 118, POOL.x + 146].forEach((lx) => {
+    // two lounge chairs (the left one, closest to the house, matters for the hunt) and a little sunshade
+    [LOUNGER_L.x, POOL.x + 118].forEach((lx) => {
       this.add.image(lx, POOL.y - 14, 'yard-lounger').setOrigin(0.5, 1).setDepth(POOL.y - 14);
       this.solid(lx - 9, POOL.y - 54, 18, 38);
     });
+    this.add.image(POOL.x + 150, POOL.y - 10, 'yard-umbrella').setOrigin(0.5, 0.85).setScale(0.6).setDepth(POOL.y - 12);
+    this.solid(POOL.x + 148, POOL.y - 14, 4, 4);
 
     // patio furniture, the shed in the south-east corner
     this.add.image(770, 400, 'yard-patio-set').setOrigin(0.5, 0.75).setDepth(400);
@@ -328,6 +371,9 @@ export class BackyardScene extends Phaser.Scene {
     const noteGlow = this.add.image(HINT_NOTE.x, HINT_NOTE.y, 'glow').setTint(0xfff0a0).setScale(1.6).setDepth(HINT_NOTE.y - 1);
     this.tweens.add({ targets: noteGlow, alpha: 0.3, duration: 800, yoyo: true, repeat: -1 });
     this.events.on('update', () => noteGlow.setVisible(this.hintNote.visible));
+    // the treat box glows when the hunt points at the REAL treat box
+    this.treatGlow = this.add.image(TREAT_BOX.x, TREAT_BOX.y - 8, 'glow').setTint(0xffd34d).setScale(2.4).setDepth(TREAT_BOX.y + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+    this.tweens.add({ targets: this.treatGlow, alpha: 0.35, scale: 3, duration: 700, yoyo: true, repeat: -1 });
 
     // west hedge and east fence (drawn in the ground image)
     this.solid(0, 58, 28, WORLD_H);
@@ -388,7 +434,7 @@ export class BackyardScene extends Phaser.Scene {
         get y() {
           return d.y;
         },
-        radius: 24,
+        radius: 34,
         penalty: 16,
         label: () => this.yardDogs?.dogLabel(d) ?? `Talk to ${d.dogName}`,
         action: () => (this.yardDogs?.dogLabel(d) ? this.yardDogs.dogAction(d) : this.talkToDog(d)),
@@ -545,7 +591,9 @@ export class BackyardScene extends Phaser.Scene {
     } else if (playing) {
       const p = this.portals.get(playing.id);
       if (p) at = { x: p.x, y: p.y };
-    } else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
+    } else if (cur && cur.ready && cur.step.task) at = TREAT_BOX;
+    else if (cur && cur.ready && cur.step.hint?.kind === 'lounger') at = LOUNGER_L;
+    else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
     else at = { x: GATE_X, y: WALL_Y };
     Overlay.toast(QuestManager.objective(), 4200);
     if (!at) return true;
@@ -618,6 +666,7 @@ export class BackyardScene extends Phaser.Scene {
       InventoryManager.remove('treat');
       d.hearts(5);
       lines = [DOG_TREAT_LINES[d.dogName]];
+      this.time.delayedCall(10, () => this.treatForHunt(d.dogName));
     } else {
       const h = CONTENT.dogHints;
       const cur = QuestManager.currentStep();
@@ -650,6 +699,21 @@ export class BackyardScene extends Phaser.Scene {
     this.updateBirds();
     this.objects.update(dt);
     this.yardDogs.update(dt);
+
+    // the lounger hint: one more dog piles on every so often
+    const hc = QuestManager.currentStep();
+    if (hc && hc.ready && hc.step.hint?.kind === 'lounger' && this.ready && !Overlay.isOpen()) {
+      this.napTimer -= dt;
+      if (this.napTimer <= 0) {
+        this.napTimer = NAP_EVERY_MS;
+        const key = `nap-${hc.step.id}`;
+        if (Math.max(1, InventoryManager.count(key)) < NAP_DOGS.length) {
+          InventoryManager.addCount(key, InventoryManager.count(key) === 0 ? 2 : 1);
+          this.refreshHunt();
+          Sfx.bark();
+        }
+      }
+    }
 
     // The garage roof lifts away while she is inside.
     const g = GARAGE;

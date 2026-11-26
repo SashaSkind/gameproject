@@ -19,6 +19,8 @@ export const CONTENT = {
    * Step 1's envelope is on the real Marchello's collar. Set `code: ''` for a step with no envelope:
    * its portal then just appears when the previous chapter is won.
    * `sashaHint` is a bigger hint she can buy for 2 stars in the star shop.
+   * `task` replaces the code with something to do in the game (e.g. give treats to certain dogs).
+   * `hint` replaces the hint note with something in the yard (e.g. dogs napping on a lounger).
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
   hunt: [
@@ -26,13 +28,19 @@ export const CONTENT = {
     { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 2.' },
     { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 3.' },
     { id: 'river', code: 'MALIBU', clue: 'PLACEHOLDER CLUE 4: where envelope 4 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 4.' },
-    { id: 'boise', code: 'BUSTER', clue: 'PLACEHOLDER CLUE 5: where envelope 5 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 5.' },
+    // After the River: no envelope. The treat box in the game glows; under the REAL treat box a note says
+    // "Make fluffy friend happy": give a treat to March and Nola (the dogs who came to the river) to open Boise.
+    { id: 'boise', code: '', clue: 'The treat box is glowing...', sashaHint: 'Look under the REAL treat box. Then do what the note says, here in the yard.',
+      task: { kind: 'treat', dogs: ['Marchello', 'Nola'], glow: 'treatBox' } },
     { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 6.' },
     { id: 'florida', code: 'GATOR', clue: 'PLACEHOLDER CLUE 7: where envelope 7 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 7.' },
-    { id: 'yosemite', code: 'HEYBEAR', clue: 'PLACEHOLDER CLUE 8: where envelope 8 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 8.' },
+    // After Florida: a note under the REAL sun lounger (the one closest to the house) says MANATEE.
+    // The hint in the game: Marchello naps on that lounger, and more dogs pile on the longer she takes.
+    { id: 'yosemite', code: 'MANATEE', clue: 'Marchello found a comfy spot to nap...', sashaHint: 'Look under the REAL sun lounger, the one closest to the house.',
+      hint: { kind: 'lounger' } },
     { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
     { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string }>,
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' } }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {
@@ -536,6 +544,9 @@ export const CONTENT = {
     title: 'The clue stone',
     prompt: 'Enter the code from the envelope you found.',
     notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
+    notACode: ['This one is not a code.', 'Something in the yard is glowing. Go look, here and in the REAL yard.'],
+    glowing: 'Something in the yard is glowing!',
+    treatGiven: (dog: string, left: number) => (left ? `${dog} is happy! ${left} more fluffy friend to go.` : `${dog} is happy!`),
     allDone: ['The clue stone is quiet. Every code is in.'],
     newHint: 'A new hint appeared by the clue stone!',
     hintLabel: 'Read the new hint',

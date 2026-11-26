@@ -14,7 +14,8 @@ export type Flag =
   | 'finished'
   | `open-${string}`
   | `hintSeen-${string}`
-  | `starWon-${string}`;
+  | `starWon-${string}`
+  | `fed-${string}`;
 
 export type CodeId = 'code3';
 export type HuntStep = (typeof CONTENT.hunt)[number];
@@ -94,11 +95,16 @@ class QuestManagerImpl {
     const opened: HuntStep[] = [];
     for (let guard = 0; guard < CONTENT.hunt.length; guard++) {
       const cur = this.currentStep();
-      if (!cur || !cur.ready || cur.step.code) break;
+      if (!cur || !cur.ready || cur.step.code || cur.step.task) break;
       this.openStep(cur.step);
       opened.push(cur.step);
     }
     return opened;
+  }
+
+  /** For a treat task: the dogs that still need a treat. */
+  dogsLeft(step: HuntStep): string[] {
+    return step.task ? step.task.dogs.filter((d) => !this.has(`fed-${step.id}-${d}`)) : [];
   }
 
   chapterTitle(id: string): string {
@@ -144,7 +150,7 @@ class QuestManagerImpl {
   /** The clue text for the envelope she is looking for right now, if any. */
   currentClue(): string | null {
     const cur = this.currentStep();
-    if (cur && cur.ready && cur.step.code) {
+    if (cur && cur.ready && (cur.step.code || cur.step.task)) {
       if (cur.index === 0 && !this.has('talkedMarchello')) return null;
       return cur.step.clue;
     }
@@ -160,6 +166,8 @@ class QuestManagerImpl {
     if (playing) return `Step into the ${this.chapterTitle(playing.id)} portal.`;
     if (cur) {
       if (cur.index === 0) return "Check the REAL Marchello's collar, then enter the code at the clue stone on the patio.";
+      if (cur.ready && cur.step.task) return CONTENT.clueStone.glowing;
+      if (cur.ready && cur.step.hint) return cur.step.clue;
       if (cur.ready) return 'Read the new hint by the clue stone, find the envelope, then enter its code.';
     }
     if (!this.has('code3')) return 'Go through the gate south of the pool and down the steps.';

@@ -18,7 +18,7 @@ import { ThrowControl, facingVector, flyArc, landingSpot, throwDistance } from '
  *  - poop: now and then; clean it up. Sometimes a dog gets a dirty bottom: pick them up and wash them at the garage sink.
  */
 
-type Busy = 'play' | 'race' | 'fetch' | 'treat' | 'trick' | 'reunion' | 'poop' | 'carried' | 'pester';
+type Busy = 'play' | 'race' | 'fetch' | 'treat' | 'trick' | 'reunion' | 'poop' | 'carried' | 'pester' | 'nap';
 
 interface Toy {
   kind: 'ball' | 'toy-rope' | 'toy-duck';
@@ -75,6 +75,39 @@ export class YardDogs {
   private treatTick = 0;
   private handImg: Phaser.GameObjects.Image;
   private cleaned = 0;
+  /** Dogs napping in a fixed spot (e.g. piled on a lounger as a hint). */
+  private naps = new Map<DogNPC, { x: number; y: number }>();
+
+  /** Put a dog to sleep at a spot until endNaps(). */
+  nap(name: string, x: number, y: number): void {
+    const d = this.dog(name);
+    if (!d || this.naps.has(d)) return;
+    this.endPlayIfInvolves(d);
+    if (d.carried) return;
+    this.setBusy(d, 'nap');
+    d.command({ pose: 'lie' });
+    (d.body as Phaser.Physics.Arcade.Body).enable = false;
+    d.setPosition(x, y);
+    d.hop();
+    this.naps.set(d, { x, y });
+  }
+
+  endNaps(): void {
+    for (const d of this.naps.keys()) {
+      (d.body as Phaser.Physics.Arcade.Body).enable = true;
+      d.setPosition(d.x, d.y + 30);
+      this.free(d);
+      d.hop();
+    }
+    this.naps.clear();
+  }
+
+  napping(): number {
+    return this.naps.size;
+  }
+
+  /** Called whenever a dog gets a treat (the hunt can ask for specific dogs). */
+  onTreat: ((dogName: string) => void) | null = null;
   /** Who won the last fetch race (handy for testing). */
   lastWinner = '';
 
@@ -339,6 +372,7 @@ export class YardDogs {
       }
       d.hearts(4);
       this.say(d, '*crunch crunch*', 1500);
+      this.onTreat?.(d.dogName);
       Sfx.chime();
       this.busy.set(d, 'treat');
     };
@@ -383,7 +417,7 @@ export class YardDogs {
     for (const d of this.dogs) {
       const near = Math.hypot(d.x - p.x, d.y - p.y) < 160;
       const b = this.busy.get(d);
-      if (b === 'trick' || b === 'carried' || b === 'race' || b === 'fetch' || d.dirty) continue;
+      if (b === 'trick' || b === 'carried' || b === 'race' || b === 'fetch' || b === 'nap' || d.dirty) continue;
       if (!near && b !== 'treat') continue;
       if (b === 'play') this.endPlay();
       this.setBusy(d, 'treat');
@@ -701,6 +735,12 @@ export class YardDogs {
       if (this.hand?.kind === 'toy') Overlay.setHolding(this.hand.toy.kind, ' Hold E to throw · Q to put down');
       else Overlay.setHolding(null);
       for (const d of this.dogs) if (this.busy.get(d) === 'treat') this.free(d);
+    }
+
+    // nappers stay put
+    for (const [d, at] of this.naps) {
+      d.setPosition(at.x, at.y).setDepth(at.y + 40);
+      d.setVelocity(0, 0);
     }
 
     // a carried dog rides in her arms

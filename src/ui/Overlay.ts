@@ -409,7 +409,7 @@ class OverlayImpl {
     const hooks = this.shopHooks;
     const inYard = hooks?.inYard() ?? true;
     const cur = QuestManager.currentStep();
-    const sashaText = cur && cur.ready && cur.step.code ? cur.step.sashaHint : QuestManager.has('code2') && !QuestManager.has('code3') && QuestManager.has('halfwaySeen') ? CONTENT.finale.sashaHint : null;
+    const sashaText = cur && cur.ready && (cur.step.code || cur.step.task) ? cur.step.sashaHint : QuestManager.has('code2') && !QuestManager.has('code3') && QuestManager.has('halfwaySeen') ? CONTENT.finale.sashaHint : null;
     type Item = { id: string; name: string; cost: number; desc: string; ok: boolean };
     const items: Item[] = [
       { id: 'hint', name: S.hint.name, cost: S.hint.cost, desc: inYard ? 'Shows you what to do next.' : 'A tip (or a little help) for this game.', ok: true },
