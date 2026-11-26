@@ -98,6 +98,14 @@ export class BackyardScene extends Phaser.Scene {
 
   private async start(data: { title?: boolean; hasProgress?: boolean; from?: string }): Promise<void> {
     if (data.title) await showTitle(!!data.hasProgress);
+    const qr = QuestManager.applyPendingCode();
+    if (qr) {
+      Sfx.chime();
+      Overlay.confetti();
+      Overlay.toast(qr, 4500);
+      this.portals.refresh();
+      if (QuestManager.has('code2')) this.gate.setTexture('gate-open');
+    }
     Sfx.loop('day', 0.6);
     Sfx.music('day');
     if (!QuestManager.has('introSeen')) {

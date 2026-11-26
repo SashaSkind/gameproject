@@ -35,6 +35,13 @@ Anything marked `PLACEHOLDER` still needs real text.
 4. Down the steps in the dark; the dogs' eyes glow and they join one by one.
 5. Halfway: envelope 3, code 3. At the bottom: the fence, final message, go to the real fence.
 
+## Envelope cards
+
+Open `/print-envelopes.html` (locally: http://localhost:5173/print-envelopes.html) to print one card per envelope.
+The codes come from `content.ts`. Each card also has an optional QR code that opens the game with `?code=...`;
+the game applies it when the story reaches that step. Progress is saved per device, so the QR only helps
+if she plays on the phone she scans with.
+
 ## Bonus chapter
 
 **UCSC (move-in week)** unlocks after the finale: decorate her dorm room, answer the knock, and get the hiking boots.

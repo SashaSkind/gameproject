@@ -27,9 +27,48 @@ class QuestManagerImpl {
     return normalizeCode(typed) === normalizeCode(CONTENT.codes[id]);
   }
 
+  /**
+   * A code that arrived via a QR link (?code=...). Applies it to the step it belongs to,
+   * if the story has reached that step. Returns a message for the player, or null.
+   */
+  applyPendingCode(): string | null {
+    let pending: string | null = null;
+    try {
+      pending = sessionStorage.getItem('elsie-hunt-pending-code');
+    } catch {
+      return null;
+    }
+    if (!pending) return null;
+    const steps: Array<{ id: CodeId; ready: boolean }> = [
+      { id: 'code1', ready: true },
+      { id: 'code2', ready: this.has('pogonipDone') },
+      { id: 'code3', ready: this.has('code2') },
+    ];
+    const match = steps.find((s) => this.checkCode(s.id, pending!));
+    const clear = () => {
+      try {
+        sessionStorage.removeItem('elsie-hunt-pending-code');
+      } catch {
+        /* ignore */
+      }
+    };
+    if (!match) {
+      clear();
+      return null;
+    }
+    if (this.has(match.id)) {
+      clear();
+      return null;
+    }
+    if (!match.ready) return 'Hold on to that code. You will need it a bit later!';
+    clear();
+    this.set(match.id);
+    return match.id === 'code1' ? 'Code accepted! The Pogonip portal is open.' : match.id === 'code2' ? 'Code accepted! The gate by the pool is open.' : 'Code accepted! The way down is clear.';
+  }
+
   /** Short label of what to do next, used by the menu. */
   objective(): string {
-    if (!this.has('talkedMarchello')) return 'Talk to Marchello in the yard.';
+    if (!this.has('talkedMarchello') && !this.has('code1')) return 'Talk to Marchello in the yard.';
     if (!this.has('code1')) return 'Check the REAL Marchello\'s collar, then use the code at the glowing Pogonip portal.';
     if (!this.has('pogonipDone')) return 'Step into the Pogonip portal on the patio.';
     if (!this.has('code2')) return 'Solve the riddle, find envelope 2 in the real yard, then open the gate south of the pool.';

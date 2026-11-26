@@ -16,6 +16,18 @@ if (new URLSearchParams(location.search).has('reset')) {
   history.replaceState(null, '', location.pathname);
 }
 SaveManager.load();
+// A QR link from an envelope: ?code=XXXX. Remember it and apply it when the story is ready.
+{
+  const code = new URLSearchParams(location.search).get('code');
+  if (code) {
+    try {
+      sessionStorage.setItem('elsie-hunt-pending-code', code);
+    } catch {
+      /* ignore */
+    }
+    history.replaceState(null, '', location.pathname);
+  }
+}
 InputManager.init(ui);
 Overlay.init(ui);
 
