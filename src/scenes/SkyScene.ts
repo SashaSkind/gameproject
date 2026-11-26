@@ -4,6 +4,7 @@ import { STARS } from '../data/stars';
 import { altAz, bvToColor, galacticToEquatorial, julianDate, localSiderealDeg, moonPosition } from '../systems/astro';
 import { Overlay, type Line } from '../ui/Overlay';
 import { Sfx } from '../systems/Sfx';
+import { InputManager } from '../systems/InputManager';
 
 /**
  * Lying on the hay looking straight up. The sky is a zenith-centered stereographic projection
@@ -65,6 +66,13 @@ export class SkyScene extends Phaser.Scene {
     this.time.addEvent({ delay: 5000, loop: true, callback: () => this.updatePanel() });
     this.cameras.main.setBackgroundColor('#04060f');
 
+    Overlay.setObjective(null);
+    InputManager.touchSuppressed = true;
+    InputManager.setTouchVisible(false);
+    this.events.once('shutdown', () => {
+      InputManager.touchSuppressed = false;
+      InputManager.setTouchVisible(true);
+    });
     this.computeSky();
     this.render();
     this.buildPanel();
@@ -329,7 +337,7 @@ export class SkyScene extends Phaser.Scene {
 
   private buildPanel(): void {
     this.panel = document.createElement('div');
-    this.panel.className = 'sky-panel';
+    this.panel.className = 'sky-panel' + (window.innerWidth < 600 ? ' collapsed' : '');
     Overlay.root.appendChild(this.panel);
     this.updatePanel();
   }
@@ -342,10 +350,15 @@ export class SkyScene extends Phaser.Scene {
     // After a while (or lots of hints) offer to finish the rest, so nobody gets stuck.
     const stuck = this.hintsUsed >= 6 || this.time.now - this.startedAt > 4 * 60 * 1000;
     const solve = stuck && !this.finished ? '<button class="btn small secondary" data-solve>Draw the rest</button>' : '';
-    this.panel.innerHTML = `<h3>Connect the stars</h3><div class="sub">${this.done.size} of ${cs.length} constellations</div><ul>${items}</ul><div class="row"><button class="btn small secondary" data-hint>Hint</button>${solve}</div>`;
+    this.panel.innerHTML = `<button class="btn small secondary toggle" data-toggle>${this.panel.classList.contains('collapsed') ? 'Show' : 'Hide'}</button><h3>Connect the stars</h3><div class="sub">${this.done.size} of ${cs.length} constellations</div><ul>${items}</ul><div class="row"><button class="btn small secondary" data-hint>Hint</button>${solve}</div>`;
     this.panel.querySelector('[data-hint]')?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.hint();
+    });
+    this.panel.querySelector('[data-toggle]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.panel.classList.toggle('collapsed');
+      this.updatePanel();
     });
     this.panel.querySelector('[data-solve]')?.addEventListener('click', (e) => {
       e.stopPropagation();

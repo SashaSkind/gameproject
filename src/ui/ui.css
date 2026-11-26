@@ -170,7 +170,7 @@ html, body {
   max-width: min(640px, calc(100% - 180px));
 }
 @media (max-width: 600px) {
-  .toast { top: 110px; max-width: calc(100% - 32px); }
+  .toast { top: 124px; max-width: calc(100% - 32px); }
 }
 
 /* Interact hint */
@@ -350,7 +350,7 @@ html, body {
 .objective.pulse { animation: objpulse .9s ease-out; }
 @keyframes objpulse { 0% { transform: scale(1.08); background: #fff1c4; } 100% { transform: scale(1); } }
 @media (max-width: 600px) {
-  .objective { top: 12px; font-size: 13px; }
+  .objective { top: 58px; left: 12px; max-width: calc(100% - 24px); font-size: 13px; }
 }
 
 /* Confetti */
@@ -395,3 +395,11 @@ html, body {
 .title-dogs img:first-child { width: 56px; }
 @keyframes dogbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (max-width: 600px) { .title-dogs img { width: 58px; } .title-dogs img:first-child { width: 40px; } }
+
+.sky-panel .toggle { display: none; }
+@media (max-width: 600px) {
+  .sky-panel { top: 58px; left: 12px; right: 12px; width: auto; padding: 8px 12px; }
+  .sky-panel .toggle { display: inline-block; float: right; }
+  .sky-panel.collapsed ul, .sky-panel.collapsed .row { display: none; }
+  .sky-panel.collapsed .sub { margin-bottom: 0; }
+}

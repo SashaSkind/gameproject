@@ -11,6 +11,8 @@ class InputManagerImpl {
   enabled = true;
   touch = false;
   private touchEls: HTMLElement[] = [];
+  /** Scenes that use taps/clicks (the sky) hide the joystick. */
+  touchSuppressed = false;
 
   init(uiRoot: HTMLElement): void {
     window.addEventListener('keydown', (e) => {
@@ -69,7 +71,7 @@ class InputManagerImpl {
   }
 
   setTouchVisible(v: boolean): void {
-    this.touchEls.forEach((el) => el.classList.toggle('hidden', !v));
+    this.touchEls.forEach((el) => el.classList.toggle('hidden', !v || this.touchSuppressed));
   }
 
   private buildTouchControls(root: HTMLElement): void {
