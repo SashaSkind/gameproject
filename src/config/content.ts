@@ -30,7 +30,7 @@ export const CONTENT = {
     { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar.", sashaHint: "It's on the real Marchello's collar. Go find the dog!" },
     // After UCSC: Nola jumps on a sunbed and breaks it: "fix it" sends her to the workbench. The hint is on the
     // REAL workbench in the garage; the answer is the first date, 10 12 2023.
-    { id: 'pogonip', code: '10122023', clue: 'Nola jumped on a sunbed and broke it! It needs fixing...', sashaHint: 'Look at the REAL workbench in the garage. The answer is a date.',
+    { id: 'pogonip', code: '10122023', clue: 'Nola broke a sunbed...', sashaHint: 'Look at the REAL workbench in the garage. The answer is a date.',
       hint: { kind: 'broken' }, letterBoxes: true, boxGroups: [2, 2, 4] },
     // After Pogonip: the dogs carry all their toys into one little pile. The hint is in the REAL dog toy box;
     // the answer is TUNNEL FALLS (their first really big hike, in Oregon).
@@ -46,7 +46,7 @@ export const CONTENT = {
       task: { kind: 'treat', dogs: ['Marchello', 'Nola'], glow: 'treatBox' } },
     // After Boise: Marchello's sweater keeps getting dirty and needs washing. The note is under the REAL washing
     // machine; the answer is TARA (the river in Montenegro).
-    { id: 'montenegro', code: 'TARA', clue: "Marchello's sweater is all dirty. It needs a wash!", sashaHint: 'Look under the REAL washing machine.',
+    { id: 'montenegro', code: 'TARA', clue: "Marchello's sweater is all dirty...", sashaHint: 'Look under the REAL washing machine.',
       hint: { kind: 'sweater' }, letterBoxes: true },
     // After Montenegro: a note under the REAL sun lounger (the one closest to the house) says MANATEE.
     // The hint in the game: Marchello naps on that lounger, and more dogs pile on the longer she takes.
@@ -54,7 +54,7 @@ export const CONTENT = {
       hint: { kind: 'lounger' } },
     // After Florida: three dogs come back with dirty bottoms. Washing them all at the garage sink makes the sink glow:
     // the note is in the REAL sink, and the answer is PINES (Upper Pines, Yosemite).
-    { id: 'yosemite', code: 'PINES', clue: 'Uh oh... three dogs have dirty bottoms. To the garage sink!', sashaHint: 'Look in the REAL sink.',
+    { id: 'yosemite', code: 'PINES', clue: 'Uh oh... three dogs have dirty bottoms.', sashaHint: 'Look in the REAL sink.',
       hint: { kind: 'dirty', dogs: ['Sonny', 'June', 'Nola'] } },
     // After Yosemite: Elsie keeps dropping papers from her pockets. The note is in her REAL pockets; the answer is
     // CHRISTMAS TREE.
@@ -125,7 +125,7 @@ export const CONTENT = {
   /** What the other dogs hint at, depending on how far the story is. */
   dogHints: {
     start: '*The dog looks over at Marchello, then back at you.*',
-    needCode1: "*The dog trots off toward the REAL Marchello's collar...*",
+    needCode1: '*The dog looks over at Marchello and wags.*',
     goPortal: '*The dog stares at the glowing portal. It is open now!*',
     needCode: '*The dog sniffs at the clue stone on the patio. Did you find the envelope?*',
     goFinale: '*The dog noses the open gate. The steps go down toward the creek.*',
@@ -567,26 +567,26 @@ export const CONTENT = {
     title: 'The clue stone',
     prompt: 'Enter the code from the envelope you found.',
     notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
-    notACode: ['This one is not a code.', 'Something in the yard is glowing. Go look, here and in the REAL yard.'],
-    glowing: 'Something in the yard is glowing!',
+    notACode: ['The stone stays quiet.', 'Not everything here is a code.'],
+    glowing: 'Something in the yard is glowing...',
     sweaterLabel: "Take off Marchello's dirty sweater",
     sweaterCarry: "Marchello's sweater",
-    sweaterTaken: 'Got the dirty sweater. To the washing machine in the garage!',
+    sweaterTaken: 'Got the dirty sweater. It really needs a wash.',
     sweaterWash: 'Wash the sweater',
-    sweaterClean: 'Clean! While it spins... take a good look at the washing machine. The REAL one, too.',
+    sweaterClean: 'Clean! Marchello is very handsome again.',
     sweaterDirty: 'Marchello rolled in the dirt again. The sweater needs another wash!',
-    paperDrop: 'Oops, a little paper fell out of your pocket.',
+    paperDrop: 'Oops, something fell out of your pocket.',
     paperLabel: 'Pick up the paper',
-    paperRead: ['A little folded paper from your pocket.', 'Hmm... check your REAL pockets!'],
+    paperRead: ['A little folded paper. It must have fallen out of your pocket.'],
     gateAsks: 'The gate by the pool is asking for something...',
     gateNotHere: ['This one is not for the clue stone.', 'The gate by the pool asks for it itself.'],
     gateTitle: 'The garden gate',
     gatePrompt: 'The gate asks for a date: your anniversary.',
-    broken: ['Nola jumped on the sunbed and broke it.', 'Can you fix it? You will need tools...', 'The workbench in the garage has tools.'],
+    broken: ['Nola jumped on the sunbed and broke it.', 'It needs fixing...'],
     brokenLabel: 'Look at the broken sunbed',
-    brokenToast: 'Crash! Nola jumped on the sunbed and broke it. Fix it!',
-    workbench: ['The workbench: hammer, tape measure, toolbox.', 'Hmm... take a look at the REAL workbench too.'],
-    washed: (dog: string, left: number) => (left ? `${dog} is clean! ${left} more to go.` : 'All clean! Hmm... take a good look at the sink. The REAL one, too.'),
+    brokenToast: 'Crash! Nola jumped on the sunbed and broke it.',
+    workbench: ['The workbench: hammer, tape measure, toolbox.'],
+    washed: (dog: string, left: number) => (left ? `${dog} is clean! ${left} more to go.` : 'All clean!'),
     treatGiven: (dog: string, left: number) => (left ? `${dog} is happy! ${left} more fluffy friend to go.` : `${dog} is happy!`),
     allDone: ['The clue stone is quiet. Every code is in.'],
     newHint: 'A new hint appeared by the clue stone!',

@@ -187,7 +187,8 @@ export class BackyardScene extends Phaser.Scene {
     } else if (QuestManager.has('finished')) {
       Overlay.toast(CONTENT.finale.finalCall, 5000);
     } else if (data.title) {
-      Overlay.toast(QuestManager.objective(), 5000);
+      const o = QuestManager.objective();
+      if (o) Overlay.toast(o, 5000);
     }
     // a golden star for every chapter won
     for (const st of CONTENT.hunt) {
@@ -848,7 +849,7 @@ export class BackyardScene extends Phaser.Scene {
     }
     else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
     else at = { x: GATE_X, y: WALL_Y };
-    Overlay.toast(QuestManager.objective(), 4200);
+    Overlay.toast(QuestManager.objective() ?? 'Have a look over here...', 4200);
     if (!at) return true;
     this.ready = false;
     this.cameras.main.stopFollow();

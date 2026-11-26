@@ -1068,10 +1068,13 @@ class OverlayImpl {
       const card = el('div', 'card');
       const heading = el('h2', '', 'Paused');
       card.appendChild(heading);
-      const obj = el('p');
-      obj.innerHTML = '<b>Next:</b> ';
-      obj.appendChild(document.createTextNode(QuestManager.objective()));
-      card.appendChild(obj);
+      const next = QuestManager.objective();
+      if (next) {
+        const obj = el('p');
+        obj.innerHTML = '<b>Next:</b> ';
+        obj.appendChild(document.createTextNode(next));
+        card.appendChild(obj);
+      }
       const clue = QuestManager.currentClue();
       if (clue) {
         const details = el('details', 'clue');

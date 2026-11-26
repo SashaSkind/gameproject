@@ -167,25 +167,25 @@ class QuestManagerImpl {
     return null;
   }
 
-  /** Short label of what to do next (objective tracker and menu). */
-  objective(): string {
+  /**
+   * Short label of what to do next (objective tracker and menu), or null while she is working out a clue:
+   * the hunt's discovery moments stay a mystery.
+   */
+  objective(): string | null {
     const cur = this.currentStep();
     if (cur && cur.index === 0 && !this.has('talkedMarchello')) return 'Talk to Marchello in the yard.';
     const playing = this.playing();
     if (playing) return `Step into the ${this.chapterTitle(playing.id)} portal.`;
     if (cur) {
-      if (cur.index === 0) return "Check the REAL Marchello's collar, then enter the code at the clue stone on the patio.";
-      if (cur.ready && cur.step.task) return CONTENT.clueStone.glowing;
-      if (cur.ready && cur.step.hint?.kind === 'dirty' && this.dirtyLeft(cur.step).length === 0) return 'All clean. Take a good look at the sink... and the REAL one.';
-      if (cur.ready && cur.step.at === 'gate') return CONTENT.clueStone.gateAsks;
-      if (cur.ready && cur.step.hint?.kind === 'broken') return 'Nola broke a sunbed. Fix it! (Tools are in the garage.)';
-      if (cur.ready && cur.step.hint) return cur.step.clue;
-      if (cur.ready) return 'Read the new hint by the clue stone, find the envelope, then enter its code.';
+      // plain chores are fine to spell out; the clue itself is not
+      if (cur.ready && cur.step.hint?.kind === 'dirty' && this.dirtyLeft(cur.step).length) return 'Wash the dogs with dirty bottoms.';
+      return null;
     }
     if (!this.has('code3')) return 'Go through the gate south of the pool and down the steps.';
     if (!this.has('finished')) return 'Keep going down to the creek fence.';
     return 'Go to the REAL fence by the creek!';
   }
+
 }
 
 export const QuestManager = new QuestManagerImpl();
