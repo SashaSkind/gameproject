@@ -18,6 +18,7 @@ import { FloridaScene } from './scenes/FloridaScene';
 import { Overlay } from './ui/Overlay';
 import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
+import { Sfx } from './systems/Sfx';
 
 const ui = document.getElementById('ui')!;
 // Open the game with ?reset to wipe progress (handy for test runs).
@@ -66,6 +67,19 @@ Overlay.onQaSkip = () => {
       return;
     }
   }
+};
+
+// Hidden override: leave whatever chapter is running (and any mini-game on top of it) and go back to the yard.
+Overlay.onGoHome = () => {
+  const running = game.scene.getScenes(false).filter((s) => s.scene.isActive() || s.scene.isPaused());
+  if (running.length === 1 && running[0].scene.key === 'Backyard') return;
+  Overlay.clearBubbles();
+  Overlay.setObjective(null);
+  Overlay.setPrompt(null);
+  Overlay.setPower(null);
+  Sfx.stopAll();
+  running.forEach((s) => game.scene.stop(s.scene.key));
+  game.scene.start('Backyard', { from: 'stuck' });
 };
 
 // Handy for testing in the browser console.

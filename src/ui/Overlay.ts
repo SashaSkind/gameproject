@@ -26,6 +26,8 @@ class OverlayImpl {
   private toastTimer = 0;
   private bubbles = new Map<string, { el: HTMLElement; until: number }>();
   private menuOpen = false;
+  /** Set by Ctrl+Shift+K outside a code screen: the next menu opens with the hidden override row showing. */
+  private revealStuck = false;
   private bagBtn!: HTMLButtonElement;
   private powerEl!: HTMLElement;
   private holdEl!: HTMLElement;
@@ -34,6 +36,8 @@ class OverlayImpl {
   onReset: (() => void) | null = null;
   /** TEMP QA: called when the QA skip is used and nothing is on screen (the scene jumps ahead one task). */
   onQaSkip: (() => void) | null = null;
+  /** Hidden override: leave the current chapter and go back to the yard. */
+  onGoHome: (() => void) | null = null;
   /** Fast-forward for whatever is on screen, newest last. */
   private skippers: Array<() => void> = [];
 
@@ -118,6 +122,14 @@ class OverlayImpl {
         }
       });
     }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}` && !this.isOpen()) {
+        e.preventDefault();
+        this.revealStuck = true;
+        void this.menu();
+      }
+    });
 
     InputManager.onEscape(() => {
       if (!this.isOpen()) this.menu();
@@ -711,6 +723,94 @@ class OverlayImpl {
   }
 
   /**
+   * The final letter, delivered: a sealed envelope drops in; tap (or E) and the seal pops, the flap opens,
+   * the letter slides out and unfolds, and the lines appear one by one.
+   */
+  envelopeLetter(opts: { title: string; text: string; after?: string; button?: string; from?: string }): Promise<void> {
+    this.begin();
+    return new Promise((resolve) => {
+      const back = el('div', 'modal-backdrop env-backdrop');
+      const stage = el('div', 'env-stage');
+      const env = el('div', 'envelope');
+      const flap = el('div', 'env-flap');
+      const seal = el('div', 'env-seal', '♥');
+      const front = el('div', 'env-front');
+      const to = el('div', 'env-to', opts.from ?? `For ${CONTENT.playerName}`);
+      env.append(el('div', 'env-back'), front, flap, seal, to);
+      const hint = el('div', 'env-hint', InputManager.touch ? 'Tap to open' : 'Click or press E to open');
+      const paper = el('div', 'card letter env-paper');
+      paper.appendChild(el('h2', '', opts.title));
+      const body = el('div', 'letter-text');
+      opts.text.split('\n').forEach((line, i) => {
+        const span = el('div', 'letter-line', line || '\u00a0');
+        span.style.animationDelay = `${1.1 + i * 0.35}s`;
+        body.appendChild(span);
+      });
+      paper.appendChild(body);
+      if (opts.after) {
+        const a = el('p', 'letter-after', opts.after);
+        a.style.animationDelay = `${1.4 + opts.text.split('\n').length * 0.35}s`;
+        paper.appendChild(a);
+      }
+      const row = el('div', 'row');
+      const ok = el('button', 'btn', opts.button ?? 'OK');
+      row.appendChild(ok);
+      paper.appendChild(row);
+      stage.append(env, hint, paper);
+      back.appendChild(stage);
+      this.root.appendChild(back);
+
+      let stageN = 0;
+      const open = () => {
+        if (stageN !== 0) return;
+        stageN = 1;
+        hint.classList.add('gone');
+        seal.classList.add('pop');
+        Sfx.pop();
+        setTimeout(() => {
+          flap.classList.add('open');
+          Sfx.rustle(0, 0.25);
+        }, 280);
+        setTimeout(() => {
+          env.classList.add('down');
+          paper.classList.add('out');
+          Sfx.chime();
+        }, 1050);
+        setTimeout(() => {
+          stageN = 2;
+          ok.focus();
+        }, 1900);
+      };
+      const done = () => {
+        if (stageN === 0) {
+          open();
+          return;
+        }
+        if (stageN < 2) return;
+        window.removeEventListener('keydown', onKey);
+        unskip();
+        back.remove();
+        this.end();
+        resolve();
+      };
+      const unskip = this.pushSkip(() => {
+        stageN = 2;
+        done();
+      });
+      const onKey = (e: KeyboardEvent) => {
+        if (['KeyE', 'Enter', 'Space'].includes(e.code)) {
+          e.preventDefault();
+          if (stageN === 0) open();
+        }
+      };
+      env.addEventListener('click', open);
+      hint.addEventListener('click', open);
+      ok.addEventListener('click', done);
+      setTimeout(() => window.addEventListener('keydown', onKey), 400);
+    });
+  }
+
+  /**
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
@@ -828,10 +928,11 @@ class OverlayImpl {
     if (this.menuOpen) return;
     this.menuOpen = true;
     this.begin();
-    const choice = await new Promise<'resume' | 'reset'>((resolve) => {
+    const choice = await new Promise<'resume' | 'reset' | 'skip' | 'home'>((resolve) => {
       const back = el('div', 'modal-backdrop');
       const card = el('div', 'card');
-      card.appendChild(el('h2', '', 'Paused'));
+      const heading = el('h2', '', 'Paused');
+      card.appendChild(heading);
       const obj = el('p');
       obj.innerHTML = '<b>Next:</b> ';
       obj.appendChild(document.createTextNode(QuestManager.objective()));
@@ -870,6 +971,22 @@ class OverlayImpl {
         k.appendChild(document.createTextNode(inv.map((i) => names[i] ?? i).join(' · ')));
         card.appendChild(k);
       }
+      // Hidden override for when something goes wrong: tap "Paused" 5 times, or Ctrl+Shift+K.
+      const stuck = el('div', 'row stuck-row hidden');
+      const skipBtn = el('button', 'btn small', 'Skip ahead one step');
+      const homeBtn = el('button', 'btn small secondary', 'Back to the yard');
+      stuck.append(skipBtn, homeBtn);
+      card.appendChild(stuck);
+      const reveal = () => stuck.classList.remove('hidden');
+      if (this.revealStuck) reveal();
+      this.revealStuck = false;
+      let taps: number[] = [];
+      heading.addEventListener('pointerdown', () => {
+        const now = performance.now();
+        taps = taps.filter((t) => now - t < 1500);
+        taps.push(now);
+        if (taps.length >= 5) reveal();
+      });
       const row = el('div', 'row');
       const reset = el('button', 'btn secondary small', 'Restart game');
       const resume = el('button', 'btn', 'Resume');
@@ -879,8 +996,9 @@ class OverlayImpl {
       this.root.appendChild(back);
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'Escape') done('resume');
+        if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}`) reveal();
       };
-      const done = (v: 'resume' | 'reset') => {
+      const done = (v: 'resume' | 'reset' | 'skip' | 'home') => {
         window.removeEventListener('keydown', onKey);
         unskip();
         back.remove();
@@ -890,9 +1008,19 @@ class OverlayImpl {
       setTimeout(() => window.addEventListener('keydown', onKey), 50);
       resume.addEventListener('click', () => done('resume'));
       reset.addEventListener('click', () => done('reset'));
+      skipBtn.addEventListener('click', () => done('skip'));
+      homeBtn.addEventListener('click', () => done('home'));
     });
     this.end();
     this.menuOpen = false;
+    if (choice === 'skip') {
+      setTimeout(() => this.onQaSkip?.(), 120);
+      return;
+    }
+    if (choice === 'home') {
+      setTimeout(() => this.onGoHome?.(), 120);
+      return;
+    }
     if (choice === 'reset') {
       const sure = await this.confirm('Restart?', 'This erases all progress and starts from the very beginning.', 'Restart', 'Keep playing');
       if (sure) this.onReset?.();

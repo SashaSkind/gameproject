@@ -280,7 +280,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     this.dogs.forEach((h, i) => this.time.delayedCall(i * 300, () => h.dog.hearts(4)));
     this.cameras.main.setFollowOffset(0, -70);
     this.tweens.add({ targets: this.cameras.main, zoom: this.cameras.main.zoom * 1.25, duration: 1500, ease: 'Sine.easeInOut' });
-    await Overlay.letter({ title: CONTENT.finale.finalTitle, text: CONTENT.finale.finalMessage, after: CONTENT.finale.finalCall, button: 'Back to the yard' });
+    await Overlay.envelopeLetter({ title: CONTENT.finale.finalTitle, text: CONTENT.finale.finalMessage, after: CONTENT.finale.finalCall, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'finale' }, 1200);
   }
 

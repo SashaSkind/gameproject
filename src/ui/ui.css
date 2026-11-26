@@ -545,3 +545,60 @@ html, body, button, input, #ui * { font-variant-ligatures: none; font-feature-se
 .facetime .tile .pair img.dog { width: 34%; }
 .facetime .tile .pair .who { width: 30%; margin-bottom: 18%; }
 .facetime .tile .pair img.kid { width: 30%; }
+.stuck-row { margin-top: 6px; padding-top: 8px; border-top: 2px dashed rgba(43,33,24,.25); }
+
+/* The final letter: envelope -> seal pops -> flap opens -> letter slides out and unfolds -> lines appear */
+.env-backdrop { background: radial-gradient(ellipse at center, rgba(10,14,24,.35), rgba(10,14,24,.75)); }
+.env-stage { position: relative; width: min(560px, 100%); height: min(640px, 92vh); display: flex; align-items: center; justify-content: center; perspective: 900px; }
+.envelope {
+  position: absolute; width: 300px; height: 190px; cursor: pointer;
+  animation: env-drop .9s cubic-bezier(.2,1.4,.4,1) both, env-bob 2.4s ease-in-out .9s infinite;
+  transition: transform .8s ease-in, opacity .8s ease-in;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
+}
+.envelope.down { transform: translateY(260px) scale(.85); opacity: 0; animation: none; }
+.env-back { position: absolute; inset: 0; background: #e9d7b4; border: 3px solid #2b2118; border-radius: 8px; }
+.env-front {
+  position: absolute; inset: 0; border-radius: 8px;
+  background:
+    linear-gradient(to top right, #f6e8cc 49.5%, transparent 50%) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, #f1e0c0 49.5%, transparent 50%) right bottom / 50% 100% no-repeat;
+  border: 3px solid #2b2118; z-index: 2;
+}
+.env-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3;
+  background: #f3e3c3; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; transition: transform .7s ease-in-out, z-index 0s .35s;
+  border-top: 3px solid #2b2118;
+}
+.env-flap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.08)); }
+.env-flap.open { transform: rotateX(180deg); z-index: 0; }
+.env-seal {
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -30px 0 0 -22px; z-index: 4;
+  border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8705a, #b9492f 70%); color: #ffd6cc;
+  display: grid; place-items: center; font-size: 22px; border: 3px solid #7a2a1a; transition: transform .3s, opacity .3s;
+}
+.env-seal.pop { transform: scale(1.6) rotate(20deg); opacity: 0; }
+.env-to { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; text-align: center; font-family: 'Caveat', cursive; font-size: 28px; color: #5a3a2a; }
+.env-hint { position: absolute; bottom: 8%; color: #fff; font-weight: 700; text-shadow: 0 2px 0 #000; animation: fade .4s ease-out 1s both; cursor: pointer; }
+.env-hint.gone { display: none; }
+.env-paper {
+  position: absolute; width: min(520px, calc(100% - 20px)); max-height: 88vh; overflow: auto;
+  opacity: 0; transform: translateY(120px) scaleY(.12) scaleX(.55); transform-origin: center bottom; pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 32%, rgba(120,90,50,.18) 33%, transparent 34%);
+}
+.env-paper.out {
+  pointer-events: auto;
+  animation: paper-out 1.3s cubic-bezier(.3,1.2,.4,1) forwards;
+}
+.env-paper.out .letter-line, .env-paper.out .letter-after { animation: line-in .6s ease-out both; }
+.env-paper .letter-line, .env-paper .letter-after { opacity: 0; }
+@keyframes env-drop { from { transform: translateY(-120vh) rotate(-12deg); } to { transform: translateY(0) rotate(0); } }
+@keyframes env-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes paper-out {
+  0% { opacity: 1; transform: translateY(120px) scaleY(.12) scaleX(.55); }
+  45% { opacity: 1; transform: translateY(-30px) scaleY(.34) scaleX(.9); }
+  70% { transform: translateY(0) scaleY(.68) scaleX(1); background-size: 100% 100%; }
+  100% { opacity: 1; transform: translateY(0) scaleY(1) scaleX(1); background-image: none; }
+}
+@keyframes line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

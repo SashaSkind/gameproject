@@ -475,7 +475,7 @@ export const CONTENT = {
     bottom: 'The fence by the creek. The dogs all sit down and look at you.',
     /** PLACEHOLDER: he will write the final message himself. */
     finalTitle: 'You made it.',
-    finalMessage: 'PLACEHOLDER: final message goes here.',
+    finalMessage: 'PLACEHOLDER: the final letter goes here.\nEach new line in this text\nappears on the letter one after another.\n\nWrite it in src/config/content.ts (finale.finalMessage).',
     finalCall: 'Now go to the REAL fence by the creek.',
   },
 
