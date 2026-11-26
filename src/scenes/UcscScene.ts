@@ -53,7 +53,10 @@ export class UcscScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#2a2420');
     this.cameras.main.setBounds(0, 0, W, H);
     this.physics.world.setBounds(0, 0, W, H);
-    WorldManager.bindZoom(this, 330);
+    const fit = () => this.cameras.main.setZoom(Math.max(WorldManager.zoomFor(this, 330), this.scale.width / W));
+    fit();
+    this.scale.on('resize', fit);
+    this.events.once('shutdown', () => this.scale.off('resize', fit));
     this.solids = this.physics.add.staticGroup();
 
     this.drawRooms();

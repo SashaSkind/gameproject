@@ -196,6 +196,42 @@ class SfxImpl {
     vib.stop(t + 1.25);
   }
 
+  /** Thunder: a crack then a long rumble. */
+  thunder(): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuffer(3);
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(2400, t);
+    f.frequency.exponentialRampToValueAtTime(120, t + 2.5);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 2.8);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t);
+    src.stop(t + 3);
+  }
+
+  /** A paper-target hit. */
+  pop(): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuffer(0.12);
+    const f = c.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 900;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.4, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t);
+  }
+
   /** Two knocks on a door. */
   knock(): void {
     const c = this.ctx;

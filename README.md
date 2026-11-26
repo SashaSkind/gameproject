@@ -44,7 +44,7 @@ if she plays on the phone she scans with.
 
 ## Bonus chapters
 
-Both unlock after the finale. Set `bonus.ucsc` / `bonus.river` / `bonus.sugarbowl` / `bonus.yosemite` in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
+Both unlock after the finale. Set the matching `bonus.*` entry in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
 
 - **UCSC (move-in week):** decorate her dorm room, answer the knock, get the hiking boots.
 - **Sacramento River:** golden hour at the river house on Georgiana Slough. He jumps off the dock, then wake surfing
@@ -53,6 +53,9 @@ Both unlock after the finale. Set `bonus.ucsc` / `bonus.river` / `bonus.sugarbow
   so she stops and waits, Arkhip cruises along, and the tree run at the bottom gets a scream.
 - **Yosemite:** night at Upper Pines (bear counter: 1, technically), a ranger's bear warning and the whole campground
   shouting "hey bear", then the Half Dome cables: alternate hands, rest on the boards, don't look down.
+- **Boise:** Buster the French Bulldog narrates; a FaceTime with his brother where Buster "talks" (struck by
+  lightning, with a flash and thunder), a drive in the blue Kia Seltos, paper-target practice, burgers.
+  Buster's coat color is a guess: change `boise.busterCoat` if needed.
 
 ## If something goes wrong
 

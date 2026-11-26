@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { CONTENT } from '../config/content';
 
 /**
  * All sprites are drawn in code (original art, no external assets).
@@ -341,7 +342,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Outlines for characters and dogs
   for (const key of scene.textures.getTextureKeys()) {
-    if (/^(elsie|him|mom|dad|ruby|arkhip|ranger)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
+    if (/^(elsie|him|mom|dad|ruby|arkhip|ranger)-/.test(key) || /^(dog|buster)-/.test(key)) outline(scene, key);
   }
 
   // Soft light brush for the darkness mask
@@ -604,6 +605,60 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xc2643f).fillRect(3, 8, 8, 7);
     g.fillStyle(0xd9774f).fillRect(2, 7, 10, 2);
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
+  });
+
+  // Boise chapter: Buster the French Bulldog (coat color from the config)
+  const frenchie = (g: G, step: 0 | 1, sit: boolean) => {
+    const c = CONTENT.boise.busterCoat;
+    g.fillStyle(0x000000, 0.22).fillEllipse(15, 20, 22, 5);
+    if (!sit) {
+      g.fillStyle(c);
+      const a = step ? 1 : 0;
+      g.fillRect(8 - a, 13, 3.5, 6).fillRect(12 + a, 13, 3.5, 6).fillRect(18 - a, 13, 3.5, 6).fillRect(22 + a, 13, 3.5, 6);
+      g.fillStyle(c).fillEllipse(16, 11, 20, 11);
+    } else {
+      g.fillStyle(c).fillEllipse(14, 12, 15, 13).fillRect(18, 13, 3.5, 6).fillRect(21.5, 13, 3.5, 6);
+    }
+    g.fillStyle(0xf3e6d6).fillEllipse(21, 13, 6, 6);
+    // big square head, flat face
+    g.fillStyle(c).fillRoundedRect(19, 2, 11, 11, 4);
+    g.fillStyle(0x3a2a22).fillRoundedRect(25, 6, 5, 6, 2);
+    g.fillStyle(0x111111).fillCircle(28.5, 7, 1.2);
+    g.fillStyle(0x111111).fillCircle(23.5, 5.5, 1.1);
+    g.fillStyle(0xffffff, 0.8).fillCircle(23.9, 5.1, 0.35);
+    // bat ears
+    g.fillStyle(c).fillTriangle(19, 4, 21, -3 + 3, 24, 3).fillTriangle(22, 3, 25, -3 + 3, 27, 3);
+    g.fillStyle(0xe8a8a0).fillTriangle(20.2, 3.6, 21.4, 1, 23, 3.4);
+    // stubby tail
+    g.fillStyle(c).fillCircle(6.5, 8, 1.8);
+  };
+  gen(scene, 'buster-0', DW, DH, (g) => frenchie(g, 0, false));
+  gen(scene, 'buster-1', DW, DH, (g) => frenchie(g, 1, false));
+  gen(scene, 'buster-sit', DW, DH, (g) => frenchie(g, 0, true));
+  gen(scene, 'car-blue', 40, 66, (g) => {
+    g.fillStyle(0x000000, 0.22).fillRoundedRect(4, 6, 36, 60, 10);
+    g.fillStyle(0x2f5fb8).fillRoundedRect(2, 2, 34, 60, 10);
+    g.fillStyle(0x1f2f46).fillRoundedRect(6, 12, 26, 10, 3).fillRoundedRect(6, 42, 26, 8, 3);
+    g.fillStyle(0x3f73d0).fillRoundedRect(6, 23, 26, 18, 3);
+    g.fillStyle(0x222222).fillRect(4, 24, 2, 16).fillRect(32, 24, 2, 16);
+    g.fillStyle(0xfff4c2).fillRect(6, 3, 6, 3).fillRect(26, 3, 6, 3);
+  });
+  gen(scene, 'target', 34, 44, (g) => {
+    g.fillStyle(0x000000, 0.15).fillRect(3, 3, 32, 41);
+    g.fillStyle(0xf4f0e4).fillRect(0, 0, 32, 40);
+    g.lineStyle(2, 0x2b2118);
+    [13, 9, 5].forEach((r) => g.strokeCircle(16, 18, r));
+    g.fillStyle(0xd9534f).fillCircle(16, 18, 2.4);
+    g.fillStyle(0x8a6a4a).fillRect(14, 40, 4, 4);
+  });
+  gen(scene, 'couch', 70, 30, (g) => {
+    g.fillStyle(0x000000, 0.18).fillRoundedRect(3, 5, 70, 26, 6);
+    g.fillStyle(0x7a8fa8).fillRoundedRect(0, 0, 70, 26, 6);
+    g.fillStyle(0x8fa6c0).fillRoundedRect(6, 8, 28, 14, 4).fillRoundedRect(36, 8, 28, 14, 4);
+  });
+  gen(scene, 'phone', 8, 12, (g) => {
+    g.fillStyle(0x222222).fillRoundedRect(0, 0, 8, 12, 2);
+    g.fillStyle(0x8fd3ff).fillRect(1, 1.5, 6, 8.5);
   });
 
   // Yosemite chapter

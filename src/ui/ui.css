@@ -420,3 +420,18 @@ html, body {
 .bear-hud span { color: var(--accent-dark); }
 .btn.hey-bear { position: absolute; right: 20px; bottom: 140px; }
 @media (max-width: 600px) { .bear-hud { top: 110px; } }
+
+/* Boise: FaceTime prank */
+.facetime { width: min(520px, 100%); background: #111; color: #fff; border: 3px solid #000; border-radius: 26px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.facetime .ft-title { text-align: center; font: 700 16px 'Nunito', sans-serif; opacity: .7; margin-bottom: 8px; }
+.facetime .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.facetime .tile { position: relative; background: #2a2f3a; border-radius: 16px; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.facetime .tile .name { position: absolute; left: 10px; bottom: 8px; font-weight: 700; font-size: 14px; }
+.facetime .tile .who { width: 46%; aspect-ratio: 1; border-radius: 50%; background: #56607a; position: relative; }
+.facetime .tile .who::after { content: ''; position: absolute; left: 50%; top: 100%; width: 150%; height: 70%; transform: translateX(-50%); background: #56607a; border-radius: 50% 50% 0 0; }
+.facetime .tile img { width: 80%; image-rendering: pixelated; }
+.facetime .say { position: absolute; left: 8px; right: 8px; top: 8px; background: #fff; color: #2b2118; border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
+.facetime .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.facetime .choices .btn { text-align: left; font-size: 16px; }
+.flash { position: fixed; inset: 0; background: #fff; z-index: 60; pointer-events: none; animation: flash 1.2s ease-out forwards; }
+@keyframes flash { 0% { opacity: 1; } 10% { opacity: .2; } 18% { opacity: 1; } 100% { opacity: 0; } }
