@@ -21,6 +21,7 @@ export const CONTENT = {
    * `sashaHint` is a bigger hint she can buy for 2 stars in the star shop.
    * `task` replaces the code with something to do in the game (e.g. give treats to certain dogs).
    * `hint` replaces the hint note with something in the yard (dogs napping on a lounger, dogs racing across the bridge).
+   * `at: 'gate'` means the code goes in at the gate itself, not at the clue stone.
    * `letterBoxes` shows one box per letter on the code screen (so she knows how long the answer is);
    * `boxGroups` splits them, e.g. [2, 2, 4] for a date (with `boxSep`, default '/', between groups).
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
@@ -43,7 +44,10 @@ export const CONTENT = {
     // "Make fluffy friend happy": give a treat to March and Nola (the dogs who came to the river) to open Boise.
     { id: 'boise', code: '', clue: 'The treat box is glowing...', sashaHint: 'Look under the REAL treat box. Then do what the note says, here in the yard.',
       task: { kind: 'treat', dogs: ['Marchello', 'Nola'], glow: 'treatBox' } },
-    { id: 'montenegro', code: 'GOATS', clue: 'PLACEHOLDER CLUE 6: where envelope 6 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 6.' },
+    // After Boise: Marchello's sweater keeps getting dirty and needs washing. The note is under the REAL washing
+    // machine; the answer is TARA (the river in Montenegro).
+    { id: 'montenegro', code: 'TARA', clue: "Marchello's sweater is all dirty. It needs a wash!", sashaHint: 'Look under the REAL washing machine.',
+      hint: { kind: 'sweater' }, letterBoxes: true },
     // After Montenegro: a note under the REAL sun lounger (the one closest to the house) says MANATEE.
     // The hint in the game: Marchello naps on that lounger, and more dogs pile on the longer she takes.
     { id: 'florida', code: 'MANATEE', clue: 'Marchello found a comfy spot to nap...', sashaHint: 'Look under the REAL sun lounger, the one closest to the house.',
@@ -52,14 +56,21 @@ export const CONTENT = {
     // the note is in the REAL sink, and the answer is PINES (Upper Pines, Yosemite).
     { id: 'yosemite', code: 'PINES', clue: 'Uh oh... three dogs have dirty bottoms. To the garage sink!', sashaHint: 'Look in the REAL sink.',
       hint: { kind: 'dirty', dogs: ['Sonny', 'June', 'Nola'] } },
-    { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
-    { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty' | 'broken' | 'toys'; dogs?: string[] }; letterBoxes?: boolean; boxGroups?: number[]; boxSep?: string }>,
+    // After Yosemite: Elsie keeps dropping papers from her pockets. The note is in her REAL pockets; the answer is
+    // CHRISTMAS TREE.
+    { id: 'sugarbowl', code: 'CHRISTMASTREE', clue: 'Little papers keep falling out of your pockets...', sashaHint: 'Check your REAL pockets.',
+      hint: { kind: 'papers' }, letterBoxes: true, boxGroups: [9, 4], boxSep: ' ' },
+    // After Sugar Bowl: no envelope. The gate itself asks for their anniversary: 10 14.
+    { id: 'gate', code: '1014', clue: 'The gate asks for a date: your anniversary (month and day).', sashaHint: 'Your anniversary. Month, then day.',
+      at: 'gate', letterBoxes: true, boxGroups: [2, 2] },
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty' | 'broken' | 'toys' | 'sweater' | 'papers'; dogs?: string[] }; at?: 'gate'; letterBoxes?: boolean; boxGroups?: number[]; boxSep?: string }>,
 
-  /** The last envelope: halfway down the steps in the finale. */
+  /** Halfway down the steps in the finale: Marchello's question, "Who is the best boy in the world?" */
   codes: {
-    code3: 'CREEK',
+    code3: 'MARCH',
   },
+  /** Other answers that also count for code3. */
+  code3Also: ['MARCHELLO'],
 
   /**
    * Hidden skip if an envelope goes missing. On any code screen:
@@ -94,8 +105,6 @@ export const CONTENT = {
     first: [
       "*Marchello sits down and looks at you very seriously.*",
       "*He tilts his head toward... his own collar?*",
-      'Go check the REAL Marchello. Something is tied to his collar.',
-      'Enter the code inside at the clue stone on the patio.',
     ],
     afterCode1: ['*Marchello wags.* A portal is open. Go on!'],
     afterPogonip: ['*Marchello sniffs toward the clue stone.* Every chapter leaves a new hint...'],
@@ -560,6 +569,19 @@ export const CONTENT = {
     notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
     notACode: ['This one is not a code.', 'Something in the yard is glowing. Go look, here and in the REAL yard.'],
     glowing: 'Something in the yard is glowing!',
+    sweaterLabel: "Take off Marchello's dirty sweater",
+    sweaterCarry: "Marchello's sweater",
+    sweaterTaken: 'Got the dirty sweater. To the washing machine in the garage!',
+    sweaterWash: 'Wash the sweater',
+    sweaterClean: 'Clean! While it spins... take a good look at the washing machine. The REAL one, too.',
+    sweaterDirty: 'Marchello rolled in the dirt again. The sweater needs another wash!',
+    paperDrop: 'Oops, a little paper fell out of your pocket.',
+    paperLabel: 'Pick up the paper',
+    paperRead: ['A little folded paper from your pocket.', 'Hmm... check your REAL pockets!'],
+    gateAsks: 'The gate by the pool is asking for something...',
+    gateNotHere: ['This one is not for the clue stone.', 'The gate by the pool asks for it itself.'],
+    gateTitle: 'The garden gate',
+    gatePrompt: 'The gate asks for a date: your anniversary.',
     broken: ['Nola jumped on the sunbed and broke it.', 'Can you fix it? You will need tools...', 'The workbench in the garage has tools.'],
     brokenLabel: 'Look at the broken sunbed',
     brokenToast: 'Crash! Nola jumped on the sunbed and broke it. Fix it!',
@@ -574,8 +596,8 @@ export const CONTENT = {
     portalAppears: (title: string) => `The ${title} portal appeared!`,
   },
   code3Screen: {
-    title: 'Halfway down',
-    prompt: 'Enter the code from envelope 3 to keep going.',
+    title: 'Who is the best boy in the world?',
+    prompt: 'Answer Marchello to keep going.',
   },
 
   gate: {
@@ -655,13 +677,13 @@ export const CONTENT = {
     elsieThoughts: ['eyes again...', 'wait a second...', 'those eyes look familiar', 'hehe'],
     /** PLACEHOLDER: hint for the last envelope (halfway down the steps), hidden in the real yard. */
     halfway: {
-      title: 'Halfway down',
-      text: 'PLACEHOLDER HINT\n(where the last envelope is hidden)\nWrite it in src/config/content.ts',
+      title: 'Marchello has a question',
+      text: '*Marchello sits in the middle of the steps and looks up at you.*\nWho is the best boy in the world?',
     },
     bottom: 'The fence by the creek. The dogs all sit down and look at you.',
     /** PLACEHOLDER: he will write the final message himself. */
     /** Bigger hint for the halfway envelope (2 stars in the star shop). */
-    sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for the last envelope.',
+    sashaHint: 'He is right there on the steps, looking at you. (Hint: he wears a collar.)',
     finalTitle: 'You made it.',
     finalMessage: 'PLACEHOLDER: the final letter goes here.\nEach new line in this text\nappears on the letter one after another.\n\nWrite it in src/config/content.ts (finale.finalMessage).',
     finalCall: 'Now go to the REAL fence by the creek.',

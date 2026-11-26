@@ -94,6 +94,14 @@ export class BackyardScene extends Phaser.Scene {
   private treatGlow!: Phaser.GameObjects.Image;
   private sinkGlow!: Phaser.GameObjects.Image;
   private loungerR!: Phaser.GameObjects.Image;
+  /** Marchello's sweater (a hint for the REAL washing machine): dirty -> carried -> washed -> dirty again. */
+  private sweater!: Phaser.GameObjects.Image;
+  private sweaterState: 'dirty' | 'carried' | 'clean' = 'dirty';
+  private sweaterTimer = 0;
+  /** Little papers falling out of Elsie's pockets (a hint for her REAL pockets). */
+  private papers: Phaser.GameObjects.Image[] = [];
+  private paperTimer = 4000;
+  private paperToast = false;
   private napTimer = NAP_EVERY_MS;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
@@ -149,6 +157,8 @@ export class BackyardScene extends Phaser.Scene {
     this.interactables.push(...this.yardDogs.interactables());
     this.yardDogs.onTreat = (name) => this.treatForHunt(name);
     this.yardDogs.onWash = (name) => this.washForHunt(name);
+    this.sweater = this.add.image(0, 0, 'obj-sweater-dirty').setVisible(false);
+    this.papers = [];
     this.objects = new ObjectManager(this, 'Backyard', this.player, this.solids);
     this.interactables.push(...this.objects.interactables());
     this.addAmbientLife();
@@ -195,24 +205,31 @@ export class BackyardScene extends Phaser.Scene {
     // just won a chapter: the next hint is waiting by the clue stone
     const cur = QuestManager.currentStep();
     if (data.from && cur && cur.ready && cur.index > 0 && (cur.step.code || cur.step.task) && !QuestManager.has(`hintSeen-${cur.step.id}`)) {
-      const task = !!cur.step.task;
-      const lounger = cur.step.hint?.kind === 'lounger';
-      const bridge = cur.step.hint?.kind === 'bridge';
-      const dirty = cur.step.hint?.kind === 'dirty';
-      const toys = cur.step.hint?.kind === 'toys';
-      if (cur.step.hint?.kind === 'broken') {
-        QuestManager.set(`hintSeen-${cur.step.id}`);
-        this.time.delayedCall(900, () => void this.nolaBreaksIt(cur.step));
+      const kind = cur.step.task ? 'task' : cur.step.at === 'gate' ? 'gate' : cur.step.hint?.kind ?? 'note';
+      if (kind !== 'note') QuestManager.set(`hintSeen-${cur.step.id}`);
+      if (kind === 'broken') this.time.delayedCall(900, () => void this.nolaBreaksIt(cur.step));
+      else {
+        const m = this.dogs.find((d) => d.dogName === 'Marchello');
+        const at: { x: number; y: number } | null =
+          kind === 'task' ? TREAT_BOX
+          : kind === 'lounger' ? LOUNGER_L
+          : kind === 'bridge' ? BRIDGE_MID
+          : kind === 'dirty' ? GARAGE_SINK
+          : kind === 'toys' ? TOY_PILE
+          : kind === 'gate' ? { x: GATE_X, y: WALL_Y }
+          : kind === 'sweater' ? (m ? { x: m.x, y: m.y } : null)
+          : kind === 'papers' ? null
+          : HINT_NOTE;
+        const msg = kind === 'task' ? CONTENT.clueStone.glowing : kind === 'gate' ? CONTENT.clueStone.gateAsks : kind === 'note' ? CONTENT.clueStone.newHint : cur.step.clue;
+        this.time.delayedCall(900, () => {
+          Overlay.toast(msg, 4000);
+          if (!at) return;
+          this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
+          this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
+            if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+          }));
+        });
       }
-      if (task || lounger || bridge || dirty || toys) QuestManager.set(`hintSeen-${cur.step.id}`);
-      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : dirty ? GARAGE_SINK : toys ? TOY_PILE : HINT_NOTE;
-      if (cur.step.hint?.kind !== 'broken') this.time.delayedCall(900, () => {
-        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge || dirty || toys ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
-        this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
-        this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
-          if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-        }));
-      });
     }
     this.ready = true;
   }
@@ -224,7 +241,7 @@ export class BackyardScene extends Phaser.Scene {
     this.gate.setTexture(gateOpen ? 'yard-gate-open' : 'yard-gate');
     (this.gateBody.body as Phaser.Physics.Arcade.StaticBody).enable = !gateOpen;
     const cur = QuestManager.currentStep();
-    this.hintNote?.setVisible(!!cur && cur.ready && cur.index > 0 && !!cur.step.code && !cur.step.hint);
+    this.hintNote?.setVisible(!!cur && cur.ready && cur.index > 0 && !!cur.step.code && !cur.step.hint && !cur.step.at);
     if (this.yardDogs) {
       if (cur && cur.ready && cur.step.hint?.kind === 'lounger') {
         const n = Math.max(1, Math.min(NAP_DOGS.length, InventoryManager.count(`nap-${cur.step.id}`)));
@@ -327,6 +344,10 @@ export class BackyardScene extends Phaser.Scene {
     }
     if (!cur.ready) {
       await Overlay.dialogue(CONTENT.clueStone.notReady);
+      return;
+    }
+    if (cur.step.at === 'gate') {
+      await Overlay.dialogue(CONTENT.clueStone.gateNotHere);
       return;
     }
     if (cur.step.task || !cur.step.code) {
@@ -555,8 +576,72 @@ export class BackyardScene extends Phaser.Scene {
       x: GATE_X,
       y: WALL_Y - 6,
       radius: 28,
-      label: () => (QuestManager.has('code2') ? 'Go down the steps' : 'Look at the gate'),
+      label: () => {
+        if (QuestManager.has('code2')) return 'Go down the steps';
+        const c = QuestManager.currentStep();
+        return c && c.ready && c.step.at === 'gate' ? 'The gate is asking for something' : 'Look at the gate';
+      },
       action: () => this.useGate(),
+    });
+    const hintIs = (k: string) => {
+      const c = QuestManager.currentStep();
+      return !!c && c.ready && c.step.hint?.kind === k;
+    };
+    const marchello = () => this.dogs.find((d) => d.dogName === 'Marchello');
+    this.interactables.push({
+      get x() {
+        return marchello()?.x ?? -999;
+      },
+      get y() {
+        return marchello()?.y ?? -999;
+      },
+      radius: 34,
+      penalty: -10,
+      label: () => (hintIs('sweater') && this.sweaterState === 'dirty' ? CONTENT.clueStone.sweaterLabel : null),
+      action: () => {
+        this.sweaterState = 'carried';
+        Sfx.step(0.08);
+        Overlay.toast(CONTENT.clueStone.sweaterTaken, 3000);
+      },
+    });
+    this.interactables.push({
+      x: GARAGE.x + 18,
+      y: GARAGE.y + 34,
+      radius: 24,
+      penalty: -10,
+      label: () => (hintIs('sweater') && this.sweaterState === 'carried' ? CONTENT.clueStone.sweaterWash : null),
+      action: () => this.washSweater(),
+    });
+    const scene = this;
+    const nearestPaper = () => {
+      let best: Phaser.GameObjects.Image | null = null;
+      let bd = Infinity;
+      for (const p of scene.papers) {
+        const d = Math.hypot(p.x - scene.player.x, p.y - scene.player.y);
+        if (d < bd) {
+          bd = d;
+          best = p;
+        }
+      }
+      return best;
+    };
+    this.interactables.push({
+      get x() {
+        return nearestPaper()?.x ?? -999;
+      },
+      get y() {
+        return nearestPaper()?.y ?? -999;
+      },
+      radius: 20,
+      penalty: -6,
+      label: () => (this.papers.length ? CONTENT.clueStone.paperLabel : null),
+      action: () => {
+        const p = nearestPaper();
+        if (!p) return;
+        this.papers = this.papers.filter((x) => x !== p);
+        p.destroy();
+        return Overlay.dialogue(CONTENT.clueStone.paperRead);
+      },
     });
     const brokenNow = () => {
       const c = QuestManager.currentStep();
@@ -691,7 +776,48 @@ export class BackyardScene extends Phaser.Scene {
       WorldManager.go(this, 'CreekFinale', {}, 900);
       return;
     }
+    const cur = QuestManager.currentStep();
+    if (cur && cur.ready && cur.step.at === 'gate') {
+      const ok = await Overlay.codeEntry({
+        title: CONTENT.clueStone.gateTitle,
+        prompt: CONTENT.clueStone.gatePrompt,
+        clue: cur.step.clue,
+        check: (c) => QuestManager.checkHunt(cur.step, c),
+        letters: cur.step.letterBoxes ? cur.step.code.length : undefined,
+        groups: cur.step.boxGroups,
+        sep: cur.step.boxSep,
+      });
+      if (!ok) return;
+      QuestManager.openStep(cur.step);
+      Sfx.chime();
+      await this.showUnlock(cur.step);
+      await Overlay.dialogue(CONTENT.gate.open);
+      WorldManager.go(this, 'CreekFinale', {}, 900);
+      return;
+    }
     await Overlay.dialogue(CONTENT.gate.lockedEarly);
+  }
+
+  /** The sweater goes in the washing machine; it comes out clean (for a while). */
+  private async washSweater(): Promise<void> {
+    this.ready = false;
+    this.sweaterState = 'clean';
+    const wx = GARAGE.x + 18;
+    const wy = GARAGE.y + 20;
+    Sfx.loop('creek', 0.35);
+    for (let i = 0; i < 18; i++) {
+      this.time.delayedCall(i * 100, () => {
+        const b = this.add.image(wx + Phaser.Math.Between(-9, 9), wy + Phaser.Math.Between(-6, 6), 'obj-suds').setDepth(9600).setScale(Phaser.Math.FloatBetween(0.5, 1));
+        this.tweens.add({ targets: b, y: b.y - 12, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      });
+    }
+    this.cameras.main.shake(1600, 0.0015);
+    await new Promise((r) => this.time.delayedCall(1900, r));
+    Sfx.stopLoop('creek');
+    Sfx.chime();
+    Overlay.toast(CONTENT.clueStone.sweaterClean, 5000);
+    this.sweaterTimer = 60000;
+    this.ready = true;
   }
 
   /** Star shop: "a hint for this game" in the yard shows what to do next (the camera goes to look). */
@@ -710,6 +836,11 @@ export class BackyardScene extends Phaser.Scene {
     else if (cur && cur.ready && cur.step.hint?.kind === 'bridge') at = BRIDGE_MID;
     else if (cur && cur.ready && cur.step.hint?.kind === 'broken') at = { x: GARAGE.x + 56, y: GARAGE.y + 22 };
     else if (cur && cur.ready && cur.step.hint?.kind === 'toys') at = TOY_PILE;
+    else if (cur && cur.ready && cur.step.hint?.kind === 'sweater') {
+      const m = this.dogs.find((d) => d.dogName === 'Marchello');
+      at = this.sweaterState === 'carried' || !m ? { x: GARAGE.x + 18, y: GARAGE.y + 34 } : { x: m.x, y: m.y };
+    } else if (cur && cur.ready && cur.step.hint?.kind === 'papers') at = this.papers[0] ? { x: this.papers[0].x, y: this.papers[0].y } : null;
+    else if (cur && cur.ready && cur.step.at === 'gate') at = { x: GATE_X, y: WALL_Y };
     else if (cur && cur.ready && cur.step.hint?.kind === 'dirty') {
       const left = QuestManager.dirtyLeft(cur.step);
       const d = left.length ? this.dogs.find((x) => x.dogName === left[0]) : null;
@@ -821,6 +952,43 @@ export class BackyardScene extends Phaser.Scene {
     this.updateBirds();
     this.objects.update(dt);
     this.yardDogs.update(dt);
+
+    // Marchello's sweater: on him (dirty or clean), or in her hands on the way to the washing machine
+    const sw = QuestManager.currentStep();
+    const sweaterOn = !!sw && sw.ready && sw.step.hint?.kind === 'sweater';
+    const mm = this.dogs.find((d) => d.dogName === 'Marchello');
+    if (sweaterOn && mm) {
+      if (this.sweaterState === 'clean') {
+        this.sweaterTimer -= dt;
+        if (this.sweaterTimer <= 0 && this.ready && !Overlay.isOpen()) {
+          this.sweaterState = 'dirty';
+          Overlay.toast(CONTENT.clueStone.sweaterDirty, 3500);
+        }
+      }
+      if (this.sweaterState === 'carried') this.sweater.setTexture('obj-sweater-dirty').setPosition(this.player.x + 9, this.player.y - 14).setDepth(this.player.y + 2).setFlipX(false);
+      else this.sweater.setTexture(this.sweaterState === 'clean' ? 'obj-sweater' : 'obj-sweater-dirty').setPosition(mm.x + (mm.flipX ? 2 : -2), mm.y - 9).setDepth(mm.depth + 1).setFlipX(mm.flipX);
+      this.sweater.setVisible(true);
+    } else this.sweater.setVisible(false);
+
+    // papers fall out of her pockets as she walks
+    if (sw && sw.ready && sw.step.hint?.kind === 'papers' && this.ready && !Overlay.isOpen()) {
+      if (this.player.moving) this.paperTimer -= dt;
+      if (this.paperTimer <= 0) {
+        this.paperTimer = 7000;
+        if (this.papers.length < 6) {
+          const p = this.add.image(this.player.x - 6, this.player.y - 12, 'yard-hint-note').setScale(0.7).setDepth(this.player.y - 1).setAngle(Phaser.Math.Between(-30, 30));
+          this.tweens.add({ targets: p, y: this.player.y + 2, angle: p.angle + Phaser.Math.Between(-90, 90), duration: 600, ease: 'Bounce.easeOut' });
+          this.papers.push(p);
+          if (!this.paperToast) {
+            this.paperToast = true;
+            Overlay.toast(CONTENT.clueStone.paperDrop, 3000);
+          }
+        }
+      }
+    } else if (this.papers.length && !(sw && sw.ready && sw.step.hint?.kind === 'papers')) {
+      this.papers.forEach((p) => p.destroy());
+      this.papers = [];
+    }
 
     // the lounger hint: one more dog piles on every so often
     const hc = QuestManager.currentStep();

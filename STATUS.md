@@ -78,17 +78,17 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 
 | What | Where (key) | Now |
 | --- | --- | --- |
-| 1. Envelope on Marchello's collar → opens **UCSC** | `hunt[0]` | `WOOF` (placeholder code) |
-| 2. **Done:** after UCSC, Nola jumps on a sunbed and breaks it ("Fix it!" → the workbench). Hint on the REAL workbench; answer `10/12/2023` in date boxes → opens **Pogonip** | `hunt[1]` | `10122023` |
-| 3. **Done:** after Pogonip, the dogs pile all their toys in one spot. Hint in the REAL dog toy box; answer `TUNNEL FALLS` (letter boxes) → opens **Oregon** | `hunt[2]` | `TUNNELFALLS` |
-| 4. **Done:** after Oregon, Sonny and June race across the bridge. Note on the REAL pool bridge; answer `ATV` (3 letter boxes) → opens **Sacramento River** | `hunt[3]` | `ATV` |
-| 5. **Done:** after the River, the treat box glows. Note under the REAL treat box ("Make fluffy friend happy") → give treats to March and Nola → opens **Boise** | `hunt[4]` | (no code) |
-| 6. Clue and code after Boise → opens **Montenegro** | `hunt[5]` | placeholder, `GOATS` |
-| 7. **Done:** after Montenegro, Marchello naps on the lounger closest to the house (more dogs pile on every 40 s). Note under the REAL sun lounger; answer `MANATEE` → opens **Florida** | `hunt[6]` | `MANATEE` |
-| 8. **Done:** after Florida, Sonny, June and Nola come back with dirty bottoms; wash them at the garage sink and the sink glows. Note in the REAL sink; answer `PINES` → opens **Yosemite** | `hunt[7]` | `PINES` |
-| 9. Clue and code after Yosemite → opens **Sugar Bowl** | `hunt[8]` | placeholder, `POWDER` |
-| 10. Clue and code after Sugar Bowl → opens the **gate** down to the creek | `hunt[9]` | placeholder, `GATE` |
-| Halfway-down hint and the last code | `finale.halfway.text`, `codes.code3` | placeholder, `CREEK` |
+| 1. Envelope on the real Marchello's collar (he sits and tilts his head toward his collar) → opens **UCSC** | `hunt[0]` | `WOOF` |
+| 2. After UCSC, Nola jumps on a sunbed and breaks it ("Fix it!" → the workbench). Hint on the REAL workbench; answer `10/12/2023` in date boxes → opens **Pogonip** | `hunt[1]` | `10122023` |
+| 3. After Pogonip, the dogs pile all their toys in one spot. Hint in the REAL dog toy box; answer `TUNNEL FALLS` → opens **Oregon** | `hunt[2]` | `TUNNELFALLS` |
+| 4. After Oregon, Sonny and June race across the bridge. Note on the REAL pool bridge; answer `ATV` → opens **Sacramento River** | `hunt[3]` | `ATV` |
+| 5. After the River, the treat box glows. Note under the REAL treat box ("Make fluffy friend happy") → give treats to March and Nola → opens **Boise** | `hunt[4]` | (no code) |
+| 6. After Boise, Marchello's sweater is dirty: take it off, wash it in the garage washing machine (it gets dirty again every minute). Note under the REAL washing machine; answer `TARA` → opens **Montenegro** | `hunt[5]` | `TARA` |
+| 7. After Montenegro, Marchello naps on the lounger closest to the house (more dogs pile on every 40 s). Note under the REAL sun lounger; answer `MANATEE` → opens **Florida** | `hunt[6]` | `MANATEE` |
+| 8. After Florida, Sonny, June and Nola come back with dirty bottoms; wash them at the garage sink and the sink glows. Note in the REAL sink; answer `PINES` → opens **Yosemite** | `hunt[7]` | `PINES` |
+| 9. After Yosemite, little papers keep falling out of Elsie's pockets. Note in her REAL pockets; answer `CHRISTMAS TREE` → opens **Sugar Bowl** | `hunt[8]` | `CHRISTMASTREE` |
+| 10. After Sugar Bowl, the gate itself asks for the anniversary (no note) → opens the gate down to the creek | `hunt[9]` | `1014` |
+| 11. Halfway down the steps, Marchello asks "Who is the best boy in the world?" (no note) | `codes.code3` | `MARCH` (MARCHELLO also works) |
 | The final letter (each new line appears one after another) | `finale.finalMessage` (title: `finale.finalTitle`) | placeholder |
 | "A hint from Sasha" for each envelope (bought for 2 stars in the star shop) | `hunt[1..9].sashaHint`, `finale.sashaHint` | placeholders (envelope 1's is filled) |
 

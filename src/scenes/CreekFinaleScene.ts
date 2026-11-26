@@ -220,16 +220,17 @@ export class CreekFinaleScene extends Phaser.Scene {
     this.halfwayAsked = true;
     QuestManager.set('halfwaySeen');
     this.player.setVelocity(0, 0);
-    await Overlay.card({ title: CONTENT.finale.halfway.title, riddle: CONTENT.finale.halfway.text, button: 'I found it', night: true });
+    await Overlay.card({ title: CONTENT.finale.halfway.title, riddle: CONTENT.finale.halfway.text, button: 'Answer him', night: true });
     const ok = await Overlay.codeEntry({
       title: CONTENT.code3Screen.title,
       prompt: CONTENT.code3Screen.prompt,
       clue: CONTENT.finale.halfway.text,
       check: (c) => QuestManager.checkCode('code3', c),
       night: true,
+      placeholder: 'HIS NAME',
     });
     if (!ok) {
-      Overlay.toast('Find envelope 3 in the real yard, then press E at the branch.', 4000);
+      Overlay.toast('Marchello is still waiting for an answer. Press E at the branch to answer him.', 4000);
       return;
     }
     QuestManager.set('code3');

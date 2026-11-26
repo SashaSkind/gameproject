@@ -48,3 +48,17 @@ c.rect(5, 12, 5, 13, '#f0a030'); c.rect(10, 12, 10, 13, '#f0a030')        # legs
 c.outline()
 c.im.save(os.path.join(OBJ, 'toy-chicken.png'))
 print('chicken ok')
+
+# Marchello's sweater (worn over his back), clean and dirty
+for name, base, hi in (('sweater', '#d8403a', '#f06a5a'), ('sweater-dirty', '#9a5a40', '#b0704e')):
+    w = Pix(16, 10)
+    w.rect(1, 1, 14, 8, base); w.rect(2, 1, 13, 2, hi)
+    for x in range(2, 14, 3):
+        w.px(x, 4, '#ffffff' if name == 'sweater' else '#d8c8b0'); w.px(x + 1, 5, '#ffffff' if name == 'sweater' else '#d8c8b0')
+    w.rect(0, 2, 1, 7, base); w.rect(14, 2, 15, 7, base)
+    if name != 'sweater':
+        for (x, y, r) in ((4, 6, 1.6), (10, 3, 1.8), (12, 7, 1.2), (7, 2, 1.1)):
+            w.disc(x, y, r, '#5a3a22')
+    w.outline()
+    w.im.save(os.path.join(OBJ, name + '.png'))
+print('sweater ok')

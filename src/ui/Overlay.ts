@@ -910,7 +910,7 @@ class OverlayImpl {
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
-  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number; groups?: number[]; sep?: string }): Promise<boolean> {
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number; groups?: number[]; sep?: string; placeholder?: string }): Promise<boolean> {
     this.begin();
     return new Promise((resolve) => {
       const back = el('div', 'modal-backdrop');
@@ -930,7 +930,7 @@ class OverlayImpl {
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.setAttribute('autocapitalize', 'characters');
-      input.placeholder = 'CODE';
+      input.placeholder = opts.placeholder ?? 'CODE';
       const err = el('div', 'error');
       const row = el('div', 'row');
       const cancel = el('button', 'btn secondary', 'Back');
@@ -1005,7 +1005,7 @@ class OverlayImpl {
           card.style.borderColor = 'var(--ok)';
           setTimeout(() => finish(true), 500);
         } else {
-          err.textContent = input.value.trim() ? "Hmm, that's not it. Try again!" : 'Type the code from the envelope.';
+          err.textContent = input.value.trim() ? "Hmm, that's not it. Try again!" : opts.placeholder ? 'Type your answer.' : 'Type the code from the envelope.';
           card.classList.remove('shake');
           void card.offsetWidth;
           card.classList.add('shake');
