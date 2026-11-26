@@ -130,17 +130,26 @@ export class SkyScene extends Phaser.Scene {
     const w = this.scale.width;
     const h = this.scale.height;
 
-    // faint glow toward the horizon
-    const bg = this.add.graphics().setDepth(0);
+    // smooth glow toward the horizon
+    if (!this.textures.exists('skyglow')) {
+      const tex = this.textures.createCanvas('skyglow', 512, 512)!;
+      const ctx = tex.getContext();
+      const grd = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+      grd.addColorStop(0, '#04060f');
+      grd.addColorStop(0.6, '#070b1e');
+      grd.addColorStop(0.92, '#0f1838');
+      grd.addColorStop(1, '#141f45');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, 512, 512);
+      tex.refresh();
+    }
+    const bg = this.add.image(w / 2, h / 2, 'skyglow').setDisplaySize(this.horizonR * 2.1, this.horizonR * 2.1).setDepth(0);
     this.extras.push(bg);
-    bg.fillStyle(0x0a1230, 1).fillCircle(w / 2, h / 2, this.horizonR * 1.05);
-    bg.fillStyle(0x070c22, 1).fillCircle(w / 2, h / 2, this.horizonR * 0.75);
-    bg.fillStyle(0x050817, 1).fillCircle(w / 2, h / 2, this.horizonR * 0.45);
 
     for (const s of this.stars) {
-      const size = Phaser.Math.Clamp(0.95 - s.mag * 0.14, 0.18, 1.2);
+      const size = Phaser.Math.Clamp(1.15 - s.mag * 0.2, 0.14, 1.4) * (this.targetHips.has(s.hip) ? 1.15 : 1);
       const img = this.add.image(s.x, s.y, 'star').setScale(size).setTint(s.color).setDepth(2);
-      img.setAlpha(Phaser.Math.Clamp(1.1 - s.mag * 0.13, 0.35, 1));
+      img.setAlpha(Phaser.Math.Clamp(1.15 - s.mag * 0.17, 0.22, 1));
       s.img = img;
       if (s.mag < 2.5 && Math.random() < 0.7) {
         this.tweens.add({ targets: img, alpha: img.alpha * 0.6, duration: Phaser.Math.Between(600, 1600), yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 1500) });

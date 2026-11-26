@@ -11,6 +11,7 @@ import { InventoryManager } from '../systems/InventoryManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { TreeFader } from '../systems/TreeFader';
 
 /**
  * Level 1: the Pogonip night walk.
@@ -83,11 +84,14 @@ export class PogonipScene extends Phaser.Scene {
   private ready = false;
   private meadowShown = false;
 
+  private fader = new TreeFader();
+
   constructor() {
     super('Pogonip');
   }
 
   create(): void {
+    this.fader = new TreeFader();
     this.phase = 'there';
     this.reached = -1;
     this.ready = false;
@@ -216,7 +220,7 @@ export class PogonipScene extends Phaser.Scene {
         const deep = tx > 600;
         if (!deep && rnd.frac() < 0.35) continue;
         const key = rnd.frac() < (deep ? 0.6 : 0.3) ? 'pine-night' : 'oak-night';
-        this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.8, 1.1));
+        this.fader.add(this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.8, 1.1)));
       }
     }
   }
@@ -326,7 +330,7 @@ export class PogonipScene extends Phaser.Scene {
     Sfx.loop('night', 0.6);
     this.phase = 'back';
     this.player.setPosition(HAY.x - 40, HAY.y + 16);
-    this.him.setPosition(HAY.x - 58, HAY.y + 18);
+    this.him.warp(HAY.x - 58, HAY.y + 18);
     this.backEyes = new EyeField(this, this.eyePositions(2, 12, 36, 2));
     this.thoughtTimer = 2500;
     Overlay.toast('Time to head back to the dorms...', 3500);
@@ -360,6 +364,7 @@ export class PogonipScene extends Phaser.Scene {
     const move = this.ready && !Overlay.isOpen() ? InputManager.move() : { x: 0, y: 0 };
     this.player.drive(move, dt);
     this.clampPlayer();
+    this.fader.update([this.player, this.him]);
     this.him.follow(this.player, dt);
 
     this.idleSec = this.player.moving ? 0 : this.idleSec + dt / 1000;

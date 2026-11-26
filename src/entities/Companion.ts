@@ -16,6 +16,12 @@ export class Companion extends Walker {
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
   }
 
+  /** Teleport (e.g. after a cutscene) and forget the old trail. */
+  warp(x: number, y: number): void {
+    this.setPosition(x, y);
+    this.trail = [];
+  }
+
   follow(target: Phaser.GameObjects.Components.Transform, dtMs: number): void {
     const last = this.trail[this.trail.length - 1];
     if (!last || Phaser.Math.Distance.Between(last.x, last.y, target.x, target.y) > 3) {

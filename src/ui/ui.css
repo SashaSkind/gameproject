@@ -165,10 +165,12 @@ html, body {
   font-size: 16px;
   pointer-events: none;
   animation: fade .2s ease-out;
-  white-space: nowrap;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  width: max-content;
+  max-width: min(640px, calc(100% - 180px));
+}
+@media (max-width: 600px) {
+  .toast { top: 64px; max-width: calc(100% - 32px); }
 }
 
 /* Interact hint */

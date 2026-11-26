@@ -10,6 +10,7 @@ import { QuestManager } from '../systems/QuestManager';
 import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
+import { TreeFader } from '../systems/TreeFader';
 
 /**
  * Finale: down the steps south of the pool to the fence by Moraga Creek.
@@ -43,12 +44,24 @@ interface HiddenDog {
   slot: number;
 }
 
-const DOG_SPOTS: Array<[DogName, number, number]> = [
-  ['June', 430, 250],
-  ['Sonny', 150, 400],
-  ['Nola', 500, 520],
-  ['Marchello', 180, 700],
+/** Each dog hides in the trees just off the steps: [name, path segment, position along it, side]. */
+const DOG_SPOTS: Array<[DogName, number, number, number]> = [
+  ['June', 1, 0.55, 1],
+  ['Sonny', 2, 0.45, -1],
+  ['Nola', 3, 0.5, 1],
+  ['Marchello', 6, 0.5, -1],
 ];
+const DOG_OFFSET = 46;
+const FIND_RADIUS = 66;
+
+function dogSpot(seg: number, t: number, side: number): { x: number; y: number } {
+  const [ax, ay] = PATH[seg];
+  const [bx, by] = PATH[seg + 1];
+  const len = Math.hypot(bx - ax, by - ay);
+  const nx = (-(by - ay) / len) * side;
+  const ny = ((bx - ax) / len) * side;
+  return { x: ax + (bx - ax) * t + nx * DOG_OFFSET, y: ay + (by - ay) * t + ny * DOG_OFFSET };
+}
 const FOLLOW_SLOTS = [
   new Phaser.Math.Vector2(-16, -14),
   new Phaser.Math.Vector2(16, -16),
@@ -87,11 +100,14 @@ export class CreekFinaleScene extends Phaser.Scene {
   private creekOn = false;
   private sparkle!: Phaser.GameObjects.Image;
 
+  private fader = new TreeFader();
+
   constructor() {
     super('CreekFinale');
   }
 
   create(): void {
+    this.fader = new TreeFader();
     this.dogs = [];
     this.joined = 0;
     this.ready = false;
@@ -110,7 +126,8 @@ export class CreekFinaleScene extends Phaser.Scene {
     this.player.facing = 'down';
     this.dark = new DarkOverlay(this);
 
-    for (const [name, x, y] of DOG_SPOTS) {
+    for (const [name, seg, t, side] of DOG_SPOTS) {
+      const { x, y } = dogSpot(seg, t, side);
       const dog = new DogNPC(this, x, y, name, new Phaser.Geom.Rectangle(x - 4, y - 4, 8, 8));
       dog.sitStay();
       dog.faceToward(320);
@@ -201,7 +218,7 @@ export class CreekFinaleScene extends Phaser.Scene {
         if (Math.hypot((tx - BOTTOM.x) / 1.6, ty - BOTTOM.y) < 60) continue;
         if (ty < 110 && Math.abs(tx - 320) < 60) continue;
         const key = rnd.frac() < 0.5 ? 'pine-night' : 'oak-night';
-        this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.75, 1));
+        this.fader.add(this.add.image(tx, ty, key).setOrigin(0.5, 0.95).setDepth(ty).setScale(rnd.realInRange(0.75, 1)));
       }
     }
   }
@@ -298,6 +315,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     const move = this.ready && !Overlay.isOpen() ? InputManager.move() : { x: 0, y: 0 };
     this.player.drive(move, dt);
     this.clampPlayer();
+    this.fader.update([this.player]);
 
     // light: grows with every dog that joins; the top of the steps is still in daylight
     let target = 44 + this.joined * 9;
@@ -320,7 +338,7 @@ export class CreekFinaleScene extends Phaser.Scene {
       h.eyes.setWantAlpha(d < this.lightR * 0.8 ? 0 : d < 320 ? 1 : 0);
       h.eyes.tick(dt);
       if (h.eyes.alpha > 0.4) seen++;
-      if (!h.found && this.ready && d < 62) this.findDog(h);
+      if (!h.found && this.ready && d < FIND_RADIUS) this.findDog(h);
     }
 
     this.sparkle.setVisible(this.ended || this.player.y > 980);

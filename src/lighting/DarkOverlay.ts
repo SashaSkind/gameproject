@@ -13,7 +13,6 @@ export interface Light {
 export class DarkOverlay {
   private rt: Phaser.GameObjects.RenderTexture;
   private brush: Phaser.GameObjects.Image;
-  private warm: Phaser.GameObjects.Image;
   alpha = 1;
   color = 0x03050b;
 
@@ -22,7 +21,6 @@ export class DarkOverlay {
     this.rt = scene.add.renderTexture(0, 0, Math.ceil(cam.width / cam.zoom) + 4, Math.ceil(cam.height / cam.zoom) + 4);
     this.rt.setOrigin(0.5).setScrollFactor(0).setDepth(depth);
     this.brush = scene.make.image({ key: 'light', add: false });
-    this.warm = scene.add.image(0, 0, 'warm').setDepth(depth - 1).setBlendMode(Phaser.BlendModes.ADD);
     this.layout();
     scene.scale.on('resize', this.layout, this);
     scene.events.once('shutdown', () => scene.scale.off('resize', this.layout, this));
@@ -38,7 +36,6 @@ export class DarkOverlay {
 
   setVisible(v: boolean): void {
     this.rt.setVisible(v);
-    this.warm.setVisible(v);
   }
 
   update(lights: Light[]): void {
@@ -53,15 +50,10 @@ export class DarkOverlay {
       this.brush.setScale((l.r * 2) / 256);
       this.rt.erase(this.brush, l.x - ox, l.y - oy);
     }
-    const main = lights[0];
-    if (main) {
-      this.warm.setPosition(main.x, main.y).setScale((main.r * 2.2) / 256);
-    }
   }
 
   destroy(): void {
     this.rt.destroy();
     this.brush.destroy();
-    this.warm.destroy();
   }
 }
