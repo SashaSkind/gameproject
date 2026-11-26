@@ -42,10 +42,13 @@ The codes come from `content.ts`. Each card also has an optional QR code that op
 the game applies it when the story reaches that step. Progress is saved per device, so the QR only helps
 if she plays on the phone she scans with.
 
-## Bonus chapter
+## Bonus chapters
 
-**UCSC (move-in week)** unlocks after the finale: decorate her dorm room, answer the knock, and get the hiking boots.
-Set `bonus.ucsc` in `content.ts` to `'open'` to play it any time, or `'soon'` to hide it.
+Both unlock after the finale. Set `bonus.ucsc` / `bonus.river` in `content.ts` to `'open'` to play them any time, or `'soon'` to hide them.
+
+- **UCSC (move-in week):** decorate her dorm room, answer the knock, get the hiking boots.
+- **Sacramento River:** golden hour at the river house on Georgiana Slough. He jumps off the dock, then wake surfing
+  behind the Malibu (everyone falls at least once), then burgers on the deck with Nola and Marchello begging.
 
 ## If something goes wrong
 
