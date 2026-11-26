@@ -48,6 +48,7 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 - Boise: Buster's red-and-black Santa chicken toy, a fireplace.
 
 ### Real photos
+- Florida, Yosemite and Sugar Bowl now have photos too (18 more): the alligator and the selfie in the Everglades, Elsie in the yellow kayak with the manatees, then Miami Beach, Wynwood and The Weeknd; the Mist Trail, the cables, the summit, the bear hats (the payoff for the bear joke), Tunnel View, Taft Point, Clouds Rest and Tenaya Lake; the chairlift selfie at Sugar Bowl. Florida and Yosemite end with a photo wall.
 - 49 trip photos (Oregon, Boise, Montenegro) show as photo cards right after the moment they belong to (e.g. the rattlesnake photo after the Smith Rock adventure, the mountain dog after meeting him, the summit after the fog parts), and stay in the bag to look at again.
 - Copies only, about 1100 px, every bit of metadata stripped (no GPS). The originals stay in ~/Downloads/photos and are never committed. List and captions: `src/config/photos.ts`.
 - If the GitHub repo is public, these photos become public when you push. The game site is public too.
