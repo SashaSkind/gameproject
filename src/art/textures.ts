@@ -18,13 +18,14 @@ interface PersonStyle {
   shoes: number;
 }
 
+/** From her photo: long straight brown hair, oversized black hoodie, medium-blue jeans. */
 const ELSIE: PersonStyle = {
-  skin: 0xf5d2b8,
-  hair: 0x6b4128,
+  skin: 0xf6d3bb,
+  hair: 0x5e3a26,
   hairLong: true,
-  shirt: 0xe8826a,
-  shirtDark: 0xc9654f,
-  pants: 0x3e4a6b,
+  shirt: 0x3a3840,
+  shirtDark: 0x28262d,
+  pants: 0x5a7fb6,
   shoes: 0xf4f0e6,
 };
 

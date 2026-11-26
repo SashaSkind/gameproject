@@ -430,7 +430,7 @@ export class PogonipScene extends Phaser.Scene {
     const ly = left.y - 9;
     const ry = right.y - 9;
     this.arms.setDepth(Math.max(left.y, right.y) + 0.5);
-    this.arms.lineStyle(3, 0xc9654f, 1).lineBetween(left.x + 4, ly, (left.x + right.x) / 2, (ly + ry) / 2);
+    this.arms.lineStyle(3, 0x28262d, 1).lineBetween(left.x + 4, ly, (left.x + right.x) / 2, (ly + ry) / 2);
     this.arms.lineStyle(3, 0x3c6390, 1).lineBetween((left.x + right.x) / 2, (ly + ry) / 2, right.x - 4, ry);
   }
 

@@ -32,7 +32,9 @@ class Canvas:
                     s.im.putpixel((x, y), OUTLINE)
 
 PEOPLE = {
-    'elsie': dict(skin='#f5cfb1', skin2='#e2ad8e', hair='#7a4a2c', hair2='#9c6440', hair3='#5a3420', top='#e8705a', top2='#f39a82', top3='#c4523e', pants='#3e4a6b', pants2='#2c3550', shoe='#f4f0e6', long=True),
+    # From her photo: long straight brown hair with lighter caramel ends, center part,
+    # oversized black hoodie, medium-blue straight jeans.
+    'elsie': dict(skin='#f6d3bb', skin2='#e6b497', hair='#5e3a26', hair2='#7c5034', hair3='#4a2c1c', ends='#a8744a', top='#36343c', top2='#4b4853', top3='#25232a', pants='#5a7fb6', pants2='#41629a', shoe='#f4f0e6', long=True, hoodie=True),
     'him': dict(skin='#f0cbab', skin2='#d9a888', hair='#3b2a20', hair2='#5a4030', hair3='#2a1d16', top='#4f7fb0', top2='#74a0cf', top3='#3c6390', pants='#55504a', pants2='#3e3a36', shoe='#2b2b2b', long=False),
 }
 
@@ -67,6 +69,17 @@ def person(st, d, f):
         c.rect(3, y0 + 1, 3, y0 + 3 + al, C['top3']); c.px(3, y0 + 4 + al, C['skin'])
         c.rect(12, y0 + 1, 12, y0 + 3 + ar, C['top3']); c.px(12, y0 + 4 + ar, C['skin'])
         if d == 'down': c.rect(6, y0, 9, y0, C['top2'])
+    if st.get('hoodie'):
+        if d == 'down':
+            c.rect(5, y0 + 4, 10, y0 + 5, C['top3'])
+            c.rect(6, y0, 9, y0, C['top3'])
+            c.px(6, y0 + 1, C['top2']); c.px(9, y0 + 1, C['top2'])
+        elif d == 'up':
+            c.rect(5, y0, 10, y0 + 2, C['top2'])
+            c.rect(6, y0 + 2, 9, y0 + 2, C['top3'])
+        else:
+            c.rect(5, y0, 6, y0 + 2, C['top2'])
+            c.rect(6, y0 + 4, 9, y0 + 5, C['top3'])
     # head
     hy = 1 + up
     if d == 'down':
@@ -75,18 +88,27 @@ def person(st, d, f):
         c.rect(3, hy, 12, hy + 3, C['hair']); c.rect(5, hy, 9, hy, C['hair2']); c.rect(4, hy + 1, 6, hy + 1, C['hair2'])
         c.rect(3, hy + 3, 4, hy + 6 if not st['long'] else hy + 10, C['hair']); c.rect(11, hy + 3, 12, hy + 6 if not st['long'] else hy + 10, C['hair'])
         c.px(5, hy + 4, C['hair']); c.px(10, hy + 4, C['hair'])
+        if 'ends' in C:
+            c.px(7, hy, C['hair3']); c.px(8, hy, C['hair3']); c.px(7, hy + 1, C['hair3'])
+            c.rect(3, hy + 11, 4, hy + 13, C['ends']); c.rect(11, hy + 11, 12, hy + 13, C['ends'])
+            c.rect(3, hy + 9, 3, hy + 10, C['hair2']); c.rect(12, hy + 9, 12, hy + 10, C['hair2'])
         c.rect(6, hy + 5, 6, hy + 6, OUTLINE); c.rect(9, hy + 5, 9, hy + 6, OUTLINE)
         c.px(5, hy + 7, hexc('#f09a8a')); c.px(10, hy + 7, hexc('#f09a8a'))
     elif d == 'up':
         c.rect(4, hy + 1, 11, hy + 9, C['skin'])
         c.rect(3, hy, 12, hy + (11 if st['long'] else 7), C['hair']); c.rect(5, hy, 10, hy + 1, C['hair2']); c.rect(4, hy + 2, 5, hy + 6, C['hair2'])
         c.rect(3, hy + 8, 12, hy + (11 if st['long'] else 7), C['hair3'] if st['long'] else C['hair'])
+        if 'ends' in C:
+            c.rect(3, hy + 12, 12, hy + 13, C['ends']); c.rect(4, hy + 14, 11, hy + 14, C['ends'])
+            c.rect(7, hy, 8, hy + 3, C['hair3'])
     else:
         if st['long']: c.rect(3, hy + 3, 7, hy + 11, C['hair3'])
         c.rect(5, hy + 1, 11, hy + 9, C['skin']); c.rect(5, hy + 8, 11, hy + 9, C['skin2'])
         c.rect(4, hy, 11, hy + 3, C['hair']); c.rect(6, hy, 10, hy, C['hair2'])
         c.rect(4, hy + 3, 7, hy + (10 if st['long'] else 6), C['hair']); c.rect(5, hy + 4, 6, hy + 5, C['hair2'])
         c.rect(10, hy + 5, 10, hy + 6, OUTLINE); c.px(10, hy + 7, hexc('#f09a8a'))
+        if 'ends' in C:
+            c.rect(3, hy + 11, 6, hy + 13, C['ends']); c.rect(3, hy + 8, 3, hy + 10, C['hair2'])
     c.outline()
     return c.im
 
