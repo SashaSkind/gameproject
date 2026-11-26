@@ -459,11 +459,24 @@ class OverlayImpl {
   }
 
   /** Title screen. Resolves when the player presses start. */
+  /** Data URLs of sprites to decorate the title screen (set by the boot scene). */
+  titleSprites: string[] = [];
+
   title(hasProgress: boolean): Promise<void> {
     this.begin();
     return new Promise((resolve) => {
       const wrap = el('div', 'title');
       wrap.append(el('h1', '', CONTENT.title.heading), el('p', '', CONTENT.title.subtitle));
+      if (this.titleSprites.length) {
+        const row = el('div', 'title-dogs');
+        this.titleSprites.forEach((src, i) => {
+          const img = el('img');
+          img.src = src;
+          img.style.animationDelay = `${i * 0.15}s`;
+          row.appendChild(img);
+        });
+        wrap.appendChild(row);
+      }
       const b = el('button', 'btn', hasProgress ? CONTENT.title.continue : CONTENT.title.start);
       b.style.fontSize = '26px';
       b.style.padding = '10px 34px';

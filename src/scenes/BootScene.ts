@@ -11,6 +11,11 @@ export class BootScene extends Phaser.Scene {
 
   async create(): Promise<void> {
     makeTextures(this);
+    const sprite = (key: string) => {
+      const src = this.textures.get(key).getSourceImage() as HTMLCanvasElement;
+      return src.toDataURL ? src.toDataURL() : '';
+    };
+    Overlay.titleSprites = ['elsie-down-0', 'dog-Marchello-wag', 'dog-Sonny-wag', 'dog-Nola-wag', 'dog-June-wag'].map(sprite).filter(Boolean);
     // Wait for fonts so text renders in the right face.
     try {
       await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);

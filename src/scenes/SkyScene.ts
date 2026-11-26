@@ -38,6 +38,8 @@ export class SkyScene extends Phaser.Scene {
   private labels: Phaser.GameObjects.Text[] = [];
   private finished = false;
   private busy = false;
+  private hintsUsed = 0;
+  private startedAt = 0;
 
   constructor() {
     super('Sky');
@@ -53,6 +55,14 @@ export class SkyScene extends Phaser.Scene {
     this.selected = null;
     this.finished = false;
     this.busy = false;
+    this.hintsUsed = 0;
+    this.startedAt = this.time.now;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.code === `Key${CONTENT.skip.key}`) void this.solveAll();
+    };
+    window.addEventListener('keydown', onKey);
+    this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
+    this.time.addEvent({ delay: 5000, loop: true, callback: () => this.updatePanel() });
     this.cameras.main.setBackgroundColor('#04060f');
 
     this.computeSky();
@@ -329,10 +339,17 @@ export class SkyScene extends Phaser.Scene {
     const items = cs
       .map((c) => `<li class="${this.done.has(c.id) ? 'done' : ''}"><b>${c.name}</b><span>${c.hint}</span></li>`)
       .join('');
-    this.panel.innerHTML = `<h3>Connect the stars</h3><div class="sub">${this.done.size} of ${cs.length} constellations</div><ul>${items}</ul><div class="row"><button class="btn small secondary" data-hint>Hint</button></div>`;
+    // After a while (or lots of hints) offer to finish the rest, so nobody gets stuck.
+    const stuck = this.hintsUsed >= 6 || this.time.now - this.startedAt > 4 * 60 * 1000;
+    const solve = stuck && !this.finished ? '<button class="btn small secondary" data-solve>Draw the rest</button>' : '';
+    this.panel.innerHTML = `<h3>Connect the stars</h3><div class="sub">${this.done.size} of ${cs.length} constellations</div><ul>${items}</ul><div class="row"><button class="btn small secondary" data-hint>Hint</button>${solve}</div>`;
     this.panel.querySelector('[data-hint]')?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.hint();
+    });
+    this.panel.querySelector('[data-solve]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void this.solveAll();
     });
   }
 
@@ -456,7 +473,20 @@ export class SkyScene extends Phaser.Scene {
     if (this.done.size === CONTENT.sky.constellations.length) await this.allDone();
   }
 
+  /** Draw every remaining line, one constellation at a time. */
+  private async solveAll(): Promise<void> {
+    if (this.finished || this.busy) return;
+    for (const c of CONTENT.sky.constellations) {
+      if (this.done.has(c.id)) continue;
+      for (const [p, q] of c.lines) this.drawn.add(this.edgeKey(p, q));
+      this.redrawLines();
+      await this.complete(c);
+    }
+  }
+
   private hint(): void {
+    this.hintsUsed++;
+    if (this.hintsUsed === 6) this.updatePanel();
     const c = CONTENT.sky.constellations.find((k) => !this.done.has(k.id));
     if (!c) return;
     const edge = c.lines.find(([p, q]) => !this.drawn.has(this.edgeKey(p, q)));
