@@ -10,7 +10,8 @@ export type Flag =
   | 'code2'
   | 'halfwaySeen'
   | 'code3'
-  | 'finished';
+  | 'finished'
+  | 'bonusAnnounced';
 
 export type CodeId = 'code1' | 'code2' | 'code3';
 

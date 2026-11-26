@@ -119,6 +119,14 @@ export class BackyardScene extends Phaser.Scene {
       Overlay.toast(CONTENT.riddle2.after, 5000);
     } else if (QuestManager.has('finished')) {
       Overlay.toast(CONTENT.finale.finalCall, 5000);
+      if (!QuestManager.has('bonusAnnounced')) {
+        QuestManager.set('bonusAnnounced');
+        this.portals.refresh();
+        const open = this.portals.portals.filter((p) => p.state === 'open' && p.chapterId !== 'pogonip').map((p) => CONTENT.chapters.find((c) => c.id === p.chapterId)?.title);
+        if (open.length) {
+          this.time.delayedCall(5500, () => void Overlay.dialogue([`Psst... new portals just opened: ${open.join(', ')}.`, 'Go to the real fence first. They will be here later!']));
+        }
+      }
     } else if (data.title) {
       Overlay.toast(QuestManager.objective(), 5000);
     }
