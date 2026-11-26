@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { CONTENT } from '../config/content';
 import { STARS } from '../data/stars';
 import { altAz, bvToColor, galacticToEquatorial, julianDate, localSiderealDeg, moonPosition } from '../systems/astro';
-import { Overlay, type Line } from '../ui/Overlay';
+import { Overlay } from '../ui/Overlay';
 import { Sfx } from '../systems/Sfx';
 import { InputManager } from '../systems/InputManager';
 
@@ -141,6 +141,7 @@ export class SkyScene extends Phaser.Scene {
   }
 
   private horizonR = 300;
+  private bubbleAnchors: Record<string, { x: number; y: number }> = {};
   private treeLine!: Phaser.GameObjects.Graphics;
   private extras: Phaser.GameObjects.GameObject[] = [];
 
@@ -216,6 +217,16 @@ export class SkyScene extends Phaser.Scene {
     this.ring = this.add.image(0, 0, 'glow').setDepth(6).setVisible(false).setTint(0xffe59a).setScale(1.1);
     this.hover = this.add.image(0, 0, 'glow').setDepth(6).setVisible(false).setAlpha(0.5).setScale(0.8);
     this.tweens.add({ targets: this.ring, scale: 1.4, duration: 500, yoyo: true, repeat: -1 });
+
+    // The two of them on the hay at the bottom of the view.
+    const fs = Math.max(2, Math.min(4, Math.round(this.scale.height / 200)));
+    const fx = this.scale.width / 2;
+    const fy = this.scale.height - 18 * fs;
+    const hay = this.add.image(fx, fy, 'hay').setScale(fs).setTint(0x6f6a5a).setDepth(9);
+    const elsie = this.add.image(fx + 2 * fs, fy - 12 * fs, 'elsie-down-0').setAngle(-90).setScale(fs).setTint(0x9aa0bc).setDepth(10);
+    const him = this.add.image(fx + 2 * fs, fy + 2 * fs, 'him-down-0').setAngle(-90).setScale(fs).setTint(0x9aa0bc).setDepth(10);
+    this.extras.push(hay, elsie, him);
+    this.bubbleAnchors = { elsie: { x: fx - 14 * fs, y: fy - 18 * fs }, him: { x: fx - 14 * fs, y: fy - 4 * fs } };
 
     const label = this.add
       .text(this.scale.width - 14, this.scale.height - 12, `${CONTENT.sky.location.name} · ${opt.label}`, {
@@ -479,9 +490,16 @@ export class SkyScene extends Phaser.Scene {
     this.updatePanel();
     Sfx.chime();
     this.busy = true;
-    const names: Record<string, string> = { him: CONTENT.companionName, elsie: CONTENT.playerName };
-    const chat: Line[] = c.chat.map((l) => ({ speaker: names[l.who], text: l.text }));
-    await Overlay.dialogue(chat);
+    // They talk while looking up: speech bubbles over the two of them on the hay.
+    for (const l of c.chat) {
+      const key = `sky-${l.who}`;
+      Overlay.bubble(key, l.text, 'say', 2900);
+      const a = this.bubbleAnchors[l.who] ?? { x: this.scale.width / 2, y: this.scale.height - 80 };
+      const rect = this.game.canvas.getBoundingClientRect();
+      Overlay.placeBubble(key, rect.left + a.x, rect.top + a.y);
+      await new Promise((r) => this.time.delayedCall(Math.max(2200, l.text.length * 70), r));
+    }
+    Overlay.clearBubbles();
     this.busy = false;
     if (this.done.size === CONTENT.sky.constellations.length) await this.allDone();
   }
