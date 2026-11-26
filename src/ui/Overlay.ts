@@ -23,12 +23,16 @@ class OverlayImpl {
   private toastTimer = 0;
   private bubbles = new Map<string, { el: HTMLElement; until: number }>();
   private menuOpen = false;
+  private objectiveEl!: HTMLElement;
   onReset: (() => void) | null = null;
 
   init(root: HTMLElement): void {
     this.root = root;
     this.promptEl = el('div', 'prompt hidden');
     root.appendChild(this.promptEl);
+
+    this.objectiveEl = el('div', 'objective hidden');
+    root.appendChild(this.objectiveEl);
 
     const hud = el('div', 'hud');
     const menuBtn = el('button', 'btn small secondary', 'Menu');
@@ -64,6 +68,21 @@ class OverlayImpl {
         }
       }, 60);
     }
+  }
+
+  /** Small "what's next" tracker in the top-left corner. */
+  setObjective(text: string | null): void {
+    if (!text) {
+      this.objectiveEl.classList.add('hidden');
+      return;
+    }
+    if (this.objectiveEl.textContent !== text) {
+      this.objectiveEl.textContent = text;
+      this.objectiveEl.classList.remove('pulse');
+      void this.objectiveEl.offsetWidth;
+      this.objectiveEl.classList.add('pulse');
+    }
+    this.objectiveEl.classList.remove('hidden');
   }
 
   /** Bottom-of-screen interact hint. */
@@ -186,7 +205,7 @@ class OverlayImpl {
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
-  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean }): Promise<boolean> {
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string }): Promise<boolean> {
     this.begin();
     return new Promise((resolve) => {
       const back = el('div', 'modal-backdrop');
@@ -194,6 +213,12 @@ class OverlayImpl {
       const h = el('h2', '', opts.title);
       card.appendChild(h);
       card.appendChild(el('p', '', opts.prompt));
+      if (opts.clue) {
+        const details = el('details', 'clue');
+        details.appendChild(el('summary', '', 'Show the clue again'));
+        details.appendChild(el('div', 'riddle', opts.clue));
+        card.appendChild(details);
+      }
       const form = el('form');
       const input = el('input');
       input.type = 'text';

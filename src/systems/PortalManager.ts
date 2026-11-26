@@ -57,6 +57,7 @@ export class PortalManager {
       const ok = await Overlay.codeEntry({
         title: CONTENT.code1Screen.title,
         prompt: CONTENT.code1Screen.prompt,
+        clue: CONTENT.marchello.first[2],
         check: (c) => QuestManager.checkCode('code1', c),
       });
       if (!ok) return;

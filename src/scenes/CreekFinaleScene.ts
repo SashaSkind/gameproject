@@ -258,6 +258,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     const ok = await Overlay.codeEntry({
       title: CONTENT.code3Screen.title,
       prompt: CONTENT.code3Screen.prompt,
+      clue: CONTENT.finale.halfway.text,
       check: (c) => QuestManager.checkCode('code3', c),
       night: true,
     });
@@ -368,6 +369,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     if (this.ready && !this.halfwayAsked && !QuestManager.has('code3') && this.player.y > HALFWAY_Y - 8) void this.halfway();
     if (this.ready && !this.ended && Math.hypot(this.player.x - PATH[9][0], this.player.y - PATH[9][1]) < 30) void this.reachFence();
 
+    Overlay.setObjective(this.ended ? null : QuestManager.has('code3') ? 'Keep going down to the creek fence.' : 'Go down the steps.');
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
       Overlay.setPrompt(null);
       return;

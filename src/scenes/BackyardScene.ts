@@ -438,6 +438,7 @@ export class BackyardScene extends Phaser.Scene {
     const ok = await Overlay.codeEntry({
       title: CONTENT.code2Screen.title,
       prompt: CONTENT.code2Screen.prompt,
+      clue: CONTENT.riddle2.text,
       check: (c) => QuestManager.checkCode('code2', c),
     });
     if (!ok) return;
@@ -488,6 +489,7 @@ export class BackyardScene extends Phaser.Scene {
       this.envelope.setVisible(!QuestManager.has('code1'));
     }
 
+    if (this.ready) Overlay.setObjective(QuestManager.objective());
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
       Overlay.setPrompt(null);
       return;

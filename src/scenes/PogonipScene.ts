@@ -357,6 +357,7 @@ export class PogonipScene extends Phaser.Scene {
     this.cameras.main.fadeOut(700, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       Sfx.stopLoop('night');
+      Overlay.setObjective(null);
       this.scene.pause();
       this.scene.launch('Sky');
       this.scene.get('Sky').events.once('skyDone', () => this.headBack());
@@ -505,6 +506,9 @@ export class PogonipScene extends Phaser.Scene {
     if (this.phase === 'there' && !this.meadowShown && inMeadow) void this.arriveMeadow();
     if (this.phase === 'back' && Math.hypot(this.player.x - START.x, this.player.y - START.y) < 30) void this.finish();
 
+    Overlay.setObjective(
+      this.phase === 'there' ? 'Walk to Pogonip Meadow together.' : this.phase === 'meadow' ? 'Find the hay bale and lie down.' : this.phase === 'back' ? 'Walk back to the dorms.' : null,
+    );
     if (!this.ready || Overlay.isOpen() || WorldManager.busy) {
       Overlay.setPrompt(null);
       return;

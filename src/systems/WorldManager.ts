@@ -13,6 +13,7 @@ export const WorldManager = {
     this.busy = true;
     Overlay.setPrompt(null);
     Overlay.clearBubbles();
+    Overlay.setObjective(null);
     from.cameras.main.fadeOut(ms, 0, 0, 0);
     from.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       Sfx.stopAll();

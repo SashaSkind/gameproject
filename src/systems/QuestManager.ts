@@ -29,13 +29,13 @@ class QuestManagerImpl {
 
   /** Short label of what to do next, used by the menu. */
   objective(): string {
-    if (!this.has('talkedMarchello')) return 'Talk to the dogs in the yard. Start with Marchello.';
-    if (!this.has('code1')) return 'Find envelope 1 on the real Marchello, then enter its code at the Pogonip portal.';
-    if (!this.has('pogonipDone')) return 'Go through the Pogonip portal by the patio.';
-    if (!this.has('code2')) return 'Find envelope 2 in the real yard, then open the gate by the pool.';
-    if (!this.has('code3')) return 'Go down the steps past the gate toward the creek.';
-    if (!this.has('finished')) return 'Finish the walk down to the creek fence.';
-    return 'Go to the real fence by the creek!';
+    if (!this.has('talkedMarchello')) return 'Talk to Marchello in the yard.';
+    if (!this.has('code1')) return 'Check the REAL Marchello\'s collar, then use the code at the glowing Pogonip portal.';
+    if (!this.has('pogonipDone')) return 'Step into the Pogonip portal on the patio.';
+    if (!this.has('code2')) return 'Solve the riddle, find envelope 2 in the real yard, then open the gate south of the pool.';
+    if (!this.has('code3')) return 'Go through the gate and down the steps.';
+    if (!this.has('finished')) return 'Keep going down to the creek fence.';
+    return 'Go to the REAL fence by the creek!';
   }
 }
 

@@ -154,7 +154,7 @@ html, body {
 /* Toast */
 .toast {
   position: absolute;
-  top: 18px;
+  top: 64px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(20, 24, 36, .85);
@@ -170,7 +170,7 @@ html, body {
   max-width: min(640px, calc(100% - 180px));
 }
 @media (max-width: 600px) {
-  .toast { top: 64px; max-width: calc(100% - 32px); }
+  .toast { top: 110px; max-width: calc(100% - 32px); }
 }
 
 /* Interact hint */
@@ -321,4 +321,32 @@ html, body {
   font: 700 22px 'Baloo 2', sans-serif;
   box-shadow: 0 4px 0 var(--ink);
   touch-action: none;
+}
+
+/* Clue reminder on code screens */
+.card details.clue { margin: 6px 0 2px; text-align: center; }
+.card details.clue summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); font-size: 15px; }
+.card.night details.clue summary { color: var(--glow); }
+.card details.clue .riddle { margin: 8px 0 4px; font-size: 16px; }
+
+/* Objective tracker */
+.objective {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: min(360px, calc(100% - 120px));
+  background: rgba(255, 248, 234, .92);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.objective::before { content: 'Next: '; color: var(--accent-dark); }
+.objective.pulse { animation: objpulse .9s ease-out; }
+@keyframes objpulse { 0% { transform: scale(1.08); background: #fff1c4; } 100% { transform: scale(1); } }
+@media (max-width: 600px) {
+  .objective { top: 12px; font-size: 13px; }
 }
