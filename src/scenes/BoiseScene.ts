@@ -72,6 +72,18 @@ export class BoiseScene extends Phaser.Scene {
     g.fillStyle(0x6b4a33).fillRoundedRect(PHONE.x - 30, PHONE.y - 14, 60, 24, 4);
     bakeLayers(this, [g], W, H, -100);
     this.add.image(W / 2, 250, 'couch').setDepth(250);
+    // the fireplace (Buster's photo with his Santa chicken is by the fireplace)
+    const fp = this.add.graphics().setDepth(52);
+    fp.fillStyle(0x8a7e72).fillRect(250, 12, 34, 40);
+    fp.fillStyle(0xa39a8c).fillRect(248, 10, 38, 5);
+    for (let y = 16; y < 50; y += 6) for (let x = 251 + ((y / 6) % 2) * 4; x < 283; x += 9) fp.fillStyle(0x7a6e62).fillRect(x, y, 7, 4);
+    fp.fillStyle(0x1d1a19).fillRect(257, 26, 20, 24);
+    const flame = this.add.graphics().setDepth(53);
+    flame.fillStyle(0xf08a3a).fillTriangle(259, 49, 267, 32, 275, 49);
+    flame.fillStyle(0xffd34d).fillTriangle(263, 49, 267, 38, 271, 49);
+    this.tweens.add({ targets: flame, scaleY: 0.85, y: 7, duration: 180, yoyo: true, repeat: -1 });
+    const fglow = this.add.image(267, 46, 'glow').setTint(0xffa040).setScale(2.2).setAlpha(0.35).setDepth(51).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: fglow, alpha: 0.2, duration: 300, yoyo: true, repeat: -1 });
     this.add.image(PHONE.x, PHONE.y - 3, 'phone').setDepth(PHONE.y + 1);
     this.add.text(W / 2, 4, 'Boise', { fontFamily: 'Baloo 2', fontSize: '22px', color: '#5a4a3a' }).setOrigin(0.5, 0).setScale(0.5).setDepth(10);
 
