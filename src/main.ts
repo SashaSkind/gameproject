@@ -15,6 +15,7 @@ import { RangeScene } from './scenes/RangeScene';
 import { OregonScene } from './scenes/OregonScene';
 import { MontenegroScene } from './scenes/MontenegroScene';
 import { FloridaScene } from './scenes/FloridaScene';
+import { ManateeScene } from './scenes/ManateeScene';
 import { Overlay } from './ui/Overlay';
 import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
@@ -50,7 +51,7 @@ const game = new Phaser.Game({
   roundPixels: false,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [BootScene, BackyardScene, PogonipScene, SkyScene, CreekFinaleScene, UcscScene, RiverScene, WakesurfScene, SugarBowlScene, YosemiteScene, CablesScene, BoiseScene, RangeScene, OregonScene, MontenegroScene, FloridaScene],
+  scene: [BootScene, BackyardScene, PogonipScene, SkyScene, CreekFinaleScene, UcscScene, RiverScene, WakesurfScene, SugarBowlScene, YosemiteScene, CablesScene, BoiseScene, RangeScene, OregonScene, MontenegroScene, FloridaScene, ManateeScene],
 });
 
 Overlay.onReset = () => {

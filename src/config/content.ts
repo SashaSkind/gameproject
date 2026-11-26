@@ -229,6 +229,13 @@ export const CONTENT = {
     turnBack: 'Turn back to the gate.',
     closing: 'Closing time!',
     endCard: 'Eyes, a couple of tails, and one whole alligator. Then back to the gate.',
+    /** Same trip (confirmed): kayaking with manatees. The paddle scene itself is game-written. */
+    manatees: {
+      title: 'Kayaking with manatees',
+      intro: 'Same trip: a two-person kayak and calm water. Paddle with WASD or the arrow keys (joystick on a phone). Get close to the gray shapes under the surface.',
+      surfaced: 'A manatee came up for air!',
+      endCard: 'Three manatees said hi.',
+    },
   },
 
   boise: {

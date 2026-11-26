@@ -202,8 +202,8 @@ export class FloridaScene extends Phaser.Scene {
     this.ready = false;
     this.player.setVelocity(0, 0);
     Overlay.bubble('gate', '*waves goodbye*', 'say', 2000);
-    await Overlay.card({ title: 'The Everglades', text: CONTENT.florida.endCard, button: 'Back to the yard' });
-    WorldManager.go(this, 'Backyard', { from: 'florida' }, 900);
+    await Overlay.card({ title: 'The Everglades', text: CONTENT.florida.endCard, button: 'Next: the manatees' });
+    WorldManager.go(this, 'Manatees', {}, 900);
   }
 
   /** TEMP QA skip: next thing in the water, then the alligator, then the gate. */
