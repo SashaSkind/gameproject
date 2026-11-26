@@ -5,6 +5,8 @@ import { PogonipScene } from './scenes/PogonipScene';
 import { SkyScene } from './scenes/SkyScene';
 import { CreekFinaleScene } from './scenes/CreekFinaleScene';
 import { UcscScene } from './scenes/UcscScene';
+import { RiverScene } from './scenes/RiverScene';
+import { WakesurfScene } from './scenes/WakesurfScene';
 import { Overlay } from './ui/Overlay';
 import { InputManager } from './systems/InputManager';
 import { SaveManager } from './systems/SaveManager';
@@ -39,7 +41,7 @@ const game = new Phaser.Game({
   roundPixels: false,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [BootScene, BackyardScene, PogonipScene, SkyScene, CreekFinaleScene, UcscScene],
+  scene: [BootScene, BackyardScene, PogonipScene, SkyScene, CreekFinaleScene, UcscScene, RiverScene, WakesurfScene],
 });
 
 Overlay.onReset = () => {

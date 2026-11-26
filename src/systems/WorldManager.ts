@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Overlay } from '../ui/Overlay';
 import { Sfx } from './Sfx';
 
-export type SceneKey = 'Backyard' | 'Pogonip' | 'CreekFinale' | 'Ucsc';
+export type SceneKey = 'Backyard' | 'Pogonip' | 'CreekFinale' | 'Ucsc' | 'River';
 
 /** Scene transitions with a fade, and shared camera setup. */
 export const WorldManager = {

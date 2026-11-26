@@ -94,6 +94,37 @@ export const CONTENT = {
    */
   bonus: {
     ucsc: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+    river: 'afterFinale' as 'afterFinale' | 'open' | 'soon',
+  },
+
+  /**
+   * Sacramento River. Confirmed: the river house belongs to Elsie's parents, on Georgiana Slough in Isleton;
+   * wood deck with a cable railing, a ramp down to a floating dock, reeds and trees on the far bank.
+   * Elsie's parents, her sister Ruby, and Nola and Marchello were there. Malibu wake boat: white with sparkly
+   * blue sides and a black tower. He jumped off the dock into the river, then they went wake surfing,
+   * both fell, then ate burgers. Lines below are written for the game (PLACEHOLDER tone).
+   */
+  river: {
+    introCard: { title: 'Sacramento River', text: 'Golden hour at the river house on Georgiana Slough.' },
+    family: { mom: 'Mom', dad: 'Dad', ruby: 'Ruby' } as Record<string, string>,
+    familyLines: {
+      mom: ['*Mom waves from the deck.*'],
+      dad: ['*Dad points at the boat.* Ready when you are!'],
+      ruby: ['*Ruby grins.* You are going to fall. Everyone falls.'],
+    } as Record<string, string[]>,
+    himDock: [{ who: 'him', text: 'Okay. Here goes!' }],
+    jumpToast: 'He jumped off the dock into the river!',
+    afterJump: [{ who: 'him', text: 'The water is great! Kind of.' }],
+    boardBoat: 'Climb aboard the boat',
+    surfIntro: 'Wake surfing! Keep your balance on the wave with A / D (or the arrow keys). Tap left or right on a phone.',
+    elsieFall: 'Splash! Everyone falls at least once.',
+    tryAgain: 'Try again',
+    surfGood: 'You rode the wave!',
+    himTurn: 'His turn...',
+    himFall: 'Splash! He fell too.',
+    burgersIntro: 'Back on the deck. Burgers!',
+    burgersBeg: '*Nola and Marchello are under the table, looking up very hopefully.*',
+    endCard: 'A jump off the dock, two wipeouts, and burgers on the deck.',
   },
 
   /**

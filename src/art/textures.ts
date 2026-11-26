@@ -37,6 +37,13 @@ const HIM: PersonStyle = {
   shoes: 0x2b2b2b,
 };
 
+/** Generic family characters for the river chapter (looks are not based on anyone; just distinct colors). */
+const FAMILY: Record<string, PersonStyle> = {
+  mom: { skin: 0xf2cdb2, hair: 0x8a6a4a, hairLong: true, shirt: 0x6fae8f, shirtDark: 0x568c72, pants: 0x4a4f63, shoes: 0xeeeeee },
+  dad: { skin: 0xefc9ad, hair: 0x6b5a4a, hairLong: false, shirt: 0xd9a441, shirtDark: 0xb58630, pants: 0x5a5148, shoes: 0x333333 },
+  ruby: { skin: 0xf5d2b8, hair: 0x7a4a2a, hairLong: true, shirt: 0x8f7fd8, shirtDark: 0x7264b8, pants: 0x3e4a6b, shoes: 0xffffff },
+};
+
 const W = 20;
 const H = 32;
 
@@ -312,7 +319,7 @@ function leafyCanopy(g: G, cx: number, cy: number, r: number, dark: number, mid:
 
 export function makeTextures(scene: Phaser.Scene): void {
   // People: 3 directions x 3 steps
-  for (const [name, style] of [['elsie', ELSIE], ['him', HIM]] as const) {
+  for (const [name, style] of [['elsie', ELSIE], ['him', HIM], ...Object.entries(FAMILY)] as Array<[string, PersonStyle]>) {
     for (const dir of ['down', 'up', 'side'] as const) {
       for (const step of [0, 1, 2] as const) {
         gen(scene, `${name}-${dir}-${step}`, W, H, (g) => drawPerson(g, style, dir, step));
@@ -332,7 +339,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   // Outlines for characters and dogs
   for (const key of scene.textures.getTextureKeys()) {
-    if (/^(elsie|him)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
+    if (/^(elsie|him|mom|dad|ruby)-/.test(key) || /^dog-/.test(key)) outline(scene, key);
   }
 
   // Soft light brush for the darkness mask
@@ -595,6 +602,58 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xc2643f).fillRect(3, 8, 8, 7);
     g.fillStyle(0xd9774f).fillRect(2, 7, 10, 2);
     leafyCanopy(g, 7, 5, 6, 0x3c7a3c, 0x55964b, 0x7ab65e, 9);
+  });
+
+  // River chapter
+  const sparkle = (g: G, x: number, y: number, w: number, h: number, seed: number) => {
+    const r = new Phaser.Math.RandomDataGenerator([String(seed)]);
+    g.fillStyle(0x2f6fd8).fillRect(x, y, w, h);
+    g.fillStyle(0x4f8ff0).fillRect(x, y, w, h / 2);
+    for (let i = 0; i < (w * h) / 6; i++) g.fillStyle(r.pick([0xffffff, 0xbfe0ff, 0x8fc0ff]), r.realInRange(0.5, 1)).fillRect(x + r.between(0, w - 1), y + r.between(0, h - 1), 1, 1);
+  };
+  gen(scene, 'boat-top', 48, 110, (g) => {
+    g.fillStyle(0x000000, 0.2).fillEllipse(26, 60, 46, 104);
+    // hull: white with sparkly blue sides
+    g.fillStyle(0x2f6fd8).fillRoundedRect(3, 10, 42, 96, { tl: 20, tr: 20, bl: 8, br: 8 });
+    sparkle(g, 3, 30, 4, 70, 1);
+    sparkle(g, 41, 30, 4, 70, 2);
+    g.fillStyle(0xffffff).fillRoundedRect(7, 6, 34, 98, { tl: 17, tr: 17, bl: 6, br: 6 });
+    g.fillStyle(0xe8ecf0).fillRoundedRect(11, 40, 26, 56, 4);
+    // seats
+    g.fillStyle(0xd9dde2).fillRect(12, 70, 24, 6).fillRect(12, 84, 24, 6);
+    // windshield
+    g.fillStyle(0x3a4f66).fillRoundedRect(10, 34, 28, 6, 3);
+    // black tower
+    g.fillStyle(0x111111).fillRect(8, 58, 32, 4).fillRect(8, 58, 3, 14).fillRect(37, 58, 3, 14);
+    g.fillStyle(0x222222).fillCircle(24, 60, 3);
+    // swim platform
+    g.fillStyle(0xbfa57e).fillRect(9, 102, 30, 6);
+  });
+  gen(scene, 'boat-side', 130, 54, (g) => {
+    // hull
+    g.fillStyle(0xffffff).fillPoints([{ x: 4, y: 30 }, { x: 118, y: 30 }, { x: 128, y: 22 }, { x: 122, y: 44 }, { x: 12, y: 46 }], true);
+    // sparkly blue side
+    sparkle(g, 10, 34, 110, 8, 3);
+    g.fillStyle(0xffffff).fillRect(10, 34, 110, 1.5);
+    // windshield and seats
+    g.fillStyle(0x3a4f66, 0.8).fillTriangle(80, 30, 92, 18, 96, 30);
+    g.fillStyle(0xe8ecf0).fillRect(30, 24, 46, 6);
+    // black tower
+    g.lineStyle(3, 0x111111);
+    g.lineBetween(44, 26, 54, 4).lineBetween(70, 26, 60, 4).lineBetween(52, 4, 62, 4);
+    g.fillStyle(0x111111).fillRect(50, 2, 14, 4);
+  });
+  gen(scene, 'burger', 10, 8, (g) => {
+    g.fillStyle(0xe0a050).fillEllipse(5, 2.6, 9, 4.4);
+    g.fillStyle(0x5aa64a).fillRect(1, 4, 8, 1);
+    g.fillStyle(0x6b3a22).fillRect(1, 5, 8, 1.4);
+    g.fillStyle(0xd99040).fillRoundedRect(1, 6.2, 8, 1.6, 0.8);
+  });
+  gen(scene, 'reeds', 18, 22, (g) => {
+    g.lineStyle(1.4, 0x6f8a3a);
+    for (let i = 0; i < 7; i++) g.lineBetween(3 + i * 2, 22, 1 + i * 2.4, 4 + (i % 3) * 3);
+    g.fillStyle(0x7a5a3a);
+    for (let i = 0; i < 3; i++) g.fillEllipse(3 + i * 5, 6 + (i % 2) * 3, 2, 5);
   });
 
   // Dorm room furniture (UCSC chapter)

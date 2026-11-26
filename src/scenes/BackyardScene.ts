@@ -44,6 +44,7 @@ const SPAWNS: Record<string, { x: number; y: number }> = {
   pogonip: { x: 832, y: 372 },
   finale: { x: GATE_X, y: 626 },
   ucsc: { x: 690, y: 362 },
+  river: { x: 555, y: 622 },
 };
 
 export class BackyardScene extends Phaser.Scene {

@@ -9,7 +9,7 @@ export class Walker extends Phaser.Physics.Arcade.Sprite {
   private stepIdx: 0 | 1 | 2 = 0;
   moving = false;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, readonly prefix: 'elsie' | 'him') {
+  constructor(scene: Phaser.Scene, x: number, y: number, readonly prefix: string) {
     super(scene, x, y, `${prefix}-down-0`);
     scene.add.existing(this);
     scene.physics.add.existing(this);
