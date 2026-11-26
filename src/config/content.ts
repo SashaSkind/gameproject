@@ -115,30 +115,90 @@ export const CONTENT = {
   },
 
   /**
-   * Oregon road trip. Confirmed: Aug 2 to 9, 2024, in a Ford F-150 with a camper. A rattlesnake on a hike at
-   * Smith Rock; Crater Lake was a big moment; a really good Swedish breakfast place in Portland. Photo pins (places
-   * only): Oregon coast, Multnomah Falls, Silver Falls, Smith Rock, Crater Lake, the southern Oregon coast, the
-   * redwoods, the Lake Shasta bridge, and a dinner near Santa Rosa.
-   * PLACEHOLDER: pin positions for the generic places (coast, redwoods...) are approximate, and the stop order is
-   * not set. Details will come from the 310 trip photos.
+   * Oregon road trip. CONFIRMED: Aug 2 to 9, 2024, in a white Ford F-150 with a black camper shell. A rattlesnake on a
+   * hike at Smith Rock (half hidden in dry grass, photo IMG_1966); at Smith Rock they hiked up, came down, heavy rain
+   * started, then they saw the rattlesnake, and headed back (that order is confirmed). Crater Lake was a big moment.
+   * The Swedish breakfast was at Broder Cafe on SE Clinton St in Portland (a skillet with eggs, aebleskiver with lemon
+   * curd and jam). On the Aug 3 morning at camp he was crouched watching a tiny chipmunk. Tunnel Falls on the Eagle
+   * Creek trail (past Punch Bowl Falls) was their first really big hike. On the way back they hurried home because of
+   * March's (Marchello's) birthday.
+   * The rest of the route is from the trip photos (GPS and timestamps): place names are LIKELY until confirmed, and the
+   * captions only say what the photos show. Pin positions are approximate; "Home" is just the bottom of the map.
+   * GAME-WRITTEN: driving the map, stops appearing one at a time, every mini-adventure (the `m` steps: instructions and
+   * pictures), the hurried countdown home, and all wording that isn't a caption.
+   * Adventure steps: hold = hold E (or the button), tap = press E n times, find = click the thing in the picture,
+   * next = a beat with a Next button.
    */
   oregon: {
-    introCard: { title: 'Oregon', text: 'August 2 to 9, 2024. A Ford F-150 with a camper, and a map full of pins.' },
-    howTo: 'Drive the truck with WASD or the arrow keys (joystick on a phone). Stop at every pin.',
-    pins: [
-      { id: 'coast', name: 'Oregon coast', lat: 45.0, lon: -124.02, text: 'The Oregon coast.' },
-      { id: 'portland', name: 'Portland', lat: 45.52, lon: -122.68, text: 'A really good Swedish breakfast place.' },
-      { id: 'multnomah', name: 'Multnomah Falls', lat: 45.576, lon: -122.116, text: 'Multnomah Falls.' },
-      { id: 'silver', name: 'Silver Falls', lat: 44.878, lon: -122.653, text: 'Silver Falls.' },
-      { id: 'smith', name: 'Smith Rock', lat: 44.367, lon: -121.14, text: 'A rattlesnake on the hike!' },
-      { id: 'crater', name: 'Crater Lake', lat: 42.945, lon: -122.109, text: 'Crater Lake. A big moment.' },
-      { id: 'scoast', name: 'Southern Oregon coast', lat: 42.3, lon: -124.37, text: 'The southern Oregon coast.' },
-      { id: 'redwoods', name: 'The redwoods', lat: 41.4, lon: -124.02, text: 'The redwoods.' },
-      { id: 'shasta', name: 'Lake Shasta bridge', lat: 40.753, lon: -122.323, text: 'The Lake Shasta bridge.' },
-      { id: 'santarosa', name: 'Near Santa Rosa', lat: 38.44, lon: -122.71, text: 'Dinner near Santa Rosa.' },
-    ],
-    allDone: 'Every pin on the map. More details will come from the photos.',
-    endCard: 'Eight days, one truck with a camper, and a whole lot of Oregon.',
+    introCard: { title: 'Oregon', text: 'August 2 to 9, 2024. A white F-150 with a black camper shell, eight days, and a map full of stops.' },
+    howTo: 'Drive the truck with WASD or the arrow keys (joystick on a phone). Follow the arrow to the next stop and press E there. Every stop has a little adventure.',
+    /** In trip order. text = what the photos show (or confirmed); m = the stop's little adventure (game-written). */
+    stops: [
+      { id: 'shasta', day: 1, date: 'Aug 2', name: 'Shasta Lake', lat: 40.756, lon: -122.317, text: 'Driving over the Shasta Lake bridge, then Lake Shasta Caverns and its cave formations.',
+        m: { pic: 'bridge', steps: [{ act: 'hold', say: 'Drive across the bridge (hold E).' }, { act: 'find', say: 'Inside the caverns: tap the biggest cave formation.' }] } },
+      { id: 'mossbrae', day: 1, date: 'Aug 2', name: 'Dunsmuir · Mossbrae Falls', lat: 41.239, lon: -122.272, text: 'Hedge Creek, and Elsie wading under the Mossbrae curtain falls.',
+        m: { pic: 'falls', steps: [{ act: 'hold', say: 'Wade under the curtain falls (hold E). Cold!' }] } },
+      { id: 'camp', day: 2, date: 'Aug 3', name: 'Camp north of Mt Shasta', lat: 41.5, lon: -122.33, text: 'Camp by a lake: camp chairs, a steak dinner, a sunset. In the morning he was crouched, watching a tiny chipmunk.',
+        m: { pic: 'camp', steps: [{ act: 'find', say: 'He is watching something tiny. Find the chipmunk!' }] } },
+      { id: 'crater', day: 2, date: 'Aug 3', name: 'Crater Lake', lat: 42.944, lon: -122.109, text: 'The truck at the rim, Wizard Island, the Plaikni Falls hike, and at Cleetwood Cove he climbed into the lake. Crater Lake was a big moment.',
+        m: { pic: 'crater', steps: [{ act: 'hold', say: 'Climb down into Crater Lake (hold E).' }, { act: 'tap', n: 5, say: 'Brrr! Swim back out (tap E).' }] } },
+      { id: 'diamond', day: 2, date: 'Aug 3', name: 'Diamond Lake', lat: 43.16, lon: -122.14, text: 'Camp by Diamond Lake: a pasta dinner and a sunset selfie.',
+        m: { pic: 'sunset', steps: [{ act: 'tap', n: 1, say: 'Sunset selfie! (press E)' }] } },
+      { id: 'bend', day: 3, date: 'Aug 4', name: 'Bend', lat: 44.058, lon: -121.315, text: 'Breakfast in Bend.',
+        m: { pic: 'table', steps: [{ act: 'tap', n: 3, say: 'Breakfast (tap E).' }] } },
+      { id: 'bluepool', day: 3, date: 'Aug 4', name: 'Tamolitch Blue Pool', lat: 44.297, lon: -122.036, text: 'The turquoise Blue Pool. He went swimming in it.',
+        m: { pic: 'pool', steps: [{ act: 'tap', n: 8, say: 'Swim across the Blue Pool (tap E).' }] } },
+      { id: 'smith', day: 3, date: 'Aug 4', name: 'Smith Rock', lat: 44.367, lon: -121.14, text: 'Monkey Face, both of them posing inside a hole in the rock, a magpie on a bridge railing. Up Smith Rock and back down, then heavy rain, then a rattlesnake. Camp near Haystack Reservoir with a blue hammock.',
+        m: { pic: 'smith', steps: [
+          { act: 'hold', say: 'Hike up Smith Rock (hold E).' },
+          { act: 'hold', say: 'Now back down (hold E).' },
+          { act: 'next', say: 'Heavy rain!' },
+          { act: 'find', say: 'Something is half hidden in the dry grass... (tap it)' },
+          { act: 'next', say: 'A rattlesnake! It rattles, hisses... and slithers away.' },
+          { act: 'hold', say: 'Head back (hold E).' },
+        ] } },
+      { id: 'silver', day: 4, date: 'Aug 5', name: 'Silver Falls', lat: 44.878, lon: -122.653, text: 'The Trail of Ten Falls, and walking behind a waterfall.',
+        m: { pic: 'behind', steps: [{ act: 'hold', say: 'Walk behind the waterfall (hold E).' }] } },
+      { id: 'eagle', day: 5, date: 'Aug 6', name: 'Eagle Creek · Punch Bowl Falls', lat: 45.637, lon: -121.92, text: 'Up the Eagle Creek trail in the Columbia River Gorge, past Punch Bowl Falls.',
+        m: { pic: 'gorge', steps: [{ act: 'hold', say: 'Hike along the gorge (hold E).' }] } },
+      { id: 'tunnel', day: 5, date: 'Aug 6', name: 'Tunnel Falls', lat: 45.59, lon: -121.84, text: 'Tunnel Falls, farther up the Eagle Creek trail. Their first really big hike.', special: true,
+        m: { pic: 'tunnel', steps: [{ act: 'hold', say: 'Walk through the tunnel behind the falls (hold E).' }, { act: 'next', say: 'Their first really big hike. They made it!' }] } },
+      { id: 'multnomah', day: 5, date: 'Aug 6', name: 'Multnomah Falls', lat: 45.576, lon: -122.116, text: 'Selfies under Multnomah Falls.',
+        m: { pic: 'tall', steps: [{ act: 'tap', n: 1, say: 'Selfie under the falls! (press E)' }] } },
+      { id: 'portland', day: 6, date: 'Aug 7', name: 'Portland · Broder Cafe', lat: 45.503, lon: -122.646, text: 'The really good Swedish breakfast at Broder Cafe on SE Clinton St: a skillet with eggs, and aebleskiver with lemon curd and jam. Street food downtown later.',
+        m: { pic: 'broder', steps: [{ act: 'tap', n: 4, say: 'Skillet, aebleskiver, lemon curd, jam (tap E).' }] } },
+      { id: 'cannon', day: 6, date: 'Aug 7', name: 'Cannon Beach', lat: 45.884, lon: -123.968, text: 'Haystack Rock, then Hug Point: a waterfall on the beach and a sea cave. The Neahkahnie viewpoint.',
+        m: { pic: 'beach', steps: [{ act: 'hold', say: 'Walk down the beach to the sea cave (hold E).' }] } },
+      { id: 'kiwanda', day: 7, date: 'Aug 8', name: 'Cape Kiwanda', lat: 45.215, lon: -123.97, text: 'A foggy dune.',
+        m: { pic: 'fogdune', steps: [{ act: 'hold', say: 'Climb the foggy dune (hold E).' }] } },
+      { id: 'depoe', day: 7, date: 'Aug 8', name: 'Depoe Bay · Cape Perpetua', lat: 44.55, lon: -124.08, text: 'The harbor at Depoe Bay, sea stars in the tide pools, the rocky coast at Cape Perpetua and Heceta Head.',
+        m: { pic: 'tidepool', steps: [{ act: 'find', n: 3, say: 'Find the sea stars in the tide pools (3).' }] } },
+      { id: 'dunes', day: 7, date: 'Aug 8', name: 'Oregon Dunes', lat: 43.75, lon: -124.15, text: 'ATV riding on the dunes.',
+        m: { pic: 'atv', steps: [{ act: 'tap', n: 8, say: 'Ride the ATV over the dunes (tap E).' }] } },
+      { id: 'brookings', day: 8, date: 'Aug 9', name: 'Natural Bridges · Brookings', lat: 42.19, lon: -124.36, text: 'The coast drive past Natural Bridges, and an acai bowl in the truck.',
+        m: { pic: 'acai', steps: [{ act: 'tap', n: 4, say: 'Acai bowl in the truck (tap E).' }] } },
+      { id: 'redwoods', day: 8, date: 'Aug 9', name: 'The redwoods', lat: 41.36, lon: -124.02, text: 'Elsie crouched under a fallen redwood.',
+        m: { pic: 'redwood', steps: [{ act: 'hold', say: 'Crouch under the fallen redwood (hold E).' }, { act: 'tap', n: 1, say: 'Photo! (press E)' }] } },
+      { id: 'confusion', day: 8, date: 'Aug 9', name: 'Confusion Hill', lat: 39.98, lon: -123.77, text: 'The tilted house, and the Shoe House.',
+        m: { pic: 'tilted', steps: [{ act: 'hold', say: 'Walk through the tilted house (hold E). Whoa.' }] } },
+      { id: 'santarosa', day: 8, date: 'Aug 9', name: 'Santa Rosa', lat: 38.44, lon: -122.71, text: 'Dinner in Santa Rosa, the last stop.',
+        m: { pic: 'dinner', steps: [{ act: 'tap', n: 3, say: 'Dinner (tap E).' }] } },
+    ] as Array<{
+      id: string; day: number; date: string; name: string; lat: number; lon: number; text: string; special?: boolean;
+      m: { pic: string; steps: Array<{ act: 'hold' | 'tap' | 'find' | 'next'; say: string; n?: number }> };
+    }>,
+    moment: { skip: 'skip', done: 'Back on the road', next: 'Next' },
+    /** Confirmed: they hurried home because of March's birthday. The countdown is game-written and can't be failed. */
+    birthday: {
+      title: "March's birthday!",
+      text: "Time to hurry home: it's March's birthday!",
+      home: 'Home',
+      objective: "Hurry home for March's birthday!",
+      made: "Made it home in time for March's birthday!",
+    },
+    backOnRoad: 'Back on the road!',
+    allDone: 'Every stop on the map, from Shasta Lake to Santa Rosa, and home in time for the birthday.',
+    endCard: 'Eight days, one white truck with a black camper shell, and a whole lot of Oregon.',
   },
 
   /**

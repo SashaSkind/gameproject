@@ -360,6 +360,83 @@ class SfxImpl {
     });
   }
 
+  /** A rattlesnake's rattle: fast clicks of filtered noise. */
+  rattle(vol = 0.3): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const buf = this.noiseBuffer(1.4);
+    if (!buf) return;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 3500;
+    const g = c.createGain();
+    const t = c.currentTime;
+    g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < 40; i++) {
+      const s = t + i * 0.032;
+      g.gain.setValueAtTime(vol, s);
+      g.gain.linearRampToValueAtTime(0.01, s + 0.022);
+    }
+    g.gain.linearRampToValueAtTime(0, t + 1.35);
+    src.connect(hp).connect(g).connect(this.master);
+    src.start(t);
+    src.stop(t + 1.4);
+  }
+
+  /** A long hiss. */
+  hiss(vol = 0.18): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.muted) return;
+    const buf = this.noiseBuffer(1.1);
+    if (!buf) return;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 5200;
+    bp.Q.value = 1.2;
+    const g = c.createGain();
+    const t = c.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.15);
+    g.gain.linearRampToValueAtTime(0, t + 1.05);
+    src.connect(bp).connect(g).connect(this.master);
+    src.start(t);
+    src.stop(t + 1.1);
+  }
+
+  /** Heavy rain (a loop called 'rain'; stop it with stopLoop('rain') or stopAll()). */
+  rain(vol = 0.35): void {
+    const c = this.ctx;
+    if (!c || !this.master || this.loops.has('rain')) return;
+    const out = c.createGain();
+    out.gain.setValueAtTime(0, c.currentTime);
+    out.gain.linearRampToValueAtTime(vol, c.currentTime + 1.2);
+    out.connect(this.master);
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuffer(3);
+    src.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 2600;
+    src.connect(f).connect(out);
+    src.start();
+    this.loops.set('rain', {
+      stop: () => {
+        const t = c.currentTime;
+        out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(out.gain.value, t);
+        out.gain.linearRampToValueAtTime(0, t + 0.8);
+        setTimeout(() => {
+          src.stop();
+          out.disconnect();
+        }, 900);
+      },
+    });
+  }
+
   stopLoop(name: string): void {
     this.loops.get(name)?.stop();
     this.loops.delete(name);
