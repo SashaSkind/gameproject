@@ -48,4 +48,5 @@ Overlay.onReset = () => {
 };
 
 // Handy for testing in the browser console.
-(window as unknown as { game: Phaser.Game }).game = game;
+(window as unknown as { game: Phaser.Game; input: typeof InputManager }).game = game;
+(window as unknown as { input: typeof InputManager }).input = InputManager;

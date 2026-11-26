@@ -118,7 +118,8 @@ export class PogonipScene extends Phaser.Scene {
 
     const a = ROUTE.at(6);
     this.player = new Player(this, a.x, a.y);
-    this.player.speed = 74;
+    // A careful pace in the dark.
+    this.player.speed = 64;
     this.him = new Companion(this, a.x - 10, a.y + 4);
     this.arms = this.add.graphics();
 
