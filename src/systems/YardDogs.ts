@@ -535,21 +535,41 @@ export class YardDogs {
 
   // ---------- play ----------
 
+  /** When set, Sonny and June keep chasing each other back and forth along this route (a hint for the hunt). */
+  private chaseRoute: Array<[number, number]> | null = null;
+  private routeIdx = 0;
+
+  setChaseRoute(route: Array<[number, number]> | null): void {
+    const was = !!this.chaseRoute;
+    this.chaseRoute = route;
+    if (route && !was) {
+      this.playTimer = 400;
+      this.endPlay();
+      this.playTimer = 400;
+    }
+    if (!route && was) this.endPlay();
+  }
+
   private startPlay(): void {
     const sonny = this.dog('Sonny');
     const june = this.dog('June');
     if (!sonny || !june || !this.isFree(sonny) || !this.isFree(june) || sonny.dirty || june.dirty) return;
     const [runner, chaser] = Math.random() < 0.5 ? [sonny, june] : [june, sonny];
     const nola = this.dog('Nola');
-    const extra = nola && this.isFree(nola) && !nola.dirty && Math.random() < 0.3 ? nola : null;
+    const extra = !this.chaseRoute && nola && this.isFree(nola) && !nola.dirty && Math.random() < 0.3 ? nola : null;
     for (const d of [runner, chaser, extra]) if (d) this.setBusy(d, 'play');
-    this.play = { runner, chaser, extra, until: this.scene.time.now + Phaser.Math.Between(6000, 9500), wrestle: 0, retarget: 0 };
+    this.play = { runner, chaser, extra, until: this.scene.time.now + (this.chaseRoute ? 16000 : Phaser.Math.Between(6000, 9500)), wrestle: 0, retarget: 0 };
     this.runTo(runner);
     this.say(chaser, '*play bow*', 1200);
   }
 
   private runTo(d: DogNPC): void {
-    const [x, y] = Phaser.Utils.Array.GetRandom(this.opt.playPoints) as [number, number];
+    let pt = Phaser.Utils.Array.GetRandom(this.opt.playPoints) as [number, number];
+    if (this.chaseRoute) {
+      this.routeIdx = (this.routeIdx + 1) % this.chaseRoute.length;
+      pt = this.chaseRoute[this.routeIdx];
+    }
+    const [x, y] = pt;
     d.command({ x, y, speed: 125, near: 10, done: () => {
       if (this.play && this.play.runner === d) this.runTo(d);
     } });
@@ -563,7 +583,7 @@ export class YardDogs {
     if (!this.play) return;
     for (const d of [this.play.runner, this.play.chaser, this.play.extra]) if (d && this.busy.get(d) === 'play') this.free(d);
     this.play = null;
-    this.playTimer = Phaser.Math.Between(14000, 28000);
+    this.playTimer = this.chaseRoute ? 1200 : Phaser.Math.Between(14000, 28000);
   }
 
   private updatePlay(dt: number, now: number): void {
@@ -571,7 +591,7 @@ export class YardDogs {
     if (!pl) {
       this.playTimer -= dt;
       if (this.playTimer <= 0) {
-        this.playTimer = Phaser.Math.Between(14000, 28000);
+        this.playTimer = this.chaseRoute ? 1200 : Phaser.Math.Between(14000, 28000);
         if (this.hand?.kind !== 'treats') this.startPlay();
       }
       return;

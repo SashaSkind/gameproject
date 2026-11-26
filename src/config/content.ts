@@ -20,14 +20,18 @@ export const CONTENT = {
    * its portal then just appears when the previous chapter is won.
    * `sashaHint` is a bigger hint she can buy for 2 stars in the star shop.
    * `task` replaces the code with something to do in the game (e.g. give treats to certain dogs).
-   * `hint` replaces the hint note with something in the yard (e.g. dogs napping on a lounger).
+   * `hint` replaces the hint note with something in the yard (dogs napping on a lounger, dogs racing across the bridge).
+   * `letterBoxes` shows one box per letter on the code screen (so she knows how long the answer is).
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
   hunt: [
     { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar.", sashaHint: "It's on the real Marchello's collar. Go find the dog!" },
     { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 2.' },
     { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 3.' },
-    { id: 'river', code: 'MALIBU', clue: 'PLACEHOLDER CLUE 4: where envelope 4 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 4.' },
+    // After Oregon: a note on the REAL pool bridge; the answer is ATV (the dune ride). The code screen shows three
+    // letter boxes. The hint in the game: Sonny and June keep chasing each other across the bridge.
+    { id: 'river', code: 'ATV', clue: 'Sonny and June keep racing across the bridge...', sashaHint: 'Look on the REAL pool bridge. The answer has three letters.',
+      hint: { kind: 'bridge' }, letterBoxes: true },
     // After the River: no envelope. The treat box in the game glows; under the REAL treat box a note says
     // "Make fluffy friend happy": give a treat to March and Nola (the dogs who came to the river) to open Boise.
     { id: 'boise', code: '', clue: 'The treat box is glowing...', sashaHint: 'Look under the REAL treat box. Then do what the note says, here in the yard.',
@@ -40,7 +44,7 @@ export const CONTENT = {
       hint: { kind: 'lounger' } },
     { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
     { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' } }>,
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' }; letterBoxes?: boolean }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {

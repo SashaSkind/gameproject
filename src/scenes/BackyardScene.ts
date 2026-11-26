@@ -45,6 +45,9 @@ const TREAT_BOX = { x: 612, y: 476 };
 /** The lounge chair closest to the house: the dogs nap on it as the hint for the MANATEE note. */
 const LOUNGER_L = { x: 650 + 90, y: 500 - 14 };
 const NAP_DOGS = ['Marchello', 'June', 'Sonny', 'Nola'];
+/** The pool bridge: Sonny and June race back and forth across it as the hint for the ATV note. */
+const BRIDGE_ROUTE: Array<[number, number]> = [[666, 482], [666, 630]];
+const BRIDGE_MID = { x: 666, y: 556 };
 const NAP_SPOTS = [{ x: 740, y: 466 }, { x: 736, y: 456 }, { x: 744, y: 476 }, { x: 740, y: 446 }];
 /** How long before one more dog piles onto the lounger. */
 const NAP_EVERY_MS = 40000;
@@ -187,10 +190,11 @@ export class BackyardScene extends Phaser.Scene {
     if (data.from && cur && cur.ready && cur.index > 0 && (cur.step.code || cur.step.task) && !QuestManager.has(`hintSeen-${cur.step.id}`)) {
       const task = !!cur.step.task;
       const lounger = cur.step.hint?.kind === 'lounger';
-      if (task || lounger) QuestManager.set(`hintSeen-${cur.step.id}`);
-      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : HINT_NOTE;
+      const bridge = cur.step.hint?.kind === 'bridge';
+      if (task || lounger || bridge) QuestManager.set(`hintSeen-${cur.step.id}`);
+      const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : HINT_NOTE;
       this.time.delayedCall(900, () => {
-        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
+        Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
         this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
         this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
           if (t === 1) this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -213,6 +217,7 @@ export class BackyardScene extends Phaser.Scene {
         const n = Math.max(1, Math.min(NAP_DOGS.length, InventoryManager.count(`nap-${cur.step.id}`)));
         for (let i = 0; i < n; i++) this.yardDogs.nap(NAP_DOGS[i], NAP_SPOTS[i].x, NAP_SPOTS[i].y);
       } else this.yardDogs.endNaps();
+      this.yardDogs.setChaseRoute(cur && cur.ready && cur.step.hint?.kind === 'bridge' ? BRIDGE_ROUTE : null);
     }
     this.treatGlow?.setVisible(!!cur && cur.ready && cur.step.task?.glow === 'treatBox');
     this.envelope?.setVisible(!QuestManager.has('code1'));
@@ -253,6 +258,7 @@ export class BackyardScene extends Phaser.Scene {
       prompt: CONTENT.clueStone.prompt,
       clue: cur.index === 0 && !QuestManager.has('talkedMarchello') ? undefined : cur.step.clue,
       check: (c) => QuestManager.checkHunt(cur.step, c),
+      letters: cur.step.letterBoxes ? cur.step.code.replace(/[\s-]/g, '').length : undefined,
     });
     if (!ok) return;
     QuestManager.openStep(cur.step);
@@ -593,6 +599,7 @@ export class BackyardScene extends Phaser.Scene {
       if (p) at = { x: p.x, y: p.y };
     } else if (cur && cur.ready && cur.step.task) at = TREAT_BOX;
     else if (cur && cur.ready && cur.step.hint?.kind === 'lounger') at = LOUNGER_L;
+    else if (cur && cur.ready && cur.step.hint?.kind === 'bridge') at = BRIDGE_MID;
     else if (cur && cur.ready) at = this.hintNote.visible && !QuestManager.has(`hintSeen-${cur.step.id}`) ? HINT_NOTE : CLUE_STONE;
     else at = { x: GATE_X, y: WALL_Y };
     Overlay.toast(QuestManager.objective(), 4200);

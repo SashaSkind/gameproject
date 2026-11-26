@@ -78,14 +78,14 @@ Play date: morning of **2026-11-26**. Repo: github.com/SashaSkind/gameproject (`
 
 | What | Where (key) | Now |
 | --- | --- | --- |
-| Envelope 1 code (on Marchello's collar) → opens UCSC | `hunt[0].code` | `WOOF` |
-| Clue 2 (where envelope 2 is hidden) and its code → opens Pogonip | `hunt[1].clue`, `hunt[1].code` | placeholder, `STARS` |
+| Envelope 1 (on Marchello's collar) → opens UCSC | `hunt[0]` | `WOOF` |
+| Clue 2 and code → opens Pogonip | `hunt[1].clue`, `.code` | placeholder, `STARS` |
 | Clue 3 and code → opens Oregon | `hunt[2]` | placeholder, `TRUCK` |
-| Clue 4 and code → opens Sacramento River | `hunt[3]` | placeholder, `MALIBU` |
-| Clue 5 and code → opens Boise | `hunt[4]` | placeholder, `BUSTER` |
+| **Done:** note on the real pool bridge, answer `ATV` → opens Sacramento River. Hint in the game: Sonny and June race across the bridge; the code screen shows 3 letter boxes | `hunt[3]` | `ATV` |
+| **Done:** note under the real treat box ("Make fluffy friend happy") → give treats to March and Nola → opens Boise. Hint in the game: the treat box glows | `hunt[4]` | (no code) |
 | Clue 6 and code → opens Montenegro | `hunt[5]` | placeholder, `GOATS` |
 | Clue 7 and code → opens Florida | `hunt[6]` | placeholder, `GATOR` |
-| Clue 8 and code → opens Yosemite | `hunt[7]` | placeholder, `HEYBEAR` |
+| **Done:** note under the real sun lounger closest to the house, answer `MANATEE` → opens Yosemite. Hint in the game: Marchello naps on that lounger, more dogs pile on every 40 s | `hunt[7]` | `MANATEE` |
 | Clue 9 and code → opens Sugar Bowl | `hunt[8]` | placeholder, `POWDER` |
 | Clue 10 and code → opens the gate down to the creek | `hunt[9]` | placeholder, `GATE` |
 | Halfway-down hint and the last code | `finale.halfway.text`, `codes.code3` | placeholder, `CREEK` |

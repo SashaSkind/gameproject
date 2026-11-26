@@ -910,7 +910,7 @@ class OverlayImpl {
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
-  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string }): Promise<boolean> {
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number }): Promise<boolean> {
     this.begin();
     return new Promise((resolve) => {
       const back = el('div', 'modal-backdrop');
@@ -938,7 +938,29 @@ class OverlayImpl {
       const ok = el('button', 'btn', 'Unlock');
       ok.type = 'submit';
       row.append(cancel, ok);
-      form.append(input, err, row);
+      if (opts.letters) {
+        // one box per letter: _ _ _ (the real input sits invisibly on top so phones get a keyboard)
+        const n = opts.letters;
+        input.maxLength = n;
+        input.placeholder = '';
+        input.className = 'slots-input';
+        const wrap = el('div', 'slots');
+        const boxes = Array.from({ length: n }, () => el('div', 'slot', '_'));
+        boxes.forEach((b) => wrap.appendChild(b));
+        wrap.appendChild(input);
+        const paint = () => {
+          const v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          boxes.forEach((b, i) => {
+            b.textContent = v[i] ?? '_';
+            b.classList.toggle('filled', !!v[i]);
+            b.classList.toggle('cur', i === Math.min(v.length, n - 1));
+          });
+        };
+        input.addEventListener('input', () => setTimeout(paint, 0));
+        wrap.addEventListener('click', () => input.focus());
+        paint();
+        form.append(wrap, err, row);
+      } else form.append(input, err, row);
       card.appendChild(form);
       back.appendChild(card);
       this.root.appendChild(back);
