@@ -11,6 +11,7 @@ import { WorldManager } from '../systems/WorldManager';
 import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { TreeFader } from '../systems/TreeFader';
+import { bakeLayers } from '../systems/bake';
 
 /**
  * Finale: down the steps south of the pool to the fence by Moraga Creek.
@@ -169,6 +170,10 @@ export class CreekFinaleScene extends Phaser.Scene {
     g.fillStyle(0xb7ad9c).fillRect(0, 50, WORLD_W, 5);
     g.fillStyle(0x6a5a44).fillRect(300, 50, 40, 14);
     this.add.image(320, 64, 'gate-open').setOrigin(0.5, 1).setDepth(64);
+    // the pool's white umbrellas and loungers peeking over the wall
+    this.add.image(230, 30, 'umbrella').setOrigin(0.5, 0.92).setDepth(30);
+    this.add.image(470, 26, 'lounger').setOrigin(0.5, 1).setDepth(26).setAngle(90);
+    this.add.image(560, 40, 'shed').setOrigin(0.5, 1).setDepth(40);
 
     // steps down the slope
     const pts: Phaser.Math.Vector2[] = [];
@@ -204,6 +209,8 @@ export class CreekFinaleScene extends Phaser.Scene {
     f.fillStyle(0x7a5a40);
     for (let x = 2; x < WORLD_W; x += 12) f.fillRect(x, FENCE_Y - 10, 5, 22);
     f.fillRect(0, FENCE_Y - 6, WORLD_W, 3).fillRect(0, FENCE_Y + 4, WORLD_W, 3);
+
+    bakeLayers(this, [g], WORLD_W, WORLD_H, -100);
 
     // a little sparkle at the fence
     this.sparkle = this.add.image(320, FENCE_Y - 2, 'glow').setDepth(6001).setScale(0.6).setTint(0xfff0b0).setAlpha(0).setVisible(false);
@@ -277,6 +284,7 @@ export class CreekFinaleScene extends Phaser.Scene {
     h.slot = this.joined++;
     h.dog.startFollowing(this.player, FOLLOW_SLOTS[h.slot]);
     h.dog.hop();
+    h.dog.hearts(2);
     Sfx.bark();
     Overlay.toast(CONTENT.finale.dogFound[h.dog.dogName] ?? `It's ${h.dog.dogName}!`, 2600);
   }
@@ -307,6 +315,9 @@ export class CreekFinaleScene extends Phaser.Scene {
     await Overlay.dialogue([CONTENT.finale.bottom]);
     QuestManager.set('finished');
     Sfx.chime();
+    Sfx.music('end');
+    Overlay.confetti(120);
+    this.dogs.forEach((h, i) => this.time.delayedCall(i * 300, () => h.dog.hearts(4)));
     await Overlay.card({ title: CONTENT.finale.finalTitle, text: CONTENT.finale.finalMessage, after: CONTENT.finale.finalCall, button: 'Back to the yard' });
     WorldManager.go(this, 'Backyard', { from: 'finale' }, 1200);
   }

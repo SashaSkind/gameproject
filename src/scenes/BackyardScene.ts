@@ -420,6 +420,7 @@ export class BackyardScene extends Phaser.Scene {
           return d.y;
         },
         radius: 24,
+        penalty: 16,
         label: () => `Talk to ${d.dogName}`,
         action: () => this.talkToDog(d),
       };

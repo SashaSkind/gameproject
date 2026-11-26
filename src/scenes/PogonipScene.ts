@@ -14,6 +14,7 @@ import { Sfx } from '../systems/Sfx';
 import { Overlay } from '../ui/Overlay';
 import { TreeFader } from '../systems/TreeFader';
 import { Polyline, bbox, pointInPoly, segDist, type Pt } from '../systems/geom';
+import { bakeLayers } from '../systems/bake';
 
 /**
  * Level 1: the Pogonip night walk.
@@ -176,7 +177,7 @@ export class PogonipScene extends Phaser.Scene {
     lines(MAP.paths, 4, 0x3a2f23, 0.9);
 
     // the route itself
-    const t = this.add.graphics().setDepth(-80);
+    const t = this.add.graphics();
     const steps = Math.ceil(ROUTE.length / 4);
     const samples: Array<{ x: number; y: number; s: number }> = [];
     for (let i = 0; i <= steps; i++) {
@@ -193,10 +194,10 @@ export class PogonipScene extends Phaser.Scene {
     t.fillStyle(0x404346).fillCircle(START.x, START.y, PLAZA_R);
 
     // campus buildings (Cowell, Stevenson, Merrill...) with some lit windows
+    const bg = this.add.graphics();
     for (const b of MAP.buildings) {
       const bb = bbox(b.poly);
       const isClub = b.name === 'Clubhouse';
-      const bg = this.add.graphics().setDepth(bb.y1);
       bg.fillStyle(isClub ? 0x2a241e : 0x2b2a2c).fillPoints(poly(b.poly), true);
       bg.lineStyle(1.5, isClub ? 0x3d342b : 0x3b3a3d).strokePoints(poly(b.poly), true);
       const near = Math.hypot((bb.x0 + bb.x1) / 2 - START.x, (bb.y0 + bb.y1) / 2 - START.y) < 520;
@@ -223,6 +224,7 @@ export class PogonipScene extends Phaser.Scene {
       bulb.setAlpha(0.9);
       this.lamps.push({ x: lx, y: ly - 4, r: 54 });
     }
+    bakeLayers(this, [g, t, bg], MAP.width, MAP.height, -100);
 
     // labels from the map
     for (const l of MAP.labels) {

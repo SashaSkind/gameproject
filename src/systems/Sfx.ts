@@ -279,6 +279,7 @@ class SfxImpl {
    * Gentle original music-box tune. 'day' for the yard, 'night' for slow soft chords.
    */
   music(kind: 'day' | 'night' | 'end'): void {
+    if (kind === 'end') kind = 'day';
     const c = this.ctx;
     if (!c || !this.master) return;
     this.stopMusic();
