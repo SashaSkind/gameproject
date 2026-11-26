@@ -45,6 +45,8 @@ const TREAT_BOX = { x: 612, y: 476 };
 /** The lounge chair closest to the house: the dogs nap on it as the hint for the MANATEE note. */
 const LOUNGER_L = { x: 650 + 90, y: 500 - 14 };
 const NAP_DOGS = ['Marchello', 'June', 'Sonny', 'Nola'];
+/** The other lounge chair: Nola breaks it as the hint for the workbench. */
+const LOUNGER_R = { x: 650 + 118, y: 500 - 14 };
 /** The pool bridge: Sonny and June race back and forth across it as the hint for the ATV note. */
 const BRIDGE_ROUTE: Array<[number, number]> = [[666, 482], [666, 630]];
 const BRIDGE_MID = { x: 666, y: 556 };
@@ -89,6 +91,7 @@ export class BackyardScene extends Phaser.Scene {
   private hintNote!: Phaser.GameObjects.Image;
   private treatGlow!: Phaser.GameObjects.Image;
   private sinkGlow!: Phaser.GameObjects.Image;
+  private loungerR!: Phaser.GameObjects.Image;
   private napTimer = NAP_EVERY_MS;
   private garageSign!: Phaser.GameObjects.Text;
   private objects!: ObjectManager;
@@ -194,9 +197,13 @@ export class BackyardScene extends Phaser.Scene {
       const lounger = cur.step.hint?.kind === 'lounger';
       const bridge = cur.step.hint?.kind === 'bridge';
       const dirty = cur.step.hint?.kind === 'dirty';
+      if (cur.step.hint?.kind === 'broken') {
+        QuestManager.set(`hintSeen-${cur.step.id}`);
+        this.time.delayedCall(900, () => void this.nolaBreaksIt(cur.step));
+      }
       if (task || lounger || bridge || dirty) QuestManager.set(`hintSeen-${cur.step.id}`);
       const at = task ? TREAT_BOX : lounger ? LOUNGER_L : bridge ? BRIDGE_MID : dirty ? GARAGE_SINK : HINT_NOTE;
-      this.time.delayedCall(900, () => {
+      if (cur.step.hint?.kind !== 'broken') this.time.delayedCall(900, () => {
         Overlay.toast(task ? CONTENT.clueStone.glowing : lounger || bridge || dirty ? cur.step.clue : CONTENT.clueStone.newHint, 4000);
         this.cameras.main.pan(at.x, at.y, 900, 'Sine.easeInOut');
         this.time.delayedCall(1900, () => this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut', false, (_c, t) => {
@@ -224,9 +231,56 @@ export class BackyardScene extends Phaser.Scene {
       const dirty = cur && cur.ready && cur.step.hint?.kind === 'dirty' ? QuestManager.dirtyLeft(cur.step) : [];
       dirty.forEach((d) => this.yardDogs.makeDirty(d));
       this.sinkGlow?.setVisible(!!cur && cur.ready && cur.step.hint?.kind === 'dirty' && dirty.length === 0);
+      this.setLoungerBroken(!!cur && cur.ready && cur.step.hint?.kind === 'broken' && QuestManager.has(`broke-${cur.step.id}`));
     }
     this.treatGlow?.setVisible(!!cur && cur.ready && cur.step.task?.glow === 'treatBox');
     this.envelope?.setVisible(!QuestManager.has('code1'));
+  }
+
+  private setLoungerBroken(broken: boolean): void {
+    if (!this.loungerR) return;
+    this.loungerR.setAngle(broken ? 16 : 0).setScale(1, broken ? 0.78 : 1).setY(POOL.y - 14 + (broken ? 3 : 0)).setTint(broken ? 0xd8d0c0 : 0xffffff);
+  }
+
+  /** The workbench hint: Nola jumps on the sunbed and it breaks. */
+  private async nolaBreaksIt(step: HuntStep): Promise<void> {
+    this.ready = false;
+    this.cameras.main.stopFollow();
+    this.cameras.main.pan(LOUNGER_R.x, LOUNGER_R.y - 10, 900, 'Sine.easeInOut');
+    await new Promise((r) => this.time.delayedCall(950, r));
+    const nola = this.dogs.find((d) => d.dogName === 'Nola');
+    if (nola) {
+      this.yardDogs.nap('Nola', LOUNGER_R.x - 40, LOUNGER_R.y - 62);
+      await new Promise((r) => this.time.delayedCall(500, r));
+      this.yardDogs.endNaps();
+      nola.command({ pose: 'stand' });
+      (nola.body as Phaser.Physics.Arcade.Body).enable = false;
+      await new Promise<void>((resolve) =>
+        this.tweens.add({ targets: nola, x: LOUNGER_R.x, y: LOUNGER_R.y - 24, duration: 420, ease: 'Quad.easeOut', onComplete: () => resolve() }),
+      );
+      this.tweens.add({ targets: nola, y: nola.y - 10, duration: 120, yoyo: true, repeat: 1 });
+      await new Promise((r) => this.time.delayedCall(500, r));
+    }
+    QuestManager.set(`broke-${step.id}`);
+    this.setLoungerBroken(true);
+    Sfx.knock();
+    this.cameras.main.shake(250, 0.004);
+    for (let i = 0; i < 8; i++) {
+      const c = this.add.circle(LOUNGER_R.x + Phaser.Math.Between(-10, 10), LOUNGER_R.y - 10, 1.6, 0xc8c0b0).setDepth(6000);
+      this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-20, 20), y: c.y - Phaser.Math.Between(4, 16), alpha: 0, duration: 600, onComplete: () => c.destroy() });
+    }
+    if (nola) {
+      this.tweens.add({ targets: nola, x: LOUNGER_R.x - 30, y: LOUNGER_R.y - 66, duration: 400, ease: 'Quad.easeOut', onComplete: () => {
+        (nola.body as Phaser.Physics.Arcade.Body).enable = true;
+        nola.release();
+      } });
+    }
+    Overlay.toast(CONTENT.clueStone.brokenToast, 4500);
+    await new Promise((r) => this.time.delayedCall(1600, r));
+    this.cameras.main.pan(this.player.x, this.player.y, 700, 'Sine.easeInOut');
+    await new Promise((r) => this.time.delayedCall(720, r));
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.ready = true;
   }
 
   /** The dirty-dogs hint: once every listed dog is washed, the sink glows. */
@@ -281,6 +335,7 @@ export class BackyardScene extends Phaser.Scene {
       clue: cur.index === 0 && !QuestManager.has('talkedMarchello') ? undefined : cur.step.clue,
       check: (c) => QuestManager.checkHunt(cur.step, c),
       letters: cur.step.letterBoxes ? cur.step.code.replace(/[\s-]/g, '').length : undefined,
+      groups: cur.step.boxGroups,
     });
     if (!ok) return;
     QuestManager.openStep(cur.step);
@@ -359,8 +414,9 @@ export class BackyardScene extends Phaser.Scene {
 
     // white lounge cushions by the edge
     // two lounge chairs (the left one, closest to the house, matters for the hunt) and a little sunshade
-    [LOUNGER_L.x, POOL.x + 118].forEach((lx) => {
-      this.add.image(lx, POOL.y - 14, 'yard-lounger').setOrigin(0.5, 1).setDepth(POOL.y - 14);
+    [LOUNGER_L.x, LOUNGER_R.x].forEach((lx) => {
+      const img = this.add.image(lx, POOL.y - 14, 'yard-lounger').setOrigin(0.5, 1).setDepth(POOL.y - 14);
+      if (lx === LOUNGER_R.x) this.loungerR = img;
       this.solid(lx - 9, POOL.y - 54, 18, 38);
     });
     this.add.image(POOL.x + 150, POOL.y - 10, 'yard-umbrella').setOrigin(0.5, 0.85).setScale(0.6).setDepth(POOL.y - 12);
@@ -497,6 +553,25 @@ export class BackyardScene extends Phaser.Scene {
       label: () => (QuestManager.has('code2') ? 'Go down the steps' : 'Look at the gate'),
       action: () => this.useGate(),
     });
+    const brokenNow = () => {
+      const c = QuestManager.currentStep();
+      return !!c && c.ready && c.step.hint?.kind === 'broken' && QuestManager.has(`broke-${c.step.id}`);
+    };
+    this.interactables.push({
+      x: LOUNGER_R.x,
+      y: LOUNGER_R.y + 4,
+      radius: 26,
+      label: () => (brokenNow() ? CONTENT.clueStone.brokenLabel : null),
+      action: () => Overlay.dialogue(CONTENT.clueStone.broken),
+    });
+    this.interactables.push({
+      x: GARAGE.x + 56,
+      y: GARAGE.y + 22,
+      radius: 22,
+      penalty: -8,
+      label: () => (brokenNow() ? 'Look at the workbench' : null),
+      action: () => Overlay.dialogue(CONTENT.clueStone.workbench),
+    });
     this.interactables.push({
       x: CLUE_STONE.x,
       y: CLUE_STONE.y + 6,
@@ -628,6 +703,7 @@ export class BackyardScene extends Phaser.Scene {
     } else if (cur && cur.ready && cur.step.task) at = TREAT_BOX;
     else if (cur && cur.ready && cur.step.hint?.kind === 'lounger') at = LOUNGER_L;
     else if (cur && cur.ready && cur.step.hint?.kind === 'bridge') at = BRIDGE_MID;
+    else if (cur && cur.ready && cur.step.hint?.kind === 'broken') at = { x: GARAGE.x + 56, y: GARAGE.y + 22 };
     else if (cur && cur.ready && cur.step.hint?.kind === 'dirty') {
       const left = QuestManager.dirtyLeft(cur.step);
       const d = left.length ? this.dogs.find((x) => x.dogName === left[0]) : null;

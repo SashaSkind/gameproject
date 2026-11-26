@@ -21,12 +21,16 @@ export const CONTENT = {
    * `sashaHint` is a bigger hint she can buy for 2 stars in the star shop.
    * `task` replaces the code with something to do in the game (e.g. give treats to certain dogs).
    * `hint` replaces the hint note with something in the yard (dogs napping on a lounger, dogs racing across the bridge).
-   * `letterBoxes` shows one box per letter on the code screen (so she knows how long the answer is).
+   * `letterBoxes` shows one box per letter on the code screen (so she knows how long the answer is);
+   * `boxGroups` splits them with slashes, e.g. [2, 2, 4] for a date.
    * Matching ignores case, spaces and dashes. PLACEHOLDER codes and clues: write the real ones tonight.
    */
   hunt: [
     { id: 'ucsc', code: 'WOOF', clue: "Go check the REAL Marchello. Something is tied to his collar.", sashaHint: "It's on the real Marchello's collar. Go find the dog!" },
-    { id: 'pogonip', code: 'STARS', clue: 'PLACEHOLDER CLUE 2: where envelope 2 is hidden in the real yard.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 2.' },
+    // After UCSC: Nola jumps on a sunbed and breaks it: "fix it" sends her to the workbench. The hint is on the
+    // REAL workbench in the garage; the answer is the first date, 10 12 2023.
+    { id: 'pogonip', code: '10122023', clue: 'Nola jumped on a sunbed and broke it! It needs fixing...', sashaHint: 'Look at the REAL workbench in the garage. The answer is a date.',
+      hint: { kind: 'broken' }, letterBoxes: true, boxGroups: [2, 2, 4] },
     { id: 'oregon', code: 'TRUCK', clue: 'PLACEHOLDER CLUE 3: where envelope 3 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 3.' },
     // After Oregon: a note on the REAL pool bridge; the answer is ATV (the dune ride). The code screen shows three
     // letter boxes. The hint in the game: Sonny and June keep chasing each other across the bridge.
@@ -47,7 +51,7 @@ export const CONTENT = {
       hint: { kind: 'dirty', dogs: ['Sonny', 'June', 'Nola'] } },
     { id: 'sugarbowl', code: 'POWDER', clue: 'PLACEHOLDER CLUE 9: where envelope 9 is hidden.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 9.' },
     { id: 'gate', code: 'GATE', clue: 'PLACEHOLDER CLUE 10: where envelope 10 is hidden. Its code opens the gate down to the creek.', sashaHint: 'PLACEHOLDER: a bigger hint from Sasha for envelope 10.' },
-  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty'; dogs?: string[] }; letterBoxes?: boolean }>,
+  ] as Array<{ id: string; code: string; clue: string; sashaHint: string; task?: { kind: 'treat'; dogs: string[]; glow: 'treatBox' }; hint?: { kind: 'lounger' | 'bridge' | 'dirty' | 'broken'; dogs?: string[] }; letterBoxes?: boolean; boxGroups?: number[] }>,
 
   /** The last envelope: halfway down the steps in the finale. */
   codes: {
@@ -553,6 +557,10 @@ export const CONTENT = {
     notReady: ['A stone with a slot for a code.', 'Win the open chapter first. The next hint shows up after.'],
     notACode: ['This one is not a code.', 'Something in the yard is glowing. Go look, here and in the REAL yard.'],
     glowing: 'Something in the yard is glowing!',
+    broken: ['Nola jumped on the sunbed and broke it.', 'Can you fix it? You will need tools...', 'The workbench in the garage has tools.'],
+    brokenLabel: 'Look at the broken sunbed',
+    brokenToast: 'Crash! Nola jumped on the sunbed and broke it. Fix it!',
+    workbench: ['The workbench: hammer, tape measure, toolbox.', 'Hmm... take a look at the REAL workbench too.'],
     washed: (dog: string, left: number) => (left ? `${dog} is clean! ${left} more to go.` : 'All clean! Hmm... take a good look at the sink. The REAL one, too.'),
     treatGiven: (dog: string, left: number) => (left ? `${dog} is happy! ${left} more fluffy friend to go.` : `${dog} is happy!`),
     allDone: ['The clue stone is quiet. Every code is in.'],

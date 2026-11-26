@@ -910,7 +910,7 @@ class OverlayImpl {
    * Code entry with a manual text box. Resolves true when the right code is entered
    * (or the hidden skip is used), false when cancelled.
    */
-  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number }): Promise<boolean> {
+  codeEntry(opts: { title: string; prompt: string; check: (code: string) => boolean; night?: boolean; clue?: string; letters?: number; groups?: number[] }): Promise<boolean> {
     this.begin();
     return new Promise((resolve) => {
       const back = el('div', 'modal-backdrop');
@@ -946,7 +946,18 @@ class OverlayImpl {
         input.className = 'slots-input';
         const wrap = el('div', 'slots');
         const boxes = Array.from({ length: n }, () => el('div', 'slot', '_'));
-        boxes.forEach((b) => wrap.appendChild(b));
+        // optional groups (e.g. a date: 2 / 2 / 4)
+        const breaks = new Set<number>();
+        let acc = 0;
+        for (const g of opts.groups ?? []) {
+          acc += g;
+          if (acc < n) breaks.add(acc);
+        }
+        if (n > 6) wrap.classList.add('small');
+        boxes.forEach((b, i) => {
+          if (breaks.has(i)) wrap.appendChild(el('div', 'slot-sep', '/'));
+          wrap.appendChild(b);
+        });
         wrap.appendChild(input);
         const paint = () => {
           const v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
